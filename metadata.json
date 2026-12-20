@@ -1,0 +1,6 @@
+{
+  "name": "QuoteFlow — Client Quote & Booking Portal",
+  "description": "Automated vendor and freelance client quote calculation, proposal generation, email workflow, booking scheduler, and n8n MCP AI assistant portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
