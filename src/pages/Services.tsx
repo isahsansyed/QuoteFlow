@@ -281,8 +281,8 @@ export function Services() {
         />
       ) : (
         <div className="rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+          <div className="qf-table-wrap overflow-x-auto">
+            <table className="qf-table w-full min-w-[1020px] text-left border-collapse">
               <thead>
                 <tr className="border-b border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120]/60 text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
                   <th className="py-3 px-4">
@@ -376,7 +376,7 @@ export function Services() {
 
       {addModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
-          <div className="w-full max-w-lg rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] shadow-xl">
+          <div className="w-full max-w-lg max-h-[92dvh] overflow-y-auto rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] shadow-xl">
             <div className="flex items-center justify-between border-b border-[#E2E8F0] dark:border-[#273449] px-5 py-4">
               <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                 Add Service (Demo Session)

@@ -480,7 +480,7 @@ export function Bookings() {
 
           <div className="grid grid-cols-7 border-b border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120]/60 text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
-              <div key={day} className="px-3 py-2 text-center">
+              <div key={day} className="px-0.5 sm:px-3 py-2 text-center">
                 {day}
               </div>
             ))}
@@ -494,8 +494,8 @@ export function Bookings() {
                 <div
                   key={day.toISOString()}
                   className={`${
-                    calendarView === 'week' ? 'min-h-[180px]' : 'min-h-[96px]'
-                  } p-2 space-y-1 ${
+                    calendarView === 'week' ? 'min-h-[140px] sm:min-h-[180px]' : 'min-h-[72px] sm:min-h-[96px]'
+                  } p-1 sm:p-2 space-y-1 ${
                     !inMonth && calendarView === 'month'
                       ? 'bg-[#F8FAFC]/60 dark:bg-[#0B1120]/40 text-[#64748B]/60'
                       : ''
@@ -507,7 +507,7 @@ export function Bookings() {
                   {dayBookings.map((b, idx) => (
                     <div
                       key={`${b.booking_id}-${idx}`}
-                      className="rounded border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] p-1.5 text-[11px]"
+                      className="rounded border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] p-1 sm:p-1.5 text-[10px] sm:text-[11px]"
                     >
                       <p className="font-medium text-[#0F172A] dark:text-[#F8FAFC] truncate">
                         {b.meeting_type || '—'}
@@ -547,8 +547,8 @@ export function Bookings() {
           />
         ) : (
           <div className="rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+            <div className="qf-table-wrap overflow-x-auto">
+              <table className="qf-table w-full min-w-[1180px] text-left border-collapse">
                 <thead>
                   <tr className="border-b border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120]/60 text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
                     <th className="py-3 px-4">Booking ID</th>
@@ -617,7 +617,7 @@ export function Bookings() {
 
       {formOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
-          <div className="w-full max-w-xl rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] shadow-xl max-h-[90vh] flex flex-col">
+          <div className="w-full max-w-xl rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] shadow-xl h-[92dvh] sm:h-auto max-h-[92dvh] flex flex-col">
             <div className="flex items-center justify-between border-b border-[#E2E8F0] dark:border-[#273449] px-5 py-4 shrink-0">
               <div>
                 <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -638,7 +638,7 @@ export function Bookings() {
               </button>
             </div>
 
-            <form onSubmit={handlePrepareBooking} className="p-5 space-y-4 overflow-y-auto">
+            <form onSubmit={handlePrepareBooking} className="p-4 sm:p-5 space-y-3 sm:space-y-4 overflow-y-auto min-h-0">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-[#64748B] dark:text-[#94A3B8] mb-1">

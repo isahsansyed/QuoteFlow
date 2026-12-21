@@ -49,9 +49,20 @@ export function ChatPanel({ compact = false }: ChatPanelProps) {
   const assistantUnavailable = !isDemoMode && !assistantGate.allowed;
   const [input, setInput] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const firstRenderRef = useRef(true);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // Scroll only the chat pane, never the page: scrollIntoView here used
+    // to yank the whole page (banner/header included) down on mobile.
+    const el = scrollRef.current;
+    if (!el) return;
+    if (firstRenderRef.current) {
+      firstRenderRef.current = false;
+      el.scrollTop = el.scrollHeight;
+      return;
+    }
+    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
   }, [messages, isLoading]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -111,7 +122,7 @@ export function ChatPanel({ compact = false }: ChatPanelProps) {
       </div>
 
       {/* Messages scroll area */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.length === 0 ? (
           <div className="py-4 space-y-5">
             <div>

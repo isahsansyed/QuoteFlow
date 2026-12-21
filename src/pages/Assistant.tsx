@@ -47,7 +47,7 @@ export function Assistant() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-8 h-[680px] rounded-lg border border-[#E2E8F0] dark:border-[#273449] overflow-hidden flex flex-col">
+        <div className="lg:col-span-8 h-[62dvh] lg:h-[680px] rounded-lg border border-[#E2E8F0] dark:border-[#273449] overflow-hidden flex flex-col">
           <ChatPanel />
         </div>
 

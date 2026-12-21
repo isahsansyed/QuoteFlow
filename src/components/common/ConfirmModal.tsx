@@ -51,7 +51,7 @@ export function ConfirmModal({
       aria-labelledby="confirm-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-[1px]"
     >
-      <div className="w-full max-w-lg rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] shadow-xl">
+      <div className="w-full max-w-lg max-h-[92dvh] overflow-y-auto rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] shadow-xl">
         <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] dark:border-[#273449] px-5 py-4">
           <div className="flex items-start gap-3">
             <div className="mt-0.5 rounded-md bg-blue-50 dark:bg-blue-950/50 p-2 text-[#172554] dark:text-[#60A5FA]">

@@ -812,7 +812,7 @@ export function QuoteBuilder() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-24 xl:pb-0">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
@@ -1585,6 +1585,30 @@ export function QuoteBuilder() {
           )}
         </aside>
       </div>
+
+      {/* Mobile/tablet sticky total bar: total + save stay visible while
+          the form scrolls (summary card is below the form under xl). */}
+      {calculation && selectedService && (
+        <div className="fixed bottom-0 inset-x-0 z-40 xl:hidden border-t border-[#E2E8F0] dark:border-[#273449] bg-white/95 dark:bg-[#172033]/95 backdrop-blur-sm px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="flex items-center justify-between gap-3 max-w-[1440px] mx-auto">
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">Total (USD)</p>
+              <p className="font-mono tabular-nums text-lg font-semibold leading-tight text-[#172554] dark:text-[#60A5FA]">
+                {formatCurrency(calculation.result.total_usd)}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleSaveQuote}
+              disabled={isSavingQuote || !calculation.valid}
+              className="inline-flex items-center justify-center gap-2 rounded-md bg-[#172554] dark:bg-[#3B82F6] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#1e3a8a] dark:hover:bg-[#2563EB] disabled:opacity-50 transition-colors shrink-0"
+            >
+              {isSavingQuote ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+              {isSavingQuote ? 'Saving Quote…' : isDemoMode ? 'Save Draft (demo)' : 'Save Draft'}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Confirmation modal for email & calendar */}
       <ConfirmModal

@@ -240,6 +240,57 @@ export function AppShell() {
         ))}
       </nav>
 
+      {isMobile && (
+        <div className="border-t border-[#E2E8F0] dark:border-[#273449] px-4 py-3 space-y-3">
+          <form onSubmit={(e) => { handleGlobalSearch(e); setMobileOpen(false); }}>
+            <div className="relative">
+              <Search className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={globalSearch}
+                onChange={(e) => setGlobalSearch(e.target.value)}
+                placeholder="Search quotes, clients, SRV-01..."
+                aria-label="Search quotes, clients, and services"
+                className="w-full rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] pl-9 pr-3 py-2 text-sm text-[#0F172A] dark:text-[#F8FAFC] placeholder:text-[#64748B] dark:placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/30"
+              />
+            </div>
+          </form>
+          <div className="flex flex-wrap items-center gap-2">
+            <NavLink
+              to="/integrations"
+              onClick={() => setMobileOpen(false)}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E8F0] dark:border-[#273449] px-2.5 py-1.5 text-xs font-medium text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap"
+              title="View integration connection status"
+            >
+              <span>n8n:</span>
+              <span className={n8nStatusLabel === 'Connected' ? 'text-[#16A34A] dark:text-[#4ADE80]' : n8nStatusLabel === 'Connection error' ? 'text-[#DC2626] dark:text-[#F87171]' : 'text-[#0F172A] dark:text-[#F8FAFC]'}>
+                {n8nStatusLabel}
+              </span>
+            </NavLink>
+            <button
+              type="button"
+              onClick={() => { setMobileOpen(false); handleRefreshAll(); }}
+              disabled={syncingSheets || (!isDemoMode && !sheetsGate.allowed)}
+              aria-label={isDemoMode ? 'Simulate Sheets sync (demo)' : 'Refresh from Sheets'}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#E2E8F0] dark:border-[#273449] text-xs font-medium text-[#64748B] dark:text-[#94A3B8] disabled:opacity-50 whitespace-nowrap"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${syncingSheets || refreshingStatus ? 'animate-spin' : ''}`} />
+              {syncingSheets ? 'Syncing…' : isDemoMode ? 'Simulate Sync' : 'Sync Sheets'}
+            </button>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle color theme"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#E2E8F0] dark:border-[#273449] text-xs font-medium text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap"
+            >
+              {resolved === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+              {resolved === 'dark' ? 'Light' : 'Dark'}
+            </button>
+          </div>
+          <p className="text-xs text-[#64748B] dark:text-[#94A3B8] font-mono tabular-nums">{todayLabel}</p>
+        </div>
+      )}
+
       {(!collapsed || isMobile) && (
         <div className="border-t border-[#E2E8F0] dark:border-[#273449] px-4 py-3 text-xs text-[#64748B] dark:text-[#94A3B8]">
           <div className="flex items-center justify-between">
@@ -348,7 +399,7 @@ export function AppShell() {
                       : 'Refresh from Sheets'
               }
               aria-label={isDemoMode ? 'Simulate Sheets sync (demo)' : 'Refresh from Sheets'}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#E2E8F0] dark:border-[#273449] text-xs font-medium text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] hover:bg-slate-50 dark:hover:bg-slate-800/80 disabled:opacity-50 transition-colors whitespace-nowrap"
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#E2E8F0] dark:border-[#273449] text-xs font-medium text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] hover:bg-slate-50 dark:hover:bg-slate-800/80 disabled:opacity-50 transition-colors whitespace-nowrap"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${syncingSheets || refreshingStatus ? 'animate-spin' : ''}`}
@@ -363,7 +414,7 @@ export function AppShell() {
               onClick={toggleTheme}
               title={resolved === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               aria-label="Toggle color theme"
-              className="p-2 rounded-md border border-[#E2E8F0] dark:border-[#273449] text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors"
+              className="hidden sm:inline-flex p-2 rounded-md border border-[#E2E8F0] dark:border-[#273449] text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors"
             >
               {resolved === 'dark' ? (
                 <Sun className="w-3.5 h-3.5" />
@@ -374,6 +425,7 @@ export function AppShell() {
 
             <button
               type="button"
+              aria-label="Open AI Assistant"
               onClick={() => setDrawerOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-md bg-[#172554] dark:bg-[#3B82F6] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1e3a8a] dark:hover:bg-[#2563EB] transition-colors whitespace-nowrap shrink-0"
             >
@@ -418,7 +470,7 @@ export function AppShell() {
           )
         )}
 
-        <main className="flex-1 p-4 lg:p-6 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 p-4 lg:p-6 max-w-[1440px] w-full min-w-0 mx-auto">
           <Outlet />
         </main>
       </div>

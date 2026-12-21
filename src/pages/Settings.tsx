@@ -472,8 +472,8 @@ export function Settings() {
               No audit events recorded yet.
             </p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+            <div className="qf-table-wrap overflow-x-auto">
+              <table className="qf-table w-full min-w-[760px] text-left border-collapse">
                 <thead>
                   <tr className="border-b border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] text-[11px] font-semibold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
                     <th className="px-4 py-2.5">Timestamp</th>
