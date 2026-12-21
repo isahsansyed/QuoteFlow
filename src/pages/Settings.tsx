@@ -170,7 +170,7 @@ export function Settings() {
 
       {(!isDemoMode && isLoading) || !draft ? (
         <div className="rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] p-6 text-sm text-[#64748B] dark:text-[#94A3B8]">
-          Loading portal settings...
+          Loading portal settings…
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

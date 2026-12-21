@@ -121,7 +121,7 @@ export function Integrations() {
             ) : (
               <RefreshCw className="w-3.5 h-3.5" />
             )}
-            {syncingSheets ? 'Syncing Sheets...' : isDemoMode ? 'Simulate Sheets Sync (demo)' : 'Refresh from Sheets'}
+            {syncingSheets ? 'Syncing Sheets…' : isDemoMode ? 'Simulate Sheets Sync (demo)' : 'Refresh from Sheets'}
           </button>
           <button
             type="button"
@@ -162,36 +162,38 @@ export function Integrations() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-2 min-w-0">
                     <Plug className="w-4 h-4 shrink-0 text-[#3B82F6] dark:text-[#60A5FA]" />
-                    <h2 className="text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC] truncate">
+                    <h2 className="text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC] break-words">
                       {item.name}
                     </h2>
                   </div>
                   <StatusLabel label={testingId === item.id ? 'Checking…' : item.status} />
                 </div>
 
-                <p className="text-xs leading-relaxed text-[#64748B] dark:text-[#94A3B8]">
+                <p className="text-xs leading-relaxed text-[#64748B] dark:text-[#94A3B8] break-words">
                   {item.description}
                 </p>
 
                 <div className="pt-1 space-y-1 text-[11px] font-mono text-[#64748B] dark:text-[#94A3B8]">
-                  <p className="truncate" title={item.config_summary}>
+                  <p className="break-words" title={item.config_summary}>
                     {item.config_summary}
                   </p>
                   {typeof item.latency_ms === 'number' && item.status === 'Connected' && (
                     <p>Last latency: {item.latency_ms}ms</p>
                   )}
-                  <p>{lastCheckedLabel(item)}</p>
+                  {lastCheckedLabel(item) !== item.config_summary && (
+                    <p className="break-words">{lastCheckedLabel(item)}</p>
+                  )}
                 </div>
 
                 {item.last_error && (
-                  <p className="text-xs text-[#DC2626] dark:text-[#F87171] leading-relaxed">
+                  <p className="text-xs text-[#DC2626] dark:text-[#F87171] leading-relaxed break-words">
                     {item.last_error}
                   </p>
                 )}
               </div>
 
               <div className="flex items-center justify-end pt-2 border-t border-[#E2E8F0] dark:border-[#273449]">
-                {item.supports_test ? (
+                {item.supports_test || isDemoMode ? (
                   <button
                     type="button"
                     onClick={() => handleTestConnection(item)}
@@ -203,7 +205,7 @@ export function Integrations() {
                   </button>
                 ) : (
                   <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
-                    Managed via server environment
+                    Configured on the server
                   </span>
                 )}
               </div>

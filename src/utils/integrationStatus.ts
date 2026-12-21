@@ -51,7 +51,7 @@ export const INTEGRATION_DEFINITIONS: Array<{
   {
     id: 'google_sheets',
     name: 'Google Sheets',
-    description: 'Rate card, clients, quotes, and bookings ledger.',
+    description: 'Rate card, clients, quotes, and bookings records.',
     supports_test: true,
     demo_summary: 'Simulated in demo — no live connection is checked or called.',
   },
@@ -79,7 +79,7 @@ export const INTEGRATION_DEFINITIONS: Array<{
   {
     id: 'gemini',
     name: 'AI provider',
-    description: 'AI model behind the assistant and workflow agent.',
+    description: 'AI model behind the assistant and automations.',
     supports_test: false,
     demo_summary: 'Simulated in demo — no live connection is checked or called.',
   },

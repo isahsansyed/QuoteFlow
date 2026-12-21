@@ -102,3 +102,11 @@
 .dark .qf-markdown a {
   color: #60A5FA;
 }
+
+/* Step 5 readability: lift secondary text contrast without changing the
+   palette. The app hardcodes slate-500 (#64748B, 4.76:1 on white) for
+   secondary text and slate-400 (#94A3B8) in dark mode; these overrides
+   deepen/lighten only the text-color utilities to ~6:1 / ~8:1. */
+.text-\[\#64748B\] { color: #52657C; }
+.placeholder\:text-\[\#64748B\]::placeholder { color: #52657C; }
+.dark .dark\:text-\[\#94A3B8\] { color: #A8B8CC; }

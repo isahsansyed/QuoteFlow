@@ -262,8 +262,14 @@ export function Clients() {
             Clients Directory
           </h2>
           <p className="mt-1 text-sm text-[#64748B] dark:text-[#94A3B8]">
-            Manage active client accounts and inbound leads backed by the{' '}
-            <span className="font-mono text-xs">Clients</span> sheet.
+{isDemoMode ? (
+              'Sample client accounts and inbound leads for this demo session.'
+            ) : (
+              <>
+                Manage active client accounts and inbound leads backed by the{' '}
+                <span className="font-mono text-xs">Clients</span> sheet.
+              </>
+            )}
           </p>
         </div>
         <div className="flex items-center gap-2 self-start sm:self-auto">
@@ -281,7 +287,7 @@ export function Clients() {
             className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] px-3 py-2 text-xs font-medium text-[#0F172A] dark:text-[#F8FAFC] hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors whitespace-nowrap disabled:opacity-60"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncing || clientsQuery.isFetching ? 'animate-spin' : ''}`} />
-            {syncing ? 'Syncing...' : isDemoMode ? 'Simulate Sync' : 'Refresh'}
+            {syncing ? 'Syncing…' : isDemoMode ? 'Simulate Sync' : 'Refresh'}
           </button>
           <button
             type="button"
@@ -335,10 +341,17 @@ export function Clients() {
         </div>
       ) : filtered.length === 0 ? (
         <EmptyState
-          title="No clients found"
-          description="No client records matched your current search or filter criteria."
-          actionLabel="Add Client"
-          onAction={openCreateModal}
+          title="No clients match your search"
+          description="No client records matched your current search or filter. Clear them to see every client, or add a new one."
+          actionLabel={search || statusFilter !== 'all' ? 'Clear Search & Filters' : 'Add Client'}
+          onAction={
+            search || statusFilter !== 'all'
+              ? () => {
+                  setSearch('');
+                  setStatusFilter('all');
+                }
+              : openCreateModal
+          }
         />
       ) : (
         <div className="rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] overflow-hidden">
@@ -377,22 +390,22 @@ export function Clients() {
                       {client.client_id}
                     </td>
                     <td className="py-3 px-3 font-medium text-[#0F172A] dark:text-[#F8FAFC] whitespace-nowrap">
-                      {client.full_name}
+                      {client.full_name || '—'}
                     </td>
                     <td className="py-3 px-3 text-xs text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
                       {client.company || '—'}
                     </td>
                     <td className="py-3 px-3 text-xs text-[#0F172A] dark:text-[#F8FAFC] whitespace-nowrap">
-                      {client.email}
+                      {client.email || '—'}
                     </td>
                     <td className="py-3 px-3 font-mono text-xs text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
                       {client.phone || '—'}
                     </td>
                     <td className="py-3 px-3 text-xs text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
-                      {client.timezone}
+                      {client.timezone || '—'}
                     </td>
                     <td className="py-3 px-3 font-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
-                      {client.preferred_currency}
+                      {client.preferred_currency || '—'}
                     </td>
                     <td className="py-3 px-3">
                       <StatusLabel label={client.status} />
@@ -624,7 +637,7 @@ export function Clients() {
                     <div className="py-2.5 flex justify-between gap-4">
                       <dt className="text-[#64748B] dark:text-[#94A3B8]">Email</dt>
                       <dd className="text-[#0F172A] dark:text-[#F8FAFC]">
-                        {detailData.client.email}
+                        {detailData.client.email || '—'}
                       </dd>
                     </div>
                     <div className="py-2.5 flex justify-between gap-4">
@@ -636,7 +649,7 @@ export function Clients() {
                     <div className="py-2.5 flex justify-between gap-4">
                       <dt className="text-[#64748B] dark:text-[#94A3B8]">Timezone</dt>
                       <dd className="text-[#0F172A] dark:text-[#F8FAFC]">
-                        {detailData.client.timezone}
+                        {detailData.client.timezone || '—'}
                       </dd>
                     </div>
                     <div className="py-2.5 flex justify-between gap-4">
@@ -688,7 +701,7 @@ export function Clients() {
                                 {q.quote_id}
                               </p>
                               <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
-                                {q.service_name}
+                                {q.service_name || '—'}
                               </p>
                             </div>
                             <div className="text-right">
@@ -720,7 +733,7 @@ export function Clients() {
                           >
                             <div>
                               <p className="text-xs font-medium text-[#0F172A] dark:text-[#F8FAFC]">
-                                {b.meeting_type}
+                                {b.meeting_type || '—'}
                               </p>
                               <p className="text-xs font-mono text-[#64748B] dark:text-[#94A3B8]">
                                 {formatDateTime(b.start_iso, { timeZone: b.timezone })} ({b.timezone})

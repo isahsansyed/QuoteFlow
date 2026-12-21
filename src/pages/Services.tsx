@@ -173,8 +173,14 @@ export function Services() {
             Services & Rate Card
           </h2>
           <p className="mt-1 text-sm text-[#64748B] dark:text-[#94A3B8]">
-            Authoritative pricing, minimum units, tax rates, and estimated delivery hours from{' '}
-            <span className="font-mono text-xs">Rate_Card</span>.
+{isDemoMode ? (
+              'Sample pricing, minimum units, tax rates, and estimated delivery hours for this demo.'
+            ) : (
+              <>
+                Pricing, minimum units, tax rates, and estimated delivery hours from the{' '}
+                <span className="font-mono text-xs">Rate_Card</span> sheet.
+              </>
+            )}
           </p>
         </div>
         <div className="flex items-center gap-2 self-start sm:self-auto">
@@ -192,7 +198,7 @@ export function Services() {
             className="inline-flex items-center gap-2 rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] px-3.5 py-2 text-xs font-medium text-[#0F172A] dark:text-[#F8FAFC] hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors whitespace-nowrap disabled:opacity-60"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncing || (!isDemoMode && isFetching) ? 'animate-spin' : ''}`} />
-            {syncing ? 'Syncing...' : isDemoMode ? 'Simulate Sync' : 'Refresh Rate Card'}
+            {syncing ? 'Syncing…' : isDemoMode ? 'Simulate Sync' : 'Refresh Rate Card'}
           </button>
           {isDemoMode && (
             <button
@@ -316,16 +322,16 @@ export function Services() {
                     className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors"
                   >
                     <td className="py-3 px-4 font-medium text-[#0F172A] dark:text-[#F8FAFC]">
-                      {srv.service_name}
+                      {srv.service_name || '—'}
                     </td>
                     <td className="py-3 px-3 font-mono text-xs text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
                       {srv.service_id}
                     </td>
                     <td className="py-3 px-3 text-xs text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
-                      {srv.category}
+                      {srv.category || '—'}
                     </td>
                     <td className="py-3 px-3 font-mono text-xs text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
-                      {srv.unit}
+                      {srv.unit || '—'}
                     </td>
                     <td className="py-3 px-3 text-right font-mono tabular-nums font-medium text-[#0F172A] dark:text-[#F8FAFC] whitespace-nowrap">
                       {formatCurrency(srv.base_rate_usd)}
@@ -337,7 +343,7 @@ export function Services() {
                       {srv.tax_rate_pct}%
                     </td>
                     <td className="py-3 px-3 text-right font-mono tabular-nums text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
-                      {srv.default_duration_hrs} hrs
+                      {srv.default_duration_hrs ? `${srv.default_duration_hrs} hrs` : '—'}
                     </td>
                     <td className="py-3 px-3">
                       <StatusLabel label={srv.active ? 'Active' : 'Inactive'} />

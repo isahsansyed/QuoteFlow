@@ -592,7 +592,7 @@ export function QuoteBuilder() {
           { label: 'Total Amount', value: formatCurrency(savedQuote.total_usd), mono: true },
           {
             label: 'Proposal Doc',
-            value: savedQuote.doc_url ? 'Attached (Google Docs)' : 'None attached',
+            value: savedQuote.doc_url ? 'Attached (Google Docs)' : 'Not attached',
           },
         ],
       });
@@ -820,7 +820,9 @@ export function QuoteBuilder() {
             Quote Builder
           </h1>
           <p className="mt-1 text-sm text-[#64748B] dark:text-[#94A3B8]">
-            Deterministic pricing, market rate research, and human-confirmed client emails.
+            {isDemoMode
+              ? 'Sample pricing, simulated market research, and simulated client emails.'
+              : 'Deterministic pricing, market rate research, and human-confirmed client emails.'}
           </p>
         </div>
         <button
@@ -880,6 +882,11 @@ export function QuoteBuilder() {
                   disabled={clientsLoading}
                   className="w-full rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] px-3 py-2 text-sm text-[#0F172A] dark:text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/40"
                 >
+                  {(clientsData || []).length === 0 && (
+                    <option value="" disabled>
+                      No clients yet — add a new client instead
+                    </option>
+                  )}
                   {(clientsData || []).map((c, idx) => (
                     <option key={`${c.client_id}-${idx}`} value={c.client_id}>
                       {c.full_name} {c.company ? `— ${c.company}` : ''} ({c.email})
@@ -961,6 +968,11 @@ export function QuoteBuilder() {
                   disabled={servicesLoading}
                   className="w-full rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] px-3 py-2 text-sm text-[#0F172A] dark:text-[#F8FAFC]"
                 >
+                  {(servicesData || []).length === 0 && (
+                    <option value="" disabled>
+                      No active services available
+                    </option>
+                  )}
                   {(servicesData || []).map((s) => (
                     <option key={s.service_id} value={s.service_id}>
                       {s.service_id} — {s.service_name} ({formatCurrency(s.base_rate_usd)}/{s.unit})
@@ -1099,7 +1111,7 @@ export function QuoteBuilder() {
                 ) : (
                   <Sparkles className="w-3.5 h-3.5 text-[#3B82F6] dark:text-[#60A5FA]" />
                 )}
-                {researchLoading ? 'Researching...' : 'Run Research'}
+                {researchLoading ? 'Researching…' : 'Run Research'}
               </button>
             </div>
 
@@ -1475,10 +1487,12 @@ export function QuoteBuilder() {
         <aside className="xl:col-span-5 xl:sticky xl:top-20 rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] p-5 space-y-5">
           <div>
             <h2 className="text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-              Live Calculation Summary
+              Calculation Summary
             </h2>
             <p className="mt-0.5 text-xs text-[#64748B] dark:text-[#94A3B8]">
-              Deterministic preview — recalculated and verified server-side before saving.
+              {isDemoMode
+                ? 'Preview calculated from the sample rate card in this demo session.'
+                : 'Deterministic preview — recalculated and verified server-side before saving.'}
             </p>
           </div>
 
@@ -1493,7 +1507,7 @@ export function QuoteBuilder() {
                 </div>
                 <div className="flex justify-between py-2.5">
                   <dt className="text-[#64748B] dark:text-[#94A3B8]">
-                    Base Amount ({calculation.result.units} units)
+                    Base Amount ({calculation.result.units} {calculation.result.units === 1 ? 'unit' : 'units'})
                   </dt>
                   <dd className="font-mono tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
                     {formatCurrency(calculation.result.base_amount_usd)}
@@ -1554,7 +1568,7 @@ export function QuoteBuilder() {
                   <Save className="w-4 h-4" />
                 )}
                 {isSavingQuote
-                  ? 'Saving Quote...'
+                  ? 'Saving Quote…'
                   : isDemoMode
                     ? dispatchToN8n
                       ? 'Save Draft & Simulate Sync (demo)'

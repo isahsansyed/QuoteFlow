@@ -305,7 +305,7 @@ export function Quotes() {
             className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] px-3 py-2 text-xs font-medium text-[#0F172A] dark:text-[#F8FAFC] hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors whitespace-nowrap disabled:opacity-60"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncing || quotesQuery.isFetching ? 'animate-spin' : ''}`} />
-            {syncing ? 'Syncing...' : isDemoMode ? 'Simulate Sync' : 'Refresh'}
+            {syncing ? 'Syncing…' : isDemoMode ? 'Simulate Sync' : 'Refresh'}
           </button>
 
           <button
@@ -368,10 +368,22 @@ export function Quotes() {
         </div>
       ) : filtered.length === 0 ? (
         <EmptyState
-          title="No quotes match your filters"
-          description="Create a new quote or clear your current search and status filters."
-          actionLabel="Open Quote Builder"
-          onAction={() => navigate('/quote-builder')}
+          title="No quotes match your search"
+          description="No quotes matched your current search or filters. Clear them to see the full pipeline, or create a new quote."
+          actionLabel={
+            search || statusFilter !== 'all' || dateFilter !== 'all'
+              ? 'Clear Search & Filters'
+              : 'Open Quote Builder'
+          }
+          onAction={
+            search || statusFilter !== 'all' || dateFilter !== 'all'
+              ? () => {
+                  setSearch('');
+                  setStatusFilter('all');
+                  setDateFilter('all');
+                }
+              : () => navigate('/quote-builder')
+          }
         />
       ) : viewMode === 'table' ? (
         <div className="rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] overflow-hidden">
@@ -412,14 +424,14 @@ export function Quotes() {
                     </td>
                     <td className="py-3 px-3 whitespace-nowrap">
                       <p className="text-sm font-medium text-[#0F172A] dark:text-[#F8FAFC]">
-                        {q.client_name}
+                        {q.client_name || '—'}
                       </p>
                       <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
-                        {q.client_company || q.client_email}
+                        {q.client_company || q.client_email || '—'}
                       </p>
                     </td>
                     <td className="py-3 px-3 text-xs text-[#0F172A] dark:text-[#F8FAFC] max-w-[200px] truncate">
-                      {q.service_name}
+                      {q.service_name || '—'}
                     </td>
                     <td className="py-3 px-3 font-mono text-xs text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
                       {formatDate(q.created_at)}
@@ -496,7 +508,7 @@ export function Quotes() {
                             className="inline-flex items-center gap-1 rounded bg-[#172554] dark:bg-[#3B82F6] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#1e3a8a] dark:hover:bg-[#2563EB] disabled:opacity-60"
                           >
                             <Mail className="w-3 h-3" />
-                            {preparingQuoteId === q.quote_id ? 'Preparing...' : isDemoMode ? 'Simulate Send' : 'Send'}
+                            {preparingQuoteId === q.quote_id ? 'Preparing…' : isDemoMode ? 'Simulate Send' : 'Send'}
                           </button>
                         )}
                         {q.status === 'Sent' && (
@@ -563,10 +575,10 @@ export function Quotes() {
                               {q.quote_id}
                             </p>
                             <p className="text-sm font-medium text-[#0F172A] dark:text-[#F8FAFC]">
-                              {q.client_name}
+                              {q.client_name || '—'}
                             </p>
                             <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
-                              {q.service_name}
+                              {q.service_name || '—'}
                             </p>
                           </div>
                           <p className="font-mono text-sm font-semibold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
@@ -604,7 +616,7 @@ export function Quotes() {
                               className="inline-flex items-center gap-1 rounded bg-[#172554] dark:bg-[#3B82F6] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#1e3a8a] dark:hover:bg-[#2563EB] disabled:opacity-60"
                             >
                               <Mail className="w-3 h-3" />
-                              {preparingQuoteId === q.quote_id ? 'Preparing...' : isDemoMode ? 'Simulate Send' : 'Send Email'}
+                              {preparingQuoteId === q.quote_id ? 'Preparing…' : isDemoMode ? 'Simulate Send' : 'Send Email'}
                             </button>
                           )}
                           {colStatus === 'Sent' && (

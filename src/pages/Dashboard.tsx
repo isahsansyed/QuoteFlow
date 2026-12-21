@@ -150,6 +150,12 @@ export function Dashboard() {
   const summary = isDemoMode ? (isDemoReady ? demoSummary : undefined) : summaryQuery.data?.summary;
   const analyticsData = isDemoMode ? demoAnalytics : analyticsQuery.data;
   const activityList = isDemoMode ? demoActivity : activityQuery.data?.activity || [];
+  const monthlyPerformance = analyticsData?.monthly_performance || [];
+  const hasMultiplePeriods = monthlyPerformance.length > 1;
+  const statusTotal = (analyticsData?.status_distribution || []).reduce(
+    (sum, item) => sum + item.count,
+    0
+  );
   const summaryLoading = isDemoMode ? !isDemoReady : summaryQuery.isLoading;
   const analyticsLoading = isDemoMode ? !isDemoReady : analyticsQuery.isLoading;
   const activityLoading = isDemoMode ? !isDemoReady : activityQuery.isLoading;
@@ -200,7 +206,7 @@ export function Dashboard() {
   ];
 
   const gridStroke = isDark ? '#273449' : '#E2E8F0';
-  const tickFill = isDark ? '#94A3B8' : '#64748B';
+  const tickFill = isDark ? '#A8B8CC' : '#52657C';
   const tooltipStyle = {
     backgroundColor: isDark ? '#172033' : '#FFFFFF',
     borderColor: isDark ? '#273449' : '#E2E8F0',
@@ -217,11 +223,13 @@ export function Dashboard() {
             Operations Overview
           </h2>
           <p className="mt-1 text-sm text-[#64748B] dark:text-[#94A3B8]">
-            Live quote pipeline, approved revenue, and scheduled client engagements.
+            {isDemoMode
+              ? 'Sample quote pipeline, approved revenue, and scheduled client engagements.'
+              : 'Live quote pipeline, approved revenue, and scheduled client engagements.'}
           </p>
           {isDemoMode ? (
             <p className="mt-1 text-[11px] font-mono text-[#64748B] dark:text-[#94A3B8]">
-              Demo session storage — changes update KPIs, charts, and Recent Activity live
+              Demo session storage — changes update KPIs, charts, and Recent Activity in this session.
             </p>
           ) : (
             sheetsIntegration && (
@@ -250,7 +258,7 @@ export function Dashboard() {
             className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] px-3 py-2 text-xs font-medium text-[#0F172A] dark:text-[#F8FAFC] hover:bg-slate-50 dark:hover:bg-slate-800/80 disabled:opacity-50 transition-colors whitespace-nowrap"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncingSheets ? 'animate-spin' : ''}`} />
-            {syncingSheets ? 'Syncing...' : isDemoMode ? 'Simulate Sheets Sync (demo)' : 'Refresh from Sheets'}
+            {syncingSheets ? 'Syncing…' : isDemoMode ? 'Simulate Sheets Sync (demo)' : 'Refresh from Sheets'}
           </button>
           <button
             type="button"
@@ -330,7 +338,7 @@ export function Dashboard() {
                   kpi.value
                 )}
               </div>
-              <p className="mt-1 text-xs text-[#64748B] dark:text-[#94A3B8] truncate">
+              <p className="mt-1 text-xs text-[#64748B] dark:text-[#94A3B8]">
                 {kpi.subtext}
               </p>
             </button>
@@ -346,7 +354,9 @@ export function Dashboard() {
                 Quote Performance
               </h3>
               <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
-                Monthly quotes created, sent, and approved from backend records
+                {isDemoMode
+                  ? 'Monthly quotes created, sent, and approved in the sample data'
+                  : 'Monthly quotes created, sent, and approved in this workspace'}
               </p>
             </div>
             <div className="flex items-center gap-3 text-xs text-[#64748B] dark:text-[#94A3B8]">
@@ -368,10 +378,22 @@ export function Dashboard() {
           <div className="h-64 w-full">
             {analyticsLoading ? (
               <div className="h-full w-full rounded bg-slate-100 dark:bg-slate-800/50 animate-pulse" />
+            ) : !hasMultiplePeriods ? (
+              <div className="h-full flex flex-col items-center justify-center text-center px-4">
+                {monthlyPerformance.length === 1 && (
+                  <p className="text-sm text-[#0F172A] dark:text-[#F8FAFC]">
+                    {monthlyPerformance[0].month}: {monthlyPerformance[0].created} created ·{' '}
+                    {monthlyPerformance[0].sent} sent · {monthlyPerformance[0].approved} approved
+                  </p>
+                )}
+                <p className="mt-1 text-xs text-[#64748B] dark:text-[#94A3B8]">
+                  More data will appear here as quotes are created.
+                </p>
+              </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <BarChart
-                  data={analyticsData?.monthly_performance || []}
+                  data={monthlyPerformance}
                   margin={{ top: 8, right: 8, left: -18, bottom: 0 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
@@ -430,10 +452,16 @@ export function Dashboard() {
           <div className="h-64 w-full">
             {analyticsLoading ? (
               <div className="h-full w-full rounded bg-slate-100 dark:bg-slate-800/50 animate-pulse" />
+            ) : !hasMultiplePeriods ? (
+              <div className="h-full flex flex-col items-center justify-center text-center px-4">
+                <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                  More data will appear here as quotes are created.
+                </p>
+              </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <AreaChart
-                  data={analyticsData?.monthly_performance || []}
+                  data={monthlyPerformance}
                   margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
@@ -454,7 +482,7 @@ export function Dashboard() {
                     formatter={(val: unknown) => [formatCurrency(Number(val)), 'Approved Revenue']}
                   />
                   <Area
-                    type="monotone"
+                    type="linear"
                     dataKey="revenue_usd"
                     stroke={isDark ? '#60A5FA' : '#3B82F6'}
                     fill={isDark ? '#60A5FA' : '#3B82F6'}
@@ -482,6 +510,12 @@ export function Dashboard() {
           <div className="h-48 w-full my-2">
             {analyticsLoading ? (
               <div className="h-full w-full rounded bg-slate-100 dark:bg-slate-800/50 animate-pulse" />
+            ) : statusTotal === 0 ? (
+              <div className="h-full flex items-center justify-center text-center px-4">
+                <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                  No quotes yet. More data will appear here as quotes are created.
+                </p>
+              </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <PieChart>
@@ -556,7 +590,7 @@ export function Dashboard() {
             </div>
           ) : activityList.length === 0 ? (
             <p className="py-10 text-center text-sm text-[#64748B] dark:text-[#94A3B8]">
-              No historical activity records available yet.
+              No activity yet. Create a quote or booking and it will appear here.
             </p>
           ) : (
             <ul className="divide-y divide-[#E2E8F0] dark:divide-[#273449]">

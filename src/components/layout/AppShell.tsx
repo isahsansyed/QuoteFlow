@@ -354,7 +354,7 @@ export function AppShell() {
                 className={`w-3.5 h-3.5 ${syncingSheets || refreshingStatus ? 'animate-spin' : ''}`}
               />
               <span className="hidden md:inline">
-                {syncingSheets ? 'Syncing...' : isDemoMode ? 'Simulate Sync' : 'Sync Sheets'}
+                {syncingSheets ? 'Syncing…' : isDemoMode ? 'Simulate Sync' : 'Sync Sheets'}
               </span>
             </button>
 
