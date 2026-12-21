@@ -473,6 +473,24 @@ export function AppShell() {
         <main className="flex-1 p-4 lg:p-6 max-w-[1440px] w-full min-w-0 mx-auto">
           <Outlet />
         </main>
+
+        {isDemoMode && (
+          <footer
+            className={`border-t border-[#E2E8F0] dark:border-[#273449] px-4 lg:px-6 pt-4 text-center text-xs leading-relaxed text-[#52637A] dark:text-[#A8B6C8] ${
+              location.pathname === '/quote-builder' ? 'pb-28 xl:pb-5' : 'pb-5'
+            }`}
+          >
+            QuoteFlow — built by Syed Ahsan Ali Shah, AI Engineer. Portfolio:{' '}
+            <a
+              href="https://isahsansyed.github.io/portfolio/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-[#172554] dark:text-[#93C5FD] underline decoration-[#93C5FD] underline-offset-2 hover:text-[#1D4ED8] dark:hover:text-[#BFDBFE] whitespace-nowrap"
+            >
+              isahsansyed.github.io/portfolio
+            </a>
+          </footer>
+        )}
       </div>
 
       {drawerOpen && (
