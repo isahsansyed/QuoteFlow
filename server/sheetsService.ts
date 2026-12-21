@@ -134,7 +134,7 @@ let lastSheetsCheck: {
   latencyMs?: number;
   error?: string;
 } = {
-  status: 'Unknown',
+  status: 'Checking…',
   checkedAt: null,
 };
 
@@ -584,12 +584,12 @@ export async function syncFromGoogleSheets(options: { force?: boolean } = {}): P
   if (!isSheetsIntegrationConfigured()) {
     const msg = 'Google Sheets is not configured. Set GOOGLE_SPREADSHEET_ID and GOOGLE_SERVICE_ACCOUNT_JSON (or GOOGLE_SERVICE_ACCOUNT_FILE).';
     lastSheetsCheck = {
-      status: 'Not Configured',
+      status: 'Not configured',
       checkedAt: new Date().toISOString(),
     };
     return {
       ok: false,
-      status: 'Not Configured',
+      status: 'Not configured',
       from_cache: false,
       last_synced_at: getLastSheetsSyncedAt(),
       counts: currentCounts(),
@@ -631,14 +631,14 @@ export async function syncFromGoogleSheets(options: { force?: boolean } = {}): P
       if (matched.length === 0) {
         const errMsg = `No expected tabs found in spreadsheet (expected Rate_Card, Clients, Quotes, or Bookings). Found: ${titles.join(', ') || 'none'}.`;
         lastSheetsCheck = {
-          status: 'Error',
+          status: 'Connection error',
           checkedAt: new Date().toISOString(),
           latencyMs: Date.now() - start,
           error: errMsg,
         };
         return {
           ok: false,
-          status: 'Error',
+          status: 'Connection error',
           from_cache: true,
           fallback: 'store_json',
           last_synced_at: getLastSheetsSyncedAt(),
@@ -736,14 +736,14 @@ export async function syncFromGoogleSheets(options: { force?: boolean } = {}): P
       const latencyMs = Date.now() - start;
       const errorMsg = err instanceof Error ? err.message : 'Unable to sync with Google Sheets.';
       lastSheetsCheck = {
-        status: 'Error',
+        status: 'Connection error',
         checkedAt: new Date().toISOString(),
         latencyMs,
         error: errorMsg,
       };
       return {
         ok: false,
-        status: 'Error',
+        status: 'Connection error',
         from_cache: true,
         fallback: 'store_json',
         last_synced_at: getLastSheetsSyncedAt(),
@@ -902,7 +902,7 @@ async function upsertRowById(
   } catch (err) {
     const errorMsg = err instanceof Error ? err.message : 'Google Sheets write-back failed.';
     lastSheetsCheck = {
-      status: 'Error',
+      status: 'Connection error',
       checkedAt: new Date().toISOString(),
       error: errorMsg,
     };
@@ -934,7 +934,7 @@ export async function upsertBookingRow(
 export function getSheetsStatus() {
   const configured = isSheetsIntegrationConfigured();
   const status: IntegrationState['status'] = !configured
-    ? 'Not Configured'
+    ? 'Not configured'
     : lastSheetsCheck.status;
 
   return {
@@ -942,9 +942,13 @@ export function getSheetsStatus() {
     status,
     spreadsheet_id_masked: getMaskedSpreadsheetId(),
     last_synced_at: getLastSheetsSyncedAt(),
-    last_checked_at: lastSheetsCheck.checkedAt,
+    // Only a successful check earns a "Last checked" time.
+    last_checked_at:
+      status === 'Connected'
+        ? lastSheetsCheck.checkedAt || getLastSheetsSyncedAt()
+        : null,
     latency_ms: lastSheetsCheck.latencyMs,
-    last_error: lastSheetsCheck.error,
+    last_error: status === 'Connection error' ? lastSheetsCheck.error : undefined,
     cache_ttl_ms: getCacheTtlMs(),
     tab_headers: lastTabHeaders,
     credential_source: process.env.GOOGLE_SERVICE_ACCOUNT_JSON?.trim()

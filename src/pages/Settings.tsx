@@ -8,6 +8,8 @@ import { useToast } from '../context/ToastContext';
 import { useDemo } from '../context/DemoContext';
 import { StatusLabel } from '../components/common/StatusLabel';
 import { formatDateTime } from '../utils/date';
+import { useIntegrationStatus } from '../hooks/useIntegrationStatus';
+import { lastCheckedLabel } from '../utils/integrationStatus';
 
 export function Settings() {
   const queryClient = useQueryClient();
@@ -21,6 +23,7 @@ export function Settings() {
     updateSettings: updateDemoSettings,
   } = useDemo();
   const showAdminHeader = !demoModeEnforced && liveModeAvailable;
+  const { integrations } = useIntegrationStatus();
 
   const [adminKeyInput, setAdminKeyInput] = useState<string>(() => getRuntimeAdminKey());
   const [draft, setDraft] = useState<PortalSettings | null>(null);
@@ -333,7 +336,7 @@ export function Settings() {
                 }
                 className="rounded border-slate-300"
               />
-              Enable AI Assistant proxy route (/api/agent)
+              Enable AI Assistant
             </label>
             {!isDemoMode && (
               <label className="flex items-center gap-2 text-xs text-[#0F172A] dark:text-[#F8FAFC]">
@@ -351,7 +354,7 @@ export function Settings() {
                   }
                   className="rounded border-slate-300"
                 />
-                Persist assistant session ID in browser storage
+                Remember assistant conversation in this browser
               </label>
             )}
             <label className="flex items-center gap-2 text-xs text-[#0F172A] dark:text-[#F8FAFC]">
@@ -368,6 +371,26 @@ export function Settings() {
               />
               Allow floating Assistant drawer shortcut in top bar
             </label>
+          </section>
+
+          {/* Integration status — same shared model as everywhere else */}
+          <section className="rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] p-5 space-y-3">
+            <h2 className="text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+              Integrations
+            </h2>
+            <ul className="divide-y divide-[#E2E8F0] dark:divide-[#273449]">
+              {integrations.map((item) => (
+                <li key={item.id} className="flex items-center justify-between gap-3 py-2">
+                  <span className="text-xs text-[#0F172A] dark:text-[#F8FAFC]">{item.name}</span>
+                  <span className="flex items-center gap-3">
+                    <span className="hidden sm:inline text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                      {lastCheckedLabel(item)}
+                    </span>
+                    <StatusLabel label={item.status} />
+                  </span>
+                </li>
+              ))}
+            </ul>
           </section>
 
           {/* Runtime Admin Header (owner/live only) or calm demo workspace notice */}
@@ -479,7 +502,7 @@ export function Settings() {
                               ? 'Confirmed'
                               : entry.status === 'rejected'
                                 ? 'Pending'
-                                : 'Error'
+                                : 'Failed'
                           }
                         />
                       </td>

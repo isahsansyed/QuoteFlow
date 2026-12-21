@@ -9,6 +9,9 @@ import {
   syncHighWaterMarks,
   type IdHighWaterMarks,
 } from '../src/utils/ids.ts';
+import type { IntegrationState } from '../src/utils/integrationStatus.ts';
+
+export type { IntegrationState };
 
 export interface RateCardService {
   service_id: string;
@@ -101,17 +104,6 @@ export interface PortalSettings {
   };
 }
 
-export interface IntegrationState {
-  id: string;
-  name: string;
-  description: string;
-  status: 'Connected' | 'Disconnected' | 'Error' | 'Not Configured' | 'Demo Mode' | 'Unknown';
-  last_checked_at: string | null;
-  config_summary: string;
-  supports_test: boolean;
-  latency_ms?: number;
-  last_error?: string;
-}
 
 export const demoServices: RateCardService[] = [
   {
@@ -127,7 +119,7 @@ export const demoServices: RateCardService[] = [
   },
   {
     service_id: 'SRV-02',
-    service_name: 'AI Automation Workflow (n8n/MCP)',
+    service_name: 'AI Automation Workflow (n8n)',
     category: 'Automation',
     unit: 'project',
     base_rate_usd: 1200,
@@ -260,7 +252,7 @@ export const demoQuotes: QuoteRecord[] = [
     status: 'Approved',
     valid_until: '2026-10-18',
     doc_url: '',
-    notes: 'Two end-to-end n8n MCP client/server intake workflows with Sheets sync.',
+    notes: 'Two end-to-end n8n intake workflows with Sheets sync.',
     sent_at: '2026-09-19T10:00:00.000Z',
     approved_at: '2026-09-22T16:45:00.000Z',
     execution_mode: 'demo',
@@ -363,14 +355,14 @@ export const demoBookings: BookingRecord[] = [
     booking_id: 'BK-2026-001',
     quote_id: 'QT-2026-001',
     client_id: 'CLI-001',
-    calendar_event_id: 'demo_evt_901a4f',
+    calendar_event_id: 'demo-event-901a4f',
     start_iso: '2026-12-22T17:00:00.000Z',
     end_iso: '2026-12-22T18:00:00.000Z',
     timezone: 'America/Los_Angeles',
     meeting_type: 'Northstar Logistics — Project Kickoff',
     status: 'Confirmed',
     deposit_paid: true,
-    notes: 'Review n8n MCP credentials and Sheets schema mapping.',
+    notes: 'Review n8n credentials and Sheets schema mapping.',
     created_at: '2026-12-14T16:10:00.000Z',
     execution_mode: 'demo',
   },
@@ -378,7 +370,7 @@ export const demoBookings: BookingRecord[] = [
     booking_id: 'BK-2026-002',
     quote_id: 'QT-2026-005',
     client_id: 'CLI-005',
-    calendar_event_id: 'demo_evt_482c1d',
+    calendar_event_id: 'demo-event-482c1d',
     start_iso: '2026-12-24T14:00:00.000Z',
     end_iso: '2026-12-24T14:45:00.000Z',
     timezone: 'Europe/London',
@@ -393,7 +385,7 @@ export const demoBookings: BookingRecord[] = [
     booking_id: 'BK-2026-003',
     quote_id: 'QT-2026-003',
     client_id: 'CLI-004',
-    calendar_event_id: 'demo_evt_773b2e',
+    calendar_event_id: 'demo-event-773b2e',
     start_iso: '2026-12-29T16:30:00.000Z',
     end_iso: '2026-12-29T17:15:00.000Z',
     timezone: 'America/Chicago',

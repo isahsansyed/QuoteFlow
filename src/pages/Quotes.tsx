@@ -25,6 +25,7 @@ import { StatusLabel } from '../components/common/StatusLabel';
 import { ConfirmModal } from '../components/common/ConfirmModal';
 import { EmptyState, ErrorPanel, TableSkeleton } from '../components/common/StateViews';
 import type { QuoteRecord } from '../types';
+import { useIntegrationStatus } from '../hooks/useIntegrationStatus';
 
 const STATUS_COLUMNS: Array<QuoteRecord['status']> = ['Draft', 'Sent', 'Approved'];
 
@@ -41,6 +42,9 @@ export function Quotes() {
     openEmailSimulation,
     openSheetsSyncSimulation,
   } = useDemo();
+  const { gate } = useIntegrationStatus();
+  const gmailGate = gate('gmail');
+  const sheetsGate = gate('google_sheets');
 
   const [viewMode, setViewMode] = useState<'table' | 'kanban'>('table');
   const [search, setSearch] = useState(searchParams.get('search') || '');
@@ -222,6 +226,10 @@ export function Quotes() {
       return;
     }
     if (syncing) return;
+    if (!sheetsGate.allowed) {
+      toast('warning', 'Google Sheets sync unavailable', sheetsGate.reason ?? undefined);
+      return;
+    }
     setSyncing(true);
     try {
       const res = await api.post('/sheets/sync');
@@ -286,11 +294,18 @@ export function Quotes() {
           <button
             type="button"
             onClick={handleRefreshFromSheets}
-            disabled={syncing || quotesQuery.isFetching}
+            disabled={syncing || quotesQuery.isFetching || (!isDemoMode && !sheetsGate.allowed)}
+            title={
+              isDemoMode
+                ? 'Demo simulation — no real record, document, or workflow call will be made.'
+                : !sheetsGate.allowed
+                  ? (sheetsGate.reason ?? undefined)
+                  : undefined
+            }
             className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] px-3 py-2 text-xs font-medium text-[#0F172A] dark:text-[#F8FAFC] hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors whitespace-nowrap disabled:opacity-60"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncing || quotesQuery.isFetching ? 'animate-spin' : ''}`} />
-            {syncing ? 'Syncing...' : 'Refresh'}
+            {syncing ? 'Syncing...' : isDemoMode ? 'Simulate Sync' : 'Refresh'}
           </button>
 
           <button
@@ -475,12 +490,13 @@ export function Quotes() {
                         {q.status === 'Draft' && (
                           <button
                             type="button"
-                            disabled={preparingQuoteId === q.quote_id}
+                            disabled={preparingQuoteId === q.quote_id || (!isDemoMode && !gmailGate.allowed)}
+                            title={!isDemoMode && !gmailGate.allowed ? (gmailGate.reason ?? undefined) : isDemoMode ? 'Demo simulation — no real email will be sent.' : undefined}
                             onClick={() => handlePrepareSendDraft(q)}
                             className="inline-flex items-center gap-1 rounded bg-[#172554] dark:bg-[#3B82F6] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#1e3a8a] dark:hover:bg-[#2563EB] disabled:opacity-60"
                           >
                             <Mail className="w-3 h-3" />
-                            {preparingQuoteId === q.quote_id ? 'Preparing...' : 'Send'}
+                            {preparingQuoteId === q.quote_id ? 'Preparing...' : isDemoMode ? 'Simulate Send' : 'Send'}
                           </button>
                         )}
                         {q.status === 'Sent' && (
@@ -582,12 +598,13 @@ export function Quotes() {
                           {colStatus === 'Draft' && (
                             <button
                               type="button"
-                              disabled={preparingQuoteId === q.quote_id}
+                              disabled={preparingQuoteId === q.quote_id || (!isDemoMode && !gmailGate.allowed)}
+                            title={!isDemoMode && !gmailGate.allowed ? (gmailGate.reason ?? undefined) : isDemoMode ? 'Demo simulation — no real email will be sent.' : undefined}
                               onClick={() => handlePrepareSendDraft(q)}
                               className="inline-flex items-center gap-1 rounded bg-[#172554] dark:bg-[#3B82F6] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#1e3a8a] dark:hover:bg-[#2563EB] disabled:opacity-60"
                             >
                               <Mail className="w-3 h-3" />
-                              {preparingQuoteId === q.quote_id ? 'Preparing...' : 'Send Email'}
+                              {preparingQuoteId === q.quote_id ? 'Preparing...' : isDemoMode ? 'Simulate Send' : 'Send Email'}
                             </button>
                           )}
                           {colStatus === 'Sent' && (
@@ -736,7 +753,7 @@ export function Quotes() {
       <ConfirmModal
         open={Boolean(emailTarget && emailToken)}
         title="Confirm Quote Email Delivery"
-        description="Step 2 of 2: Review details and enter the approval code before dispatching send_quote_email."
+        description="Step 2 of 2: Review details and enter the approval code to send this email through Gmail."
         details={[
           { label: 'Quote ID', value: emailTarget?.quote_id || '—', mono: true },
           { label: 'Recipient', value: emailTarget?.client_email || '—' },
@@ -744,11 +761,6 @@ export function Quotes() {
           {
             label: 'Quote Total',
             value: emailTarget ? formatCurrency(emailTarget.total_usd) : '—',
-            mono: true,
-          },
-          {
-            label: 'Token Ref',
-            value: emailToken ? `${emailToken.slice(0, 14)}…` : '—',
             mono: true,
           },
           { label: 'Proposal Doc', value: emailTarget?.doc_url || 'Not attached' },
@@ -760,7 +772,7 @@ export function Quotes() {
           if (emailCodeError) setEmailCodeError(null);
         }}
         verificationError={emailCodeError}
-        warningNote="The email is NOT sent until you enter the 6-digit approval code and confirm. Quote status advances to Sent only after n8n confirms RESULT: SUCCESS."
+        warningNote="No email is sent until you enter the 6-digit approval code and confirm. The quote only advances to Sent after Gmail confirms delivery."
         confirmLabel="Confirm & Send"
         isSubmitting={sendingEmail}
         onCancel={resetEmailModal}

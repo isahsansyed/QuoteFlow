@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   LayoutDashboard,
   Layers,
@@ -29,7 +29,7 @@ import { useDemo } from '../../context/DemoContext';
 import { useAssistant } from '../../context/AssistantContext';
 import { ChatPanel } from '../assistant/ChatPanel';
 import { formatDate, formatDateTime } from '../../utils/date';
-import type { IntegrationState } from '../../types';
+import { useIntegrationStatus } from '../../hooks/useIntegrationStatus';
 
 interface NavSection {
   title: string;
@@ -97,18 +97,11 @@ export function AppShell() {
   const [globalSearch, setGlobalSearch] = useState('');
   const [syncingSheets, setSyncingSheets] = useState(false);
 
-  const { data: intData, isFetching: refreshingStatus } = useQuery({
-    queryKey: ['integrations-status'],
-    enabled: !isDemoMode,
-    queryFn: async () => {
-      const res = await api.get('/integrations/status');
-      return res.data as { integrations: IntegrationState[]; data_mode: 'live' | 'demo' };
-    },
-    staleTime: 60_000,
-  });
-
-  const n8nState = intData?.integrations.find((i) => i.id === 'n8n_mcp_client');
-  const n8nStatusLabel = isDemoMode ? 'Demo Mode' : n8nState?.status || 'Unknown';
+  // Single shared integration-status source (Step 4).
+  const { get: getIntegration, gate: integrationGate, isFetching: refreshingStatus } =
+    useIntegrationStatus();
+  const n8nStatusLabel = getIntegration('n8n_mcp_client')?.status ?? 'Checking…';
+  const sheetsGate = integrationGate('google_sheets');
   const pageTitle = ROUTE_TITLES[location.pathname] || 'QuoteFlow';
   const todayLabel = formatDate(new Date());
 
@@ -133,9 +126,8 @@ export function AppShell() {
       return;
     }
     if (syncingSheets) return;
-    if (!healthData?.sheets_configured) {
-      queryClient.invalidateQueries();
-      toast('info', 'Local data refreshed', 'Google Sheets is not configured — refreshed local cache.');
+    if (!sheetsGate.allowed) {
+      toast('warning', 'Google Sheets sync unavailable', sheetsGate.reason ?? undefined);
       return;
     }
     setSyncingSheets(true);
@@ -253,7 +245,7 @@ export function AppShell() {
           <div className="flex items-center justify-between">
             <span>Workspace Mode</span>
             <span className="font-mono font-medium text-[#0F172A] dark:text-[#F8FAFC]">
-              {!isDemoMode && healthData?.data_mode === 'live' ? 'Live Sheets' : 'Demo Mode'}
+              {!isDemoMode && healthData?.data_mode === 'live' ? 'Live' : 'Demo Mode'}
             </span>
           </div>
         </div>
@@ -333,7 +325,7 @@ export function AppShell() {
                 className={
                   n8nStatusLabel === 'Connected'
                     ? 'text-[#16A34A] dark:text-[#4ADE80]'
-                    : n8nStatusLabel === 'Error' || n8nStatusLabel === 'Disconnected'
+                    : n8nStatusLabel === 'Connection error'
                       ? 'text-[#DC2626] dark:text-[#F87171]'
                       : 'text-[#0F172A] dark:text-[#F8FAFC]'
                 }
@@ -345,20 +337,24 @@ export function AppShell() {
             <button
               type="button"
               onClick={handleRefreshAll}
-              disabled={syncingSheets}
+              disabled={syncingSheets || (!isDemoMode && !sheetsGate.allowed)}
               title={
-                healthData?.last_sheets_synced_at
-                  ? `Refresh from Sheets (last synced: ${formatDateTime(healthData.last_sheets_synced_at)})`
-                  : 'Refresh from Sheets'
+                isDemoMode
+                  ? 'Demo simulation — no real record, document, or workflow call will be made.'
+                  : !sheetsGate.allowed
+                    ? (sheetsGate.reason ?? 'Google Sheets sync unavailable')
+                    : healthData?.last_sheets_synced_at
+                      ? `Refresh from Sheets (last synced: ${formatDateTime(healthData.last_sheets_synced_at)})`
+                      : 'Refresh from Sheets'
               }
-              aria-label="Refresh from Sheets"
+              aria-label={isDemoMode ? 'Simulate Sheets sync (demo)' : 'Refresh from Sheets'}
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#E2E8F0] dark:border-[#273449] text-xs font-medium text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] hover:bg-slate-50 dark:hover:bg-slate-800/80 disabled:opacity-50 transition-colors whitespace-nowrap"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${syncingSheets || refreshingStatus ? 'animate-spin' : ''}`}
               />
               <span className="hidden md:inline">
-                {syncingSheets ? 'Syncing...' : 'Sync Sheets'}
+                {syncingSheets ? 'Syncing...' : isDemoMode ? 'Simulate Sync' : 'Sync Sheets'}
               </span>
             </button>
 

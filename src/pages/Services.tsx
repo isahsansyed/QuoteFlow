@@ -6,6 +6,7 @@ import { api, extractApiError } from '../services/api';
 import { formatCurrency } from '../utils/calculator';
 import { useToast } from '../context/ToastContext';
 import { useDemo } from '../context/DemoContext';
+import { useIntegrationStatus } from '../hooks/useIntegrationStatus';
 import { StatusLabel } from '../components/common/StatusLabel';
 import { EmptyState, ErrorPanel, TableSkeleton } from '../components/common/StateViews';
 import type { RateCardService } from '../types';
@@ -35,6 +36,8 @@ export function Services() {
     addService,
     openSheetsSyncSimulation,
   } = useDemo();
+  const { gate } = useIntegrationStatus();
+  const sheetsGate = gate('google_sheets');
 
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [category, setCategory] = useState('all');
@@ -113,6 +116,10 @@ export function Services() {
       return;
     }
     if (syncing) return;
+    if (!sheetsGate.allowed) {
+      toast('warning', 'Google Sheets sync unavailable', sheetsGate.reason ?? undefined);
+      return;
+    }
     setSyncing(true);
     try {
       const res = await api.post('/sheets/sync');
@@ -174,11 +181,18 @@ export function Services() {
           <button
             type="button"
             onClick={handleRefreshFromSheets}
-            disabled={syncing || (!isDemoMode && isFetching)}
+            disabled={(!isDemoMode && !sheetsGate.allowed) || syncing || (!isDemoMode && isFetching)}
+            title={
+              isDemoMode
+                ? 'Demo simulation — no real record, document, or workflow call will be made.'
+                : !sheetsGate.allowed
+                  ? (sheetsGate.reason ?? undefined)
+                  : undefined
+            }
             className="inline-flex items-center gap-2 rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] px-3.5 py-2 text-xs font-medium text-[#0F172A] dark:text-[#F8FAFC] hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors whitespace-nowrap disabled:opacity-60"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncing || (!isDemoMode && isFetching) ? 'animate-spin' : ''}`} />
-            {syncing ? 'Syncing...' : 'Refresh Rate Card'}
+            {syncing ? 'Syncing...' : isDemoMode ? 'Simulate Sync' : 'Refresh Rate Card'}
           </button>
           {isDemoMode && (
             <button

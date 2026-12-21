@@ -35,6 +35,7 @@ import { formatCurrency } from '../utils/calculator';
 import { formatDateTime, formatRelativeTime } from '../utils/date';
 import { useTheme } from '../context/ThemeContext';
 import { useDemo } from '../context/DemoContext';
+import { useIntegrationStatus } from '../hooks/useIntegrationStatus';
 import { useAssistant } from '../context/AssistantContext';
 import { useToast } from '../context/ToastContext';
 import { ErrorPanel } from '../components/common/StateViews';
@@ -60,6 +61,9 @@ export function Dashboard() {
     activity: demoActivity,
     openSheetsSyncSimulation,
   } = useDemo();
+  const { gate, get: getIntegration } = useIntegrationStatus();
+  const sheetsIntegration = getIntegration('google_sheets');
+  const sheetsGate = gate('google_sheets');
   const isDark = resolved === 'dark';
   const [syncingSheets, setSyncingSheets] = useState(false);
 
@@ -84,6 +88,10 @@ export function Dashboard() {
       return;
     }
     if (syncingSheets) return;
+    if (!sheetsGate.allowed) {
+      toast('warning', 'Google Sheets sync unavailable', sheetsGate.reason ?? undefined);
+      return;
+    }
     setSyncingSheets(true);
     try {
       const res = await api.post<{
@@ -216,13 +224,12 @@ export function Dashboard() {
               Demo session storage — changes update KPIs, charts, and Recent Activity live
             </p>
           ) : (
-            sheetsStatusQuery.data && (
+            sheetsIntegration && (
               <p className="mt-1 text-[11px] font-mono text-[#64748B] dark:text-[#94A3B8]">
-                {sheetsStatusQuery.data.configured
-                  ? sheetsStatusQuery.data.last_synced_at
-                    ? `Sheets last synced: ${formatDateTime(sheetsStatusQuery.data.last_synced_at)}`
-                    : 'Google Sheets configured — click Refresh from Sheets to sync'
-                  : 'Google Sheets not configured — showing local persisted records'}
+                Google Sheets: {sheetsIntegration.status}
+                {sheetsStatusQuery.data?.last_synced_at
+                  ? ` · Sheets last synced: ${formatDateTime(sheetsStatusQuery.data.last_synced_at)}`
+                  : ''}
               </p>
             )
           )}
@@ -232,11 +239,18 @@ export function Dashboard() {
           <button
             type="button"
             onClick={handleSyncSheets}
-            disabled={syncingSheets}
+            disabled={(!isDemoMode && !sheetsGate.allowed) || syncingSheets}
+            title={
+              isDemoMode
+                ? 'Demo simulation — no real record, document, or workflow call will be made.'
+                : !sheetsGate.allowed
+                  ? (sheetsGate.reason ?? undefined)
+                  : undefined
+            }
             className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] px-3 py-2 text-xs font-medium text-[#0F172A] dark:text-[#F8FAFC] hover:bg-slate-50 dark:hover:bg-slate-800/80 disabled:opacity-50 transition-colors whitespace-nowrap"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncingSheets ? 'animate-spin' : ''}`} />
-            {syncingSheets ? 'Syncing...' : 'Refresh from Sheets'}
+            {syncingSheets ? 'Syncing...' : isDemoMode ? 'Simulate Sheets Sync (demo)' : 'Refresh from Sheets'}
           </button>
           <button
             type="button"

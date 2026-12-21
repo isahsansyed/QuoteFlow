@@ -80,10 +80,10 @@ export function SimulationModal({ simulation, onClose }: SimulationModalProps) {
       : 'Preview of the spreadsheet tabs that would sync with Google Sheets in the live workspace.';
 
   const noteText = isEmail
-    ? 'Demo mode: in the live workspace this is sent via Gmail/n8n after my confirmation.'
+    ? 'Demo simulation — no real email will be sent.'
     : isBooking
-      ? 'Demo mode: in the live workspace this creates a Google Calendar event via book_calendar_slot after my confirmation.'
-      : 'Demo mode: in the live workspace this syncs Rate_Card, Clients, Quotes, and Bookings with Google Sheets.';
+      ? 'Demo simulation — no real calendar event will be created.'
+      : 'Demo simulation — no real record, document, or workflow call will be made.';
 
   const confirmText =
     simulation.confirmLabel ||

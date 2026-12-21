@@ -53,6 +53,7 @@ import {
   getTimestamp,
   isDateExpired,
 } from './src/utils/date.ts';
+import { createDemoIntegrations } from './src/utils/integrationStatus.ts';
 import {
   deduplicateAndSortActivity,
   isCollisionFree,
@@ -132,7 +133,8 @@ const createQuoteSchema = z.object({
     .refine((v) => !Number.isNaN(new Date(`${v}T00:00:00Z`).getTime()), 'valid_until is not a valid calendar date'),
   notes: z.string().trim().max(2000).default(''),
   market_notes: z.string().trim().max(2000).optional(),
-  dispatch_to_n8n: z.boolean().optional().default(true),
+  // Live external actions require explicit intent: never dispatch by default.
+  dispatch_to_n8n: z.boolean().optional().default(false),
 });
 
 const updateQuoteStatusSchema = z.object({
@@ -146,7 +148,8 @@ const sendQuoteEmailSchema = z.object({
   recipient_email: z.string().trim().email(),
   subject: z.string().trim().min(3).max(200),
   custom_message: z.string().trim().max(2000).optional(),
-  dispatch_to_n8n: z.boolean().optional().default(true),
+  // Live external actions require explicit intent: never dispatch by default.
+  dispatch_to_n8n: z.boolean().optional().default(false),
 });
 
 const availabilitySchema = z.object({
@@ -166,7 +169,8 @@ const createBookingSchema = z.object({
   meeting_type: z.string().trim().min(2).max(100),
   deposit_paid: z.boolean().optional().default(false),
   notes: z.string().trim().max(2000).default(''),
-  dispatch_to_n8n: z.boolean().optional().default(true),
+  // Live external actions require explicit intent: never dispatch by default.
+  dispatch_to_n8n: z.boolean().optional().default(false),
 });
 
 const agentRequestSchema = z.object({
@@ -256,63 +260,9 @@ function getDataset(req: express.Request): DatasetView {
 }
 
 function getDemoIntegrationsStatus() {
-  const checkedAt = new Date().toISOString();
-  return [
-    {
-      id: 'google_sheets',
-      name: 'Google Sheets',
-      description: 'Rate Card, Clients, Quotes, and Bookings Ledger',
-      status: 'Demo Mode',
-      last_checked_at: checkedAt,
-      config_summary: 'Isolated in-browser sample session (no live spreadsheet access)',
-      supports_test: true,
-    },
-    {
-      id: 'n8n_mcp_client',
-      name: 'n8n AI Agent Webhook',
-      description: 'Server-side workflow automation & AI Assistant',
-      status: 'Demo Mode',
-      last_checked_at: checkedAt,
-      config_summary: 'Local session assistant active (external webhooks disabled)',
-      supports_test: true,
-    },
-    {
-      id: 'gmail',
-      name: 'Gmail Proposal Delivery',
-      description: 'Itemized proposal email delivery after confirmation',
-      status: 'Demo Mode',
-      last_checked_at: checkedAt,
-      config_summary: 'Simulation preview modal only (no email ever sent)',
-      supports_test: false,
-    },
-    {
-      id: 'google_calendar',
-      name: 'Google Calendar',
-      description: 'Kickoff call availability & event scheduling',
-      status: 'Demo Mode',
-      last_checked_at: checkedAt,
-      config_summary: 'Simulated session bookings (no live calendar events created)',
-      supports_test: true,
-    },
-    {
-      id: 'tavily_research',
-      name: 'Tavily Market Research',
-      description: 'Live market rate benchmarking via n8n',
-      status: 'Demo Mode',
-      last_checked_at: checkedAt,
-      config_summary: 'Simulated sample benchmark ranges in demo mode',
-      supports_test: false,
-    },
-    {
-      id: 'google_docs',
-      name: 'Google Docs Proposals',
-      description: 'Optional template-based proposal doc generation',
-      status: 'Demo Mode',
-      last_checked_at: checkedAt,
-      config_summary: 'Disabled in public demo mode (no external URLs generated)',
-      supports_test: false,
-    },
-  ];
+  // Shared model: all Demo Mode, last_checked_at null — demo visitors
+  // only ever see simulated status, never live config details.
+  return createDemoIntegrations();
 }
 
 function enrichQuoteFrom(q: QuoteRecord, dataset: DatasetView) {
@@ -512,7 +462,7 @@ async function createApp() {
       summary: result.message,
     });
     const statusCode =
-      result.ok ? 200 : result.status === 'Not Configured' ? 503 : 502;
+      result.ok ? 200 : result.status === 'Not configured' ? 503 : 502;
     res.status(statusCode).json({
       ...result,
       data_mode: getDataMode(),
@@ -526,7 +476,7 @@ async function createApp() {
         data_mode: 'demo',
         request_mode: 'demo',
         integrations: getDemoIntegrationsStatus(),
-        checked_at: new Date().toISOString(),
+        checked_at: null,
       });
       return;
     }
@@ -1292,7 +1242,7 @@ async function createApp() {
 
     const baseNotice =
       executionMode === 'n8n_live'
-        ? `Quote ${quote.quote_id} verified and saved via n8n MCP workflow (RESULT: SUCCESS).`
+        ? `Quote ${quote.quote_id} verified and saved via the n8n workflow.`
         : parsed.data.dispatch_to_n8n
           ? `Saved locally — n8n did NOT confirm Google Sheets update. ${n8nNote || ''}`.trim()
           : 'Saved locally with server-verified deterministic calculation (n8n dispatch disabled).';
@@ -1374,7 +1324,7 @@ async function createApp() {
         ok: false,
         code: 'GOOGLE_DOCS_NOT_CONFIGURED',
         error:
-          'Google Docs proposal generation is not configured (missing GOOGLE_PROPOSAL_TEMPLATE_ID and GOOGLE_SERVICE_ACCOUNT_FILE). There is no generate_proposal_doc tool in n8n. Prepared template placeholders below without generating or displaying a document URL.',
+          'Connect Google Docs in Integrations to generate proposal documents. Prepared template placeholders below without generating or displaying a document URL.',
         placeholders,
       });
       return;
@@ -1548,7 +1498,7 @@ async function createApp() {
 
         if (!parsedResult.ok) {
           const failureReason =
-            parsedResult.reason || 'n8n agent did not confirm RESULT: SUCCESS.';
+            parsedResult.reason || 'The workflow did not confirm the email was sent.';
           recordAudit({
             action: 'send_quote_email',
             resource_type: 'quote',
@@ -1593,7 +1543,7 @@ async function createApp() {
           sheets_sync: sheetsSync,
           n8n_reply: n8nRes.reply,
           message: sheetsSync.ok
-            ? `Email request confirmed and executed via n8n MCP workflow for ${parsed.data.recipient_email}.`
+            ? `Email confirmed and sent to ${parsed.data.recipient_email}.`
             : `Email sent via n8n, but Google Sheets update FAILED: ${sheetsSync.error}`,
         };
         saveIdempotentResponse('send_quote_email', idemKey, 200, body);
@@ -1895,8 +1845,8 @@ async function createApp() {
         const parsedResult = parseActionResult(n8nRes.reply);
         if (!parsedResult.ok || !parsedResult.eventId) {
           const failureReason = !parsedResult.ok
-            ? parsedResult.reason || 'n8n did not confirm RESULT: SUCCESS.'
-            : 'n8n reported success but did not return a valid EVENT_ID marker.';
+            ? parsedResult.reason || 'The workflow did not confirm the booking.'
+            : 'The workflow reported success but did not return a valid calendar event.';
 
           recordAudit({
             action: 'book_calendar_slot',
@@ -1936,7 +1886,7 @@ async function createApp() {
         return;
       }
     } else {
-      calendarEventId = `demo_evt_${Date.now().toString(36)}`;
+      calendarEventId = `demo-event-${Date.now().toString(36)}`;
     }
 
     let bookingId = nextBookingId();
@@ -1974,7 +1924,7 @@ async function createApp() {
 
     const baseMessage =
       executionMode === 'n8n_live'
-        ? `Calendar slot booked via n8n MCP workflow (Event ID: ${calendarEventId}).`
+        ? `Calendar event created via the n8n workflow.`
         : 'Booking recorded locally (not written to Google Calendar).';
 
     const responseBody = {
@@ -2039,7 +1989,7 @@ async function createApp() {
       });
       res.json(result);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Unable to reach n8n MCP Client webhook.';
+      const message = err instanceof Error ? err.message : 'Unable to reach the n8n workflow.';
       recordAudit({
         action: 'agent_message',
         resource_type: 'ai_assistant',
