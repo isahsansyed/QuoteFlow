@@ -1,11 +1,17 @@
 # QuoteFlow — Client Quote & Booking Operations
 
-QuoteFlow is the internal client-operations app built by **Syed Ahsan Ali Shah** (AI Engineer, Islamabad) to run his AI automation service: services and pricing, client records, quotes, bookings, and follow-ups in one place instead of scattered chats and spreadsheets.
+I'm **Syed Ahsan Ali Shah**, an AI engineer based in Islamabad, and I built QuoteFlow because I was tired of running my own client work out of WhatsApp chats, a spreadsheet, and my memory.
 
-- Portfolio: https://isahsansyed.github.io/portfolio/
-- Public version: an **interactive demo with fictional sample data** (see [Demo mode](#demo-mode-public) below). The demo link is shared from the portfolio/LinkedIn once a deployment is verified; this README intentionally does not hardcode a deployment URL.
+Quotes buried in chat threads. Prices retyped and recalculated by hand — and sometimes wrong. No clear answer to "did I send that quote? Was it approved? When does it expire?" Client details scattered across three places, bookings I had to double-check so I wouldn't double-book myself, follow-ups quietly slipping. And one fear sitting over all of it: an AI confidently inventing a price and sending it to a client.
 
-> Quotes are calculated from a fixed service rate card — line items, tax, discount, and delivery estimates — not invented by a language model. The AI assistant helps with summaries and drafts, and external actions (email, calendar events, workflow calls) require explicit confirmation in live mode.
+So I built one dashboard for the whole mess. QuoteFlow is the internal tool I run my n8n AI automation practice on: my service rate card, client records, quotes, bookings, and follow-ups in one place.
+
+- **Live demo:** https://quoteflow-wwss.onrender.com/ — a fully interactive demo with fictional sample data (see [Demo mode](#demo-mode-public) below). It's on a free host, so the first load after a quiet period can take about a minute.
+- **My portfolio:** https://isahsansyed.github.io/portfolio/
+
+I built the first version with **Google AI Studio** and n8n workflows, then hardened it step by step: a demo-safe public mode, consistent date formatting, unique sequential IDs, truthful integration statuses, copy/empty-state fixes, mobile responsiveness, and final polish. This README is my own runbook for how it works, how I deploy it, and what I still need to fix before I'd call it production.
+
+> I calculate every quote from a fixed service rate card — line items, tax, discount, and delivery estimates — never from a language model's imagination. My AI assistant helps with summaries and drafts, and nothing external (email, calendar event, workflow call) goes out without my explicit confirmation in live mode.
 
 ## Features
 
@@ -22,7 +28,7 @@ QuoteFlow is the internal client-operations app built by **Syed Ahsan Ali Shah**
 
 ## Demo mode (public)
 
-Demo mode is **on by default** and is what any public deployment must run.
+I keep demo mode **on by default**, and it's what I run on every public deployment. This is the version you'll see at the live demo link above.
 
 - Visitors see fictional seed data only (all sample client emails use `.example` domains). No real client data, keys, webhook URLs, or spreadsheet IDs are exposed.
 - Interactions (create quote/client/booking, sync, send proposal) run in a **browser-session sandbox** and open simulation previews that state plainly that no real email, calendar event, record, document, or workflow call will be made.
@@ -32,15 +38,15 @@ Demo mode is **on by default** and is what any public deployment must run.
 
 ## Live mode (owner use)
 
-Live mode is enabled only when **all** of the following are true:
+When I'm using QuoteFlow for my own real work, live mode turns on only when **all** of the following are true:
 
 1. `DEMO_MODE=false` on the server, and
 2. `ADMIN_API_KEY` is set on the server, and
 3. The request carries a matching `X-Admin-Key` header (entered in Settings as the Runtime Admin Header).
 
-Anything else falls back to demo-safe behavior. In live mode the same UI operates on real data, external-action checkboxes default **off**, and actions whose integration is not configured (or in connection error) are disabled with a plain-language reason.
+Anything else falls back to demo-safe behavior — that's deliberate, so I can never accidentally expose my real workspace. In live mode I use the same UI on my real data, external-action checkboxes default **off**, and actions whose integration isn't configured (or is in connection error) are disabled with a plain-language reason.
 
-> **Never set `DEMO_MODE=false` on a public deployment.** Public = demo mode, always. Run live mode only on a private/owner-only deployment.
+> **I never set `DEMO_MODE=false` on a public deployment, and neither should you.** Public = demo mode, always. I run live mode only on a private, owner-only deployment.
 
 ## Tech stack
 
@@ -50,7 +56,7 @@ Anything else falls back to demo-safe behavior. In live mode the same UI operate
 - **Google Workspace:** Sheets, Docs (proposal template), Calendar, Gmail via service account and/or the n8n workflow
 - **Language:** TypeScript throughout
 
-## Getting started (local)
+## How I run it locally
 
 Prerequisites: Node.js (a current LTS; the production start script runs `server.ts` directly, which needs a Node version with built-in TypeScript type-stripping, i.e. 22.6+/23+ — or use the `tsx`-based dev script) and npm.
 
@@ -60,7 +66,7 @@ cp .env.example .env   # then fill in values as needed; demo mode needs none
 npm run dev            # tsx server.ts — API + Vite dev middleware, default http://localhost:3000
 ```
 
-With no `.env` changes, the app starts in demo mode with sample data — that is the safest way to explore it.
+With no `.env` changes, I get demo mode with sample data — that's the safest way for you to explore it too.
 
 ### Scripts (from `package.json`)
 
@@ -85,7 +91,7 @@ The server listens on `PORT` (falling back to `APP_PORT`, then `3000`) and host 
 
 ## Environment variables
 
-Copy `.env.example` to `.env` for local use; on a host, set these in the host's environment settings. **Never commit a filled `.env`** (it is gitignored). All secret values below are placeholders — keep real values only in your server environment.
+I copy `.env.example` to `.env` locally; on a host, I set these in the host's environment settings. **I never commit a filled `.env`** (it's gitignored), and neither should you. Every secret value below is a placeholder — I keep my real values only in my server environment.
 
 | Variable | Purpose | Needed for |
 | --- | --- | --- |
@@ -111,19 +117,19 @@ Copy `.env.example` to `.env` for local use; on a host, set these in the host's 
 
 ## Integrations
 
-All integration credentials live **server-side only**. The frontend never receives keys, webhook URLs, or spreadsheet IDs.
+I keep all integration credentials **server-side only**. My frontend never receives keys, webhook URLs, or spreadsheet IDs, and I designed the status page so it never prints them either.
 
 | Integration | How it connects | Notes |
 | --- | --- | --- |
 | Google Sheets | Service account + `GOOGLE_SPREADSHEET_ID` | Client/quote/service data source and sync target in live mode. Share the sheet with the service-account email. |
 | n8n | `N8N_WEBHOOK_URL` (+ optional `N8N_API_KEY`) | Runs the AI assistant workflow and delegated actions (Gmail send, calendar creation, market research). The Integrations page can probe the webhook; **Connected** requires that probe to succeed. |
-| Gmail | Through the n8n workflow | Proposal emails are sent only after owner confirmation; status mirrors the n8n probe. |
+| Gmail | Through the n8n workflow | Proposal emails are sent only after my confirmation; status mirrors the n8n probe. |
 | Google Calendar | Direct (`GOOGLE_CALENDAR_ID` + service account) or through n8n | Booking events created only after confirmation. |
 | Google Docs | Service account + `GOOGLE_PROPOSAL_TEMPLATE_ID` | Proposal document generation from a template. |
 | AI provider (Gemini) | `GEMINI_API_KEY` direct, or the model inside n8n | Assistant replies; demo mode uses a local assistant over sample data. |
 | Tavily | `TAVILY_API_KEY` direct, or through n8n | Optional market-rate research for quote adjustments. |
 
-**Honest status:** integration status logic (Demo Mode / Not configured / Checking… / Connected-after-probe / Connection error) is implemented and tested with blank/failing configuration, but end-to-end **Connected** behavior against real n8n/Google credentials still needs verification with the owner's live accounts before relying on it for client work. Do not point a public demo at a live sheet or workflow.
+**Where I have to be honest:** I've implemented and tested the integration status logic (Demo Mode / Not configured / Checking… / Connected-after-probe / Connection error) with blank and failing configuration, but I still need to verify end-to-end **Connected** behavior against my real n8n/Google credentials before I rely on it for client work. I never point my public demo at a live sheet or workflow.
 
 ## Data storage
 
@@ -132,55 +138,58 @@ All integration credentials live **server-side only**. The frontend never receiv
 - Demo mode never writes to the store or Sheets: visitor changes live in the browser session sandbox and reset to seed data.
 - IDs (quotes, clients, services, bookings) are generated from monotonic high-water marks so they are unique and sequential within the store.
 
-Because `data/store.json` is a local file, a host with an ephemeral filesystem will lose live data on redeploy/restart unless a persistent volume is attached. Back it up before upgrades (see below), and see the production TODOs.
+Because `data/store.json` is a local file, I know a host with an ephemeral filesystem will lose my live data on redeploy/restart unless I attach a persistent volume. I back it up before upgrades (see below), and it's on my production TODO list.
 
 ## Deployment
 
-QuoteFlow needs a **Node host** (it has an Express API server) — static-only hosting such as GitHub Pages will not run it.
+I deploy QuoteFlow on a **Node host** because it has an Express API server — static-only hosting such as GitHub Pages won't run it. My public demo runs on Render's free tier; here's exactly how I set it up, and how I'd deploy it anywhere.
 
-1. Choose a Node-capable host (e.g. a VPS, Render, Railway, Fly.io, or similar) and connect this repository or upload the code.
-2. Set environment variables on the host:
+1. I pick a Node-capable host (Render for my public demo; a VPS, Railway, Fly.io, or similar would work) and connect this repository.
+2. I set environment variables on the host:
    - Public demo: `DEMO_MODE=true`, `NODE_ENV=production`, and **no** live credentials needed. Do not set `ADMIN_API_KEY`/`DEMO_MODE=false` on the public deployment.
-   - Private live instance: `DEMO_MODE=false`, a strong `ADMIN_API_KEY`, integration credentials, `ALLOWED_ORIGINS`/`APP_URL` set to your domain, and a persistent volume for `data/` if you rely on the file store.
-3. Build and start:
-   ```bash
-   npm install
-   npm run build
-   NODE_ENV=production npm start
-   ```
-   (Or the host's equivalent build/start commands; the host's injected `PORT` is honored.)
-4. Put HTTPS in front (host-provided TLS or a reverse proxy) and verify: demo banner + sample data on the public URL, integration statuses truthful, no owner fields visible, mobile layout intact.
+   - My private live instance: `DEMO_MODE=false`, a strong `ADMIN_API_KEY`, my integration credentials, `ALLOWED_ORIGINS`/`APP_URL` set to my domain, and a persistent volume for `data/` while I rely on the file store.
+3. My build and start commands on Render are:
+   - Build: `npm ci --include=dev && npm run build` (the `--include=dev` matters — Vite is a devDependency, and production installs skip dev packages, which breaks the build)
+   - Start: `npm start`
+   - Env: `DEMO_MODE=true`, `NODE_ENV=production`, `NODE_VERSION=22`, and no API keys at all on the public demo. I don't set `PORT` — Render injects it and my server honors it.
+   On any other host I use the equivalent: `npm ci --include=dev`, `npm run build`, then `NODE_ENV=production npm start`.
+4. I put HTTPS in front (host-provided TLS or a reverse proxy) and then verify as an anonymous visitor: demo banner + sample data on the public URL, integration statuses truthful, no owner fields visible, mobile layout intact. I did exactly this check on my live demo before sharing the link.
 
-## Security checklist
+## My security checklist
 
 - [ ] Secrets only in server environment variables / host secret store — never in frontend code, never committed. `.env` is gitignored; `.env.example` contains placeholders only.
 - [ ] Public deployment runs `DEMO_MODE=true`; live mode only on a private deployment.
-- [ ] `ADMIN_API_KEY` is long, random, and rotated if it may have been exposed. Note the limitation: live-mode auth is a **single shared admin key**, not per-user login — treat the live URL as owner-only.
-- [ ] `ALLOWED_ORIGINS` restricted to your real frontend origin(s) in production.
-- [ ] n8n webhook protected (unguessable URL and/or `N8N_API_KEY` check in the workflow); Google service account scoped to only the sheet/template/calendar it needs.
-- [ ] Rate limiting is enabled on the API (`RATE_LIMIT_*`); tune for your traffic.
-- [ ] Demo seed data stays fictional (`.example` emails); never seed a public demo from real records.
+- [ ] My `ADMIN_API_KEY` is long, random, and I rotate it if it may have been exposed. I know the limitation: my live-mode auth is a **single shared admin key**, not per-user login — so I treat my live URL as owner-only.
+- [ ] I restrict `ALLOWED_ORIGINS` to my real frontend origin(s) in production.
+- [ ] I protect my n8n webhook (unguessable URL and/or an `N8N_API_KEY` check in the workflow), and I scope my Google service account to only the sheet/template/calendar it needs.
+- [ ] I keep rate limiting enabled on the API (`RATE_LIMIT_*`) and tune it for my traffic.
+- [ ] My demo seed data stays fictional (`.example` emails); I never seed a public demo from my real records.
 
-## Production hardening TODOs
+## What I still need to fix before calling it production
 
-Known gaps before treating a live instance as production for real client data:
+I'm honest about this part: QuoteFlow is my internal tool and a public demo today, not a multi-user product. These are the gaps I need to close before I'd trust a live instance with real client data at scale:
 
 - [ ] Proper user authentication (login, sessions, per-user accounts) instead of a single admin key.
 - [ ] Durable database (e.g. PostgreSQL) instead of the `data/store.json` file store, with migrations.
 - [ ] Automated backups of the store/Sheets data and a tested restore.
 - [ ] Monitoring/alerting and structured logging (currently console logging only).
-- [ ] End-to-end verification of every integration with real credentials (n8n probe → Connected, Sheets read/write, Gmail send, Calendar event, Docs proposal).
-- [ ] Dependency lockfile committed and install friction cleaned up (peer-dependency warnings on fresh install).
+- [ ] End-to-end verification of every integration with my real credentials (n8n probe → Connected, Sheets read/write, Gmail send, Calendar event, Docs proposal).
+- [x] Dependency lockfile committed and install friction cleaned up — I fixed the esbuild/react-is peer issues and committed `package-lock.json`, and I verified a clean-clone `npm ci` + build before merging.
 - [ ] Audit-log review UI and retention policy for live mode.
 
-## Backup & rollback
+## How I back up and roll back
 
-- **Code:** every release state is a Git commit; tag known-good states before merging/deploying (e.g. `git tag pre-deploy-YYYY-MM-DD`). Roll back by redeploying the previous tag/commit; a bad merge can be reverted without rewriting history.
-- **Data:** copy `data/store.json` (and export the Google Sheet) before upgrades or host changes; restore by placing the file back while the server is stopped.
-- **Config:** keep a private record of which env vars are set on each deployment (names only in shared docs — values in your password manager).
+- **Code:** every release state of mine is a Git commit, and I tag known-good states before merging or deploying — my Steps 1–3 checkpoint is tagged in this repo. If a deploy goes wrong, I redeploy the previous tag/commit; a bad merge I revert without rewriting history.
+- **Data:** I copy `data/store.json` (and export my Google Sheet) before upgrades or host changes; I restore by placing the file back while the server is stopped.
+- **Config:** I keep a private record of which env vars are set on each deployment — names only in shared docs, values in my password manager.
 
-## Project status
+## Where QuoteFlow stands today
 
-QuoteFlow is a working internal tool and public interactive demo, built iteratively: demo-safe public mode, consistent date formatting, unique sequential IDs and coherent seed data, truthful integration status, copy/empty-state fixes, mobile responsiveness, and this final polish/README pass. It is not a multi-tenant SaaS product, and no client data is used in the public demo.
+I built QuoteFlow iteratively, in seven deliberate steps: demo-safe public mode, consistent date formatting, unique sequential IDs with coherent seed data, truthful integration status, copy and empty-state fixes, mobile responsiveness, and final polish. I merged it to `main` only after a final test pass, and I verified the live demo as an anonymous visitor before sharing the link.
 
-Built by **Syed Ahsan Ali Shah** — AI Engineer. Portfolio: https://isahsansyed.github.io/portfolio/
+What it is: my working internal tool and a public interactive demo. What it isn't — yet: a multi-tenant SaaS product where other freelancers sign up with their own accounts. That's a future phase I'll only start if real demand shows up. No client data is used anywhere in the public demo.
+
+If your quoting and bookings still live in WhatsApp threads and spreadsheets, this is exactly the kind of system I build for service businesses. You can try my demo above, see my portfolio, or just reach out.
+
+— **Syed Ahsan Ali Shah**, AI Engineer, Islamabad
+Portfolio: https://isahsansyed.github.io/portfolio/
