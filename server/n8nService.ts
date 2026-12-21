@@ -1,8 +1,13 @@
 import type { IntegrationState, RateCardService } from './store.ts';
 import { getSheetsStatus, hasServiceAccountEnv } from './sheetsService.ts';
 import { getCalendarStatus } from './calendarService.ts';
+import {
+  deriveIntegrationStatus,
+  INTEGRATION_DEFINITIONS,
+  type IntegrationStatus,
+} from '../src/utils/integrationStatus.ts';
 
-// Server-side n8n MCP Client Webhook endpoint — strictly read from env, never hardcoded or exposed to frontend JS
+// Server-side n8n webhook endpoint — strictly read from env, never hardcoded or exposed to frontend JS
 export class N8nNotConfiguredError extends Error {
   readonly code = 'N8N_NOT_CONFIGURED';
   constructor(
@@ -161,7 +166,7 @@ export function parseActionResult(reply: string): ParsedActionResult {
   if (!resultFound) {
     return {
       ok: false,
-      reason: 'Agent reply did not contain a RESULT: SUCCESS confirmation marker.',
+      reason: 'The workflow did not confirm the action completed.',
       ...(eventId ? { eventId } : {}),
       ...(quoteId ? { quoteId } : {}),
     };
@@ -218,7 +223,7 @@ let lastWebhookCheck: {
   latencyMs?: number;
   error?: string;
 } = {
-  status: 'Unknown',
+  status: 'Checking…',
   checkedAt: null,
 };
 
@@ -251,7 +256,7 @@ export async function callN8nAgent(
   const rawWebhook = getN8nWebhookUrl();
   if (!rawWebhook) {
     lastWebhookCheck = {
-      status: 'Not Configured',
+      status: 'Not configured',
       checkedAt: new Date().toISOString(),
       error: 'N8N_WEBHOOK_URL is not configured.',
     };
@@ -295,7 +300,7 @@ export async function callN8nAgent(
 
     if (!res.ok) {
       lastWebhookCheck = {
-        status: 'Error',
+        status: 'Connection error',
         checkedAt: new Date().toISOString(),
         latencyMs: latency_ms,
         error: `Webhook returned HTTP ${res.status}`,
@@ -313,7 +318,7 @@ export async function callN8nAgent(
     const reply = extractReplyFromN8nPayload(parsed);
     if (!reply) {
       lastWebhookCheck = {
-        status: 'Error',
+        status: 'Connection error',
         checkedAt: new Date().toISOString(),
         latencyMs: latency_ms,
         error: 'Webhook returned an empty or unexpected payload format.',
@@ -347,7 +352,7 @@ export async function callN8nAgent(
     if (err instanceof Error && err.name === 'AbortError') {
       const timeoutSec = Math.round(timeoutMs / 1000);
       lastWebhookCheck = {
-        status: 'Error',
+        status: 'Connection error',
         checkedAt: new Date().toISOString(),
         latencyMs: latency_ms,
         error: `Timed out after ${timeoutSec}s`,
@@ -361,7 +366,7 @@ export async function callN8nAgent(
           ? err.message
           : 'Network error reaching n8n webhook.';
     lastWebhookCheck = {
-      status: 'Disconnected',
+      status: 'Connection error',
       checkedAt: new Date().toISOString(),
       latencyMs: latency_ms,
       error: networkMsg,
@@ -553,9 +558,9 @@ export async function testN8nWebhookConnection(): Promise<{
   const checked_at = new Date().toISOString();
   const webhookUrl = getN8nWebhookUrl();
   if (!webhookUrl) {
-    lastWebhookCheck = { status: 'Not Configured', checkedAt: checked_at };
+    lastWebhookCheck = { status: 'Not configured', checkedAt: checked_at };
     return {
-      status: 'Not Configured',
+      status: 'Not configured',
       checked_at,
       message: 'n8n is not configured. Set N8N_WEBHOOK_URL in server environment variables.',
     };
@@ -571,16 +576,14 @@ export async function testN8nWebhookConnection(): Promise<{
       status: 'Connected',
       checked_at: new Date().toISOString(),
       latency_ms: res.latency_ms,
-      message: 'n8n MCP Client webhook responded successfully.',
+      message: 'n8n workflow responded successfully.',
     };
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unable to reach n8n webhook.';
     const status: IntegrationState['status'] =
       err instanceof N8nNotConfiguredError
-        ? 'Not Configured'
-        : err instanceof N8nTimeoutError || lastWebhookCheck.status === 'Error'
-          ? 'Error'
-          : 'Disconnected';
+        ? 'Not configured'
+        : 'Connection error';
     return {
       status,
       checked_at: new Date().toISOString(),
@@ -590,133 +593,127 @@ export async function testN8nWebhookConnection(): Promise<{
   }
 }
 
+/**
+ * Live integration status, built with the shared model in
+ * src/utils/integrationStatus.ts. "Connected" is only reported after
+ * a successful probe; configuration alone yields "Checking…" with
+ * "Not checked yet". Gmail/Calendar/Tavily/AI-provider actions run
+ * through the n8n workflow, so when they have no direct credentials
+ * their status mirrors the n8n probe instead of inventing its own.
+ */
 export function getIntegrationsStatusList(): IntegrationState[] {
   const hasWebhook = Boolean(getN8nWebhookUrl());
   const sheetsState = getSheetsStatus();
   const hasCreds = hasServiceAccountEnv();
-  const hasDocs = Boolean(
-    process.env.GOOGLE_PROPOSAL_TEMPLATE_ID?.trim() && hasCreds
-  );
+  const hasDocs = Boolean(process.env.GOOGLE_PROPOSAL_TEMPLATE_ID?.trim() && hasCreds);
   const calendarState = getCalendarStatus();
   const hasTavilyDirect = Boolean(process.env.TAVILY_API_KEY?.trim());
   const hasGeminiDirect = Boolean(process.env.GEMINI_API_KEY?.trim());
 
-  const n8nStatus: IntegrationState['status'] = !hasWebhook
-    ? 'Not Configured'
-    : lastWebhookCheck.status;
+  const n8nStatus: IntegrationStatus = deriveIntegrationStatus({
+    configured: hasWebhook,
+    lastCheck:
+      lastWebhookCheck.checkedAt && lastWebhookCheck.status !== 'Checking…'
+        ? { ok: lastWebhookCheck.status === 'Connected', checkedAt: lastWebhookCheck.checkedAt }
+        : null,
+  });
+  const n8nCheckedAt = n8nStatus === 'Connected' ? lastWebhookCheck.checkedAt : null;
 
-  const mcpDerivedStatus: IntegrationState['status'] =
-    n8nStatus === 'Connected'
-      ? 'Connected'
-      : hasWebhook
-        ? 'Unknown'
-        : 'Not Configured';
+  // Delegated-via-n8n status: mirrors the n8n probe, never invents Connected.
+  const delegated = (directConfigured: boolean): IntegrationStatus =>
+    directConfigured
+      ? deriveIntegrationStatus({ configured: true, lastCheck: null })
+      : n8nStatus;
 
-  return [
-    {
-      id: 'n8n_mcp_client',
-      name: 'n8n MCP Client',
-      description: 'AI Agent webhook endpoint orchestrating natural-language workflows and tool invocations.',
-      status: n8nStatus,
-      last_checked_at: lastWebhookCheck.checkedAt,
-      config_summary: hasWebhook
-        ? `Webhook host: ${getRedactedWebhookHost()}`
-        : 'N8N_WEBHOOK_URL missing in server environment',
-      supports_test: true,
-      latency_ms: lastWebhookCheck.latencyMs,
-      last_error: lastWebhookCheck.error,
-    },
-    {
-      id: 'n8n_mcp_server',
-      name: 'n8n MCP Server',
-      description: 'Exposes the 7 core MCP automation tools (rate card, client lookup, calculator, research, quotes, calendar, email).',
-      status: mcpDerivedStatus,
-      last_checked_at: lastWebhookCheck.checkedAt,
-      config_summary: hasWebhook
-        ? 'Accessed downstream via n8n MCP Client workflow (7 core tools active; no generate_proposal_doc tool)'
-        : 'Requires active n8n MCP Client webhook',
-      supports_test: true,
-      latency_ms: lastWebhookCheck.latencyMs,
-    },
-    {
-      id: 'google_sheets',
-      name: 'Google Sheets',
-      description: 'Quote_Booking_DB spreadsheet backing Rate_Card, Clients, Quotes, and Bookings tabs.',
+  const byId: Record<string, Partial<IntegrationState>> = {
+    google_sheets: {
       status: sheetsState.status,
-      last_checked_at: sheetsState.last_checked_at || sheetsState.last_synced_at,
+      last_checked_at: sheetsState.status === 'Connected' ? sheetsState.last_checked_at : null,
       config_summary: sheetsState.configured
         ? `Spreadsheet ${sheetsState.spreadsheet_id_masked} via ${sheetsState.credential_source}`
-        : 'Set GOOGLE_SPREADSHEET_ID & GOOGLE_SERVICE_ACCOUNT_JSON (or FILE) for live sync',
-      supports_test: true,
+        : 'Set GOOGLE_SPREADSHEET_ID and the Google service account in server environment variables.',
+      configured: sheetsState.configured,
       latency_ms: sheetsState.latency_ms,
       last_error: sheetsState.last_error,
     },
-    {
-      id: 'google_docs',
-      name: 'Google Docs',
-      description: 'Quote_Proposal_Template copy & placeholder replacement engine for client proposals.',
-      status: hasDocs ? 'Connected' : 'Not Configured',
-      last_checked_at: hasDocs ? new Date().toISOString() : null,
-      config_summary: hasDocs
-        ? 'GOOGLE_PROPOSAL_TEMPLATE_ID configured'
-        : 'GOOGLE_PROPOSAL_TEMPLATE_ID & Service Account required (no generate_proposal_doc n8n tool exists)',
-      supports_test: false,
-    },
-    {
-      id: 'google_calendar',
-      name: 'Google Calendar',
-      description: 'Availability checks and confirmed meeting creation via book_calendar_slot.',
-      status: calendarState.status,
-      last_checked_at: calendarState.last_checked_at,
-      config_summary: calendarState.config_summary,
-      supports_test: true,
-      latency_ms: calendarState.latency_ms,
-      last_error: calendarState.last_error,
-    },
-    {
-      id: 'gmail',
-      name: 'Gmail',
-      description: 'Human-approved quote email delivery via send_quote_email.',
-      status: mcpDerivedStatus === 'Connected' ? 'Connected' : 'Not Configured',
-      last_checked_at: lastWebhookCheck.checkedAt,
+    n8n_mcp_client: {
+      status: n8nStatus,
+      last_checked_at: n8nCheckedAt,
       config_summary: hasWebhook
-        ? 'Delegated to n8n send_quote_email tool with mandatory server-side confirmation guard'
-        : 'Configure n8n webhook or Gmail OAuth credentials',
-      supports_test: false,
+        ? `Webhook host: ${getRedactedWebhookHost()}`
+        : 'N8N_WEBHOOK_URL missing in server environment',
+      configured: hasWebhook,
+      latency_ms: lastWebhookCheck.latencyMs,
+      last_error: n8nStatus === 'Connection error' ? lastWebhookCheck.error : undefined,
     },
-    {
-      id: 'tavily',
-      name: 'Tavily',
-      description: 'Real-time web market rate research powering suggested pricing adjustments.',
-      status: hasTavilyDirect
-        ? 'Connected'
-        : mcpDerivedStatus === 'Connected'
-          ? 'Connected'
-          : 'Not Configured',
-      last_checked_at: hasTavilyDirect ? new Date().toISOString() : lastWebhookCheck.checkedAt,
-      config_summary: hasTavilyDirect
-        ? 'Direct TAVILY_API_KEY configured on server'
+    gmail: {
+      status: n8nStatus,
+      last_checked_at: n8nCheckedAt,
+      config_summary: hasWebhook
+        ? 'Email delivery runs through the n8n workflow after your confirmation.'
+        : 'Connect n8n to enable proposal email delivery.',
+      configured: hasWebhook,
+      last_error: n8nStatus === 'Connection error' ? lastWebhookCheck.error : undefined,
+    },
+    google_calendar: {
+      status: calendarState.configured ? calendarState.status : n8nStatus,
+      last_checked_at: calendarState.configured
+        ? calendarState.status === 'Connected'
+          ? calendarState.last_checked_at
+          : null
+        : n8nCheckedAt,
+      config_summary: calendarState.configured
+        ? calendarState.config_summary
         : hasWebhook
-          ? 'Delegated to n8n research_market_rate tool via MCP Client'
-          : 'TAVILY_API_KEY not configured',
-      supports_test: false,
+          ? 'Calendar events are created through the n8n workflow after your confirmation.'
+          : 'Connect Google Calendar or n8n to create calendar events.',
+      configured: calendarState.configured || hasWebhook,
+      latency_ms: calendarState.latency_ms,
+      last_error:
+        calendarState.configured && calendarState.status === 'Connection error'
+          ? calendarState.last_error
+          : !calendarState.configured && n8nStatus === 'Connection error'
+            ? lastWebhookCheck.error
+            : undefined,
     },
-    {
-      id: 'gemini',
-      name: 'Gemini',
-      description: 'Reasoning model backing the n8n MCP Client AI Agent for quotes and operations.',
-      status: hasGeminiDirect
-        ? 'Connected'
-        : mcpDerivedStatus === 'Connected'
-          ? 'Connected'
-          : 'Not Configured',
-      last_checked_at: hasGeminiDirect ? new Date().toISOString() : lastWebhookCheck.checkedAt,
+    gemini: {
+      status: delegated(hasGeminiDirect),
+      last_checked_at: hasGeminiDirect ? null : n8nCheckedAt,
       config_summary: hasGeminiDirect
-        ? 'GEMINI_API_KEY configured on server'
+        ? 'AI provider key configured on server; not checked yet.'
         : hasWebhook
-          ? 'Managed inside n8n MCP Client AI Agent workflow'
-          : 'GEMINI_API_KEY not configured',
-      supports_test: false,
+          ? 'AI model runs inside the n8n workflow.'
+          : 'Connect the AI provider or n8n to use the assistant.',
+      configured: hasGeminiDirect || hasWebhook,
     },
-  ];
+    google_docs: {
+      status: deriveIntegrationStatus({ configured: hasDocs, lastCheck: null }),
+      last_checked_at: null,
+      config_summary: hasDocs
+        ? 'Proposal template configured; not checked yet.'
+        : 'Set GOOGLE_PROPOSAL_TEMPLATE_ID and the Google service account in server environment variables.',
+      configured: hasDocs,
+    },
+    tavily: {
+      status: delegated(hasTavilyDirect),
+      last_checked_at: hasTavilyDirect ? null : n8nCheckedAt,
+      config_summary: hasTavilyDirect
+        ? 'Market research key configured on server; not checked yet.'
+        : hasWebhook
+          ? 'Market research runs through the n8n workflow.'
+          : 'Connect Tavily Market Research or n8n to run market research.',
+      configured: hasTavilyDirect || hasWebhook,
+    },
+  };
+
+  return INTEGRATION_DEFINITIONS.map((def) => ({
+    id: def.id,
+    name: def.name,
+    description: def.description,
+    status: 'Checking…' as IntegrationStatus,
+    last_checked_at: null,
+    config_summary: '',
+    supports_test: def.supports_test,
+    ...byId[def.id],
+  }));
 }

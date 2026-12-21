@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
@@ -33,6 +33,7 @@ import { useToast } from '../context/ToastContext';
 import { useDemo } from '../context/DemoContext';
 import { ConfirmModal, type ConfirmDetailRow } from '../components/common/ConfirmModal';
 import { StatusLabel } from '../components/common/StatusLabel';
+import { useIntegrationStatus } from '../hooks/useIntegrationStatus';
 
 function defaultValidUntilDate(days = 30): string {
   const d = new Date();
@@ -90,6 +91,12 @@ export function QuoteBuilder() {
     openEmailSimulation,
     openBookingSimulation,
   } = useDemo();
+  const { gate } = useIntegrationStatus();
+  const dispatchGate = gate('n8n_mcp_client');
+  const gmailGate = gate('gmail');
+  const calendarGate = gate('google_calendar');
+  const researchGate = gate('tavily');
+  const docsGate = gate('google_docs');
 
   // Data queries
   const { data: liveServicesData, isLoading: liveServicesLoading } = useQuery({
@@ -153,8 +160,13 @@ export function QuoteBuilder() {
   const [validUntil, setValidUntil] = useState<string>(() => defaultValidUntilDate(30));
   const [notes, setNotes] = useState<string>('');
   const [marketNotes, setMarketNotes] = useState<string>('');
-  // Default to true so quotes are dispatched to n8n / Google Sheets by default
-  const [dispatchToN8n, setDispatchToN8n] = useState<boolean>(true);
+  // Demo: simulation checkbox defaults on (clearly labelled, no external
+  // call). Live: defaults OFF — dispatch requires explicit intent.
+  const [dispatchToN8n, setDispatchToN8n] = useState<boolean>(false);
+  const dispatchTouchedRef = useRef(false);
+  useEffect(() => {
+    if (!dispatchTouchedRef.current) setDispatchToN8n(isDemoMode);
+  }, [isDemoMode]);
 
   // Market research state
   const [regionContext, setRegionContext] = useState<string>('United States');
@@ -275,7 +287,7 @@ export function QuoteBuilder() {
         summary: `Demo sample benchmark for ${regionContext.trim() || 'your target market'} (simulated — no external Tavily or n8n call made).`,
         findings: [
           `Demo mode sample only: typical mid-market quotes cluster around ${formatCurrency(selectedService.base_rate_usd)} – ${formatCurrency(high)}.`,
-          'In the live workspace, this runs Tavily web research via the n8n MCP workflow.',
+          'In the live workspace, this runs Tavily market research when connected.',
         ],
         sources: [],
         suggested_market_adj_usd: suggested,
@@ -426,7 +438,7 @@ export function QuoteBuilder() {
           `Quote ${res.data.quote.quote_id} saved locally`,
           res.data.notice ||
             res.data.n8n_verification ||
-            'n8n did not confirm RESULT: SUCCESS.'
+            'n8n did not confirm the workflow completed.'
         );
       } else if (res.data.execution_mode === 'n8n_live' || res.data.sheets_sync?.synced) {
         toast(
@@ -438,7 +450,7 @@ export function QuoteBuilder() {
         toast(
           'info',
           `Quote ${res.data.quote.quote_id} saved locally`,
-          'n8n dispatch was disabled — local store only.'
+          'Saved locally only — live dispatch was not selected.'
         );
       }
     } catch (err) {
@@ -452,7 +464,7 @@ export function QuoteBuilder() {
     if (!savedQuote) return;
     if (isDemoMode) {
       setProposalMessage(
-        'Demo mode: Google Docs proposal generation is disabled in public demos. Previewing template placeholders below without generating any external URL.'
+        'Demo simulation — no real record, document, or workflow call will be made. Previewing template placeholders below.'
       );
       setProposalPlaceholders({
         '{{quote_id}}': savedQuote.quote_id,
@@ -467,7 +479,7 @@ export function QuoteBuilder() {
         '{{valid_until}}': formatDate(savedQuote.valid_until),
       });
       setShowPlaceholders(true);
-      toast('info', 'Proposal preview ready (demo)', 'No Google Docs URL created in demo mode.');
+      toast('info', 'Proposal preview ready (demo)', 'Demo simulation — no real document was created.');
       return;
     }
 
@@ -503,7 +515,7 @@ export function QuoteBuilder() {
         };
         setProposalMessage(
           data.error ||
-            'Google Docs proposal generation is not configured. There is no generate_proposal_doc tool in n8n.'
+            'Connect Google Docs in Integrations to generate proposal documents.'
         );
         if (data.placeholders) {
           setProposalPlaceholders(data.placeholders);
@@ -579,13 +591,8 @@ export function QuoteBuilder() {
           { label: 'Subject', value: emailSubject.trim() },
           { label: 'Total Amount', value: formatCurrency(savedQuote.total_usd), mono: true },
           {
-            label: 'Token Ref',
-            value: `${res.data.confirmation_token.slice(0, 14)}…`,
-            mono: true,
-          },
-          {
             label: 'Proposal Doc',
-            value: savedQuote.doc_url ? 'Attached (Google Docs)' : 'None attached',
+            value: savedQuote.doc_url ? 'Attached (Google Docs)' : 'Not attached',
           },
         ],
       });
@@ -805,7 +812,7 @@ export function QuoteBuilder() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-24 xl:pb-0">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
@@ -813,7 +820,9 @@ export function QuoteBuilder() {
             Quote Builder
           </h1>
           <p className="mt-1 text-sm text-[#64748B] dark:text-[#94A3B8]">
-            Deterministic pricing, Tavily market rate research, and human-confirmed client dispatch.
+            {isDemoMode
+              ? 'Sample pricing, simulated market research, and simulated client emails.'
+              : 'Deterministic pricing, market rate research, and human-confirmed client emails.'}
           </p>
         </div>
         <button
@@ -873,6 +882,11 @@ export function QuoteBuilder() {
                   disabled={clientsLoading}
                   className="w-full rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] px-3 py-2 text-sm text-[#0F172A] dark:text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/40"
                 >
+                  {(clientsData || []).length === 0 && (
+                    <option value="" disabled>
+                      No clients yet — add a new client instead
+                    </option>
+                  )}
                   {(clientsData || []).map((c, idx) => (
                     <option key={`${c.client_id}-${idx}`} value={c.client_id}>
                       {c.full_name} {c.company ? `— ${c.company}` : ''} ({c.email})
@@ -954,6 +968,11 @@ export function QuoteBuilder() {
                   disabled={servicesLoading}
                   className="w-full rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] px-3 py-2 text-sm text-[#0F172A] dark:text-[#F8FAFC]"
                 >
+                  {(servicesData || []).length === 0 && (
+                    <option value="" disabled>
+                      No active services available
+                    </option>
+                  )}
                   {(servicesData || []).map((s) => (
                     <option key={s.service_id} value={s.service_id}>
                       {s.service_id} — {s.service_name} ({formatCurrency(s.base_rate_usd)}/{s.unit})
@@ -1048,16 +1067,25 @@ export function QuoteBuilder() {
               <input
                 type="checkbox"
                 checked={dispatchToN8n}
-                onChange={(e) => setDispatchToN8n(e.target.checked)}
-                className="mt-0.5 rounded border-slate-300 text-[#172554] focus:ring-[#3B82F6]"
+                disabled={!isDemoMode && !dispatchGate.allowed}
+                onChange={(e) => {
+                  dispatchTouchedRef.current = true;
+                  setDispatchToN8n(e.target.checked);
+                }}
+                className="mt-0.5 rounded border-slate-300 text-[#172554] focus:ring-[#3B82F6] disabled:opacity-50"
               />
               <div className="text-xs leading-relaxed">
                 <span className="font-medium text-[#0F172A] dark:text-[#F8FAFC]">
-                  Dispatch to n8n MCP workflow (save draft to Google Sheets)
+                  {isDemoMode
+                    ? 'Simulate n8n/Sheets dispatch (demo)'
+                    : 'Also dispatch to n8n and save the draft to Google Sheets'}
                 </span>
                 <p className="text-[#64748B] dark:text-[#94A3B8] mt-0.5">
-                  Enabled by default. Quote is only marked live if n8n returns{' '}
-                  <code className="font-mono">RESULT: SUCCESS</code> using the same quote ID.
+                  {isDemoMode
+                    ? 'Demo simulation — no real record, document, or workflow call will be made. The quote is saved in this browser session only.'
+                    : !dispatchGate.allowed
+                      ? dispatchGate.reason
+                      : 'Off by default. Tick this only when you want the live workflow to run; the quote is only marked live after n8n confirms.'}
                 </p>
               </div>
             </label>
@@ -1069,13 +1097,13 @@ export function QuoteBuilder() {
               <div className="flex items-center gap-2">
                 <Search className="w-4 h-4 text-[#3B82F6] dark:text-[#60A5FA]" />
                 <h2 className="text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-                  3. Live Market Rate Research (Tavily via n8n)
+                  {isDemoMode ? '3. Market Rate Research (simulated in demo)' : '3. Market Rate Research (Tavily)'}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={handleRunResearch}
-                disabled={researchLoading || !selectedService}
+                disabled={researchLoading || !selectedService || (!isDemoMode && !researchGate.allowed)}
                 className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] px-3 py-1.5 text-xs font-medium text-[#0F172A] dark:text-[#F8FAFC] hover:border-[#3B82F6] disabled:opacity-50 transition-colors"
               >
                 {researchLoading ? (
@@ -1083,7 +1111,7 @@ export function QuoteBuilder() {
                 ) : (
                   <Sparkles className="w-3.5 h-3.5 text-[#3B82F6] dark:text-[#60A5FA]" />
                 )}
-                {researchLoading ? 'Researching...' : 'Run Research'}
+                {researchLoading ? 'Researching…' : 'Run Research'}
               </button>
             </div>
 
@@ -1221,14 +1249,18 @@ export function QuoteBuilder() {
                       Google Docs Proposal
                     </h3>
                     <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">
-                      Direct Google Docs API only — n8n has no{' '}
-                      <code className="font-mono">generate_proposal_doc</code> tool.
+{isDemoMode
+                        ? 'Demo simulation — no real record, document, or workflow call will be made.'
+                        : !docsGate.allowed
+                          ? docsGate.reason
+                          : 'Generate a proposal document from your Google Docs template.'}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={handleGenerateProposal}
-                    disabled={isGeneratingProposal}
+                    disabled={isGeneratingProposal || (!isDemoMode && !docsGate.allowed)}
+                    title={!isDemoMode && !docsGate.allowed ? (docsGate.reason ?? undefined) : undefined}
                     className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] px-3 py-1.5 text-xs font-medium text-[#0F172A] dark:text-[#F8FAFC] hover:border-[#3B82F6] disabled:opacity-50"
                   >
                     {isGeneratingProposal ? (
@@ -1236,7 +1268,7 @@ export function QuoteBuilder() {
                     ) : (
                       <FileText className="w-3.5 h-3.5" />
                     )}
-                    Prepare Proposal
+                    {isDemoMode ? 'Preview Proposal (demo)' : 'Prepare Proposal'}
                   </button>
                 </div>
 
@@ -1297,9 +1329,17 @@ export function QuoteBuilder() {
                 <div className="flex items-center gap-2">
                   <Mail className="w-4 h-4 text-[#3B82F6] dark:text-[#60A5FA]" />
                   <h3 className="text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-                    Send Quote Email (Confirmation Required)
+                    {isDemoMode ? 'Send Quote Email (demo simulation)' : 'Send Quote Email (Confirmation Required)'}
                   </h3>
                 </div>
+                {!isDemoMode && !gmailGate.allowed && (
+                  <p className="text-xs text-[#D97706] dark:text-[#FBBF24]">{gmailGate.reason}</p>
+                )}
+                {isDemoMode && (
+                  <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                    Demo simulation — no real email will be sent.
+                  </p>
+                )}
                 <div className="grid grid-cols-1 gap-2.5">
                   <input
                     type="text"
@@ -1319,11 +1359,16 @@ export function QuoteBuilder() {
                     <button
                       type="button"
                       onClick={handlePrepareSendEmail}
-                      disabled={isPreparingConfirm || !emailSubject.trim()}
+                      disabled={
+                        isPreparingConfirm ||
+                        !emailSubject.trim() ||
+                        (!isDemoMode && !gmailGate.allowed)
+                      }
+                      title={!isDemoMode && !gmailGate.allowed ? (gmailGate.reason ?? undefined) : undefined}
                       className="inline-flex items-center gap-1.5 rounded-md bg-[#172554] dark:bg-[#3B82F6] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#1e3a8a] dark:hover:bg-[#2563EB] disabled:opacity-50"
                     >
                       <Mail className="w-3.5 h-3.5" />
-                      Review & Send Email
+                      {isDemoMode ? 'Review & Simulate Send' : 'Review & Send Email'}
                     </button>
                   </div>
                 </div>
@@ -1334,9 +1379,17 @@ export function QuoteBuilder() {
                 <div className="flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-[#3B82F6] dark:text-[#60A5FA]" />
                   <h3 className="text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-                    Book Kickoff Call (Confirmation Required)
+                    {isDemoMode ? 'Book Kickoff Call (demo simulation)' : 'Book Kickoff Call (Confirmation Required)'}
                   </h3>
                 </div>
+                {!isDemoMode && !calendarGate.allowed && (
+                  <p className="text-xs text-[#D97706] dark:text-[#FBBF24]">{calendarGate.reason}</p>
+                )}
+                {isDemoMode && (
+                  <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                    Demo simulation — no real calendar event will be created.
+                  </p>
+                )}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <input
                     type="date"
@@ -1417,11 +1470,12 @@ export function QuoteBuilder() {
                   <button
                     type="button"
                     onClick={handlePrepareBooking}
-                    disabled={isPreparingConfirm}
+                    disabled={isPreparingConfirm || (!isDemoMode && !calendarGate.allowed)}
+                    title={!isDemoMode && !calendarGate.allowed ? (calendarGate.reason ?? undefined) : undefined}
                     className="inline-flex items-center gap-1.5 rounded-md bg-[#172554] dark:bg-[#3B82F6] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#1e3a8a] dark:hover:bg-[#2563EB] disabled:opacity-50"
                   >
                     <Calendar className="w-3.5 h-3.5" />
-                    Review & Book Slot
+                    {isDemoMode ? 'Review & Simulate Booking' : 'Review & Book Slot'}
                   </button>
                 </div>
               </div>
@@ -1433,10 +1487,12 @@ export function QuoteBuilder() {
         <aside className="xl:col-span-5 xl:sticky xl:top-20 rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] p-5 space-y-5">
           <div>
             <h2 className="text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-              Live Calculation Summary
+              Calculation Summary
             </h2>
             <p className="mt-0.5 text-xs text-[#64748B] dark:text-[#94A3B8]">
-              Deterministic preview — recalculated and verified server-side before saving.
+              {isDemoMode
+                ? 'Preview calculated from the sample rate card in this demo session.'
+                : 'Deterministic preview — recalculated and verified server-side before saving.'}
             </p>
           </div>
 
@@ -1451,7 +1507,7 @@ export function QuoteBuilder() {
                 </div>
                 <div className="flex justify-between py-2.5">
                   <dt className="text-[#64748B] dark:text-[#94A3B8]">
-                    Base Amount ({calculation.result.units} units)
+                    Base Amount ({calculation.result.units} {calculation.result.units === 1 ? 'unit' : 'units'})
                   </dt>
                   <dd className="font-mono tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
                     {formatCurrency(calculation.result.base_amount_usd)}
@@ -1512,10 +1568,14 @@ export function QuoteBuilder() {
                   <Save className="w-4 h-4" />
                 )}
                 {isSavingQuote
-                  ? 'Saving Quote...'
-                  : dispatchToN8n
-                    ? 'Save Draft & Sync to Sheets'
-                    : 'Save Draft Locally'}
+                  ? 'Saving Quote…'
+                  : isDemoMode
+                    ? dispatchToN8n
+                      ? 'Save Draft & Simulate Sync (demo)'
+                      : 'Save Draft in Demo Session'
+                    : dispatchToN8n
+                      ? 'Save Draft & Sync to Sheets'
+                      : 'Save Draft Locally'}
               </button>
             </>
           ) : (
@@ -1525,6 +1585,30 @@ export function QuoteBuilder() {
           )}
         </aside>
       </div>
+
+      {/* Mobile/tablet sticky total bar: total + save stay visible while
+          the form scrolls (summary card is below the form under xl). */}
+      {calculation && selectedService && (
+        <div className="fixed bottom-0 inset-x-0 z-40 xl:hidden border-t border-[#E2E8F0] dark:border-[#273449] bg-white/95 dark:bg-[#172033]/95 backdrop-blur-sm px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="flex items-center justify-between gap-3 max-w-[1440px] mx-auto">
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">Total (USD)</p>
+              <p className="font-mono tabular-nums text-lg font-semibold leading-tight text-[#172554] dark:text-[#60A5FA]">
+                {formatCurrency(calculation.result.total_usd)}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleSaveQuote}
+              disabled={isSavingQuote || !calculation.valid}
+              className="inline-flex items-center justify-center gap-2 rounded-md bg-[#172554] dark:bg-[#3B82F6] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#1e3a8a] dark:hover:bg-[#2563EB] disabled:opacity-50 transition-colors shrink-0"
+            >
+              {isSavingQuote ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+              {isSavingQuote ? 'Saving Quote…' : isDemoMode ? 'Save Draft (demo)' : 'Save Draft'}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Confirmation modal for email & calendar */}
       <ConfirmModal
@@ -1536,8 +1620,8 @@ export function QuoteBuilder() {
         }
         description={
           pendingAction?.kind === 'send_email'
-            ? 'Step 2 of 2: Enter the approval code to trigger send_quote_email through n8n.'
-            : 'This issues a single-use token and triggers book_calendar_slot through n8n.'
+            ? 'Step 2 of 2: Enter the approval code to send this email through Gmail.'
+            : 'Confirm to create this Google Calendar event.'
         }
         details={pendingAction?.details || []}
         verificationCode={
@@ -1551,8 +1635,8 @@ export function QuoteBuilder() {
         verificationError={verificationError}
         warningNote={
           pendingAction?.kind === 'send_email'
-            ? 'Email is NOT dispatched until the 6-digit code is confirmed. Quote status only advances to Sent when n8n returns RESULT: SUCCESS.'
-            : 'A booking record is only created when n8n returns RESULT: SUCCESS with a valid Google Calendar EVENT_ID.'
+            ? 'No email is sent until the 6-digit code is confirmed. The quote only advances to Sent after Gmail confirms delivery.'
+            : 'The booking is only confirmed after Google Calendar confirms the event was created.'
         }
         confirmLabel={
           pendingAction?.kind === 'send_email' ? 'Confirm & Send' : 'Confirm & Book Slot'

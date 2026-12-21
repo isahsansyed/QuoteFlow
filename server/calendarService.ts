@@ -15,7 +15,7 @@ let lastCalendarCheck: {
   error?: string;
   summary?: string;
 } = {
-  status: 'Unknown',
+  status: 'Checking…',
   checkedAt: null,
 };
 
@@ -79,7 +79,7 @@ export function getCalendarStatus() {
   const hasCalendarId = Boolean(getCalendarId());
 
   const status: IntegrationState['status'] = !configured
-    ? 'Not Configured'
+    ? 'Not configured'
     : lastCalendarCheck.status;
 
   let configSummary: string;
@@ -89,7 +89,7 @@ export function getCalendarStatus() {
       : `Calendar ${getMaskedCalendarId()} via Service Account`;
   } else if (!hasCreds) {
     configSummary =
-      'Set GOOGLE_CALENDAR_ID & GOOGLE_SERVICE_ACCOUNT_JSON (or FILE) for direct Calendar checks; bookings route via n8n book_calendar_slot';
+      'Set GOOGLE_CALENDAR_ID and the Google service account for direct Calendar checks; bookings can also run through n8n.';
   } else if (!hasCalendarId) {
     configSummary =
       'Set GOOGLE_CALENDAR_ID in Secrets and share the calendar with your service account email (bookings also route via n8n)';
@@ -102,9 +102,10 @@ export function getCalendarStatus() {
     has_service_account: hasCreds,
     status,
     calendar_id_masked: getMaskedCalendarId(),
-    last_checked_at: lastCalendarCheck.checkedAt,
+    // Only a successful check earns a "Last checked" time.
+    last_checked_at: status === 'Connected' ? lastCalendarCheck.checkedAt : null,
     latency_ms: lastCalendarCheck.latencyMs,
-    last_error: lastCalendarCheck.error,
+    last_error: status === 'Connection error' ? lastCalendarCheck.error : undefined,
     config_summary: configSummary,
   };
 }
@@ -121,8 +122,8 @@ export async function testGoogleCalendarConnection(): Promise<{
   if (!hasServiceAccountEnv()) {
     const msg =
       'Google Calendar direct check is not configured. Add GOOGLE_SERVICE_ACCOUNT_JSON (or GOOGLE_SERVICE_ACCOUNT_FILE) and GOOGLE_CALENDAR_ID in Secrets.';
-    lastCalendarCheck = { status: 'Not Configured', checkedAt, error: msg };
-    return { status: 'Not Configured', checked_at: checkedAt, message: msg };
+    lastCalendarCheck = { status: 'Not configured', checkedAt, error: msg };
+    return { status: 'Not configured', checked_at: checkedAt, message: msg };
   }
 
   if (!calendarId) {
@@ -134,8 +135,8 @@ export async function testGoogleCalendarConnection(): Promise<{
       // ignore credential parsing error in hint
     }
     const msg = `GOOGLE_CALENDAR_ID is not set in server Secrets.${hint}`;
-    lastCalendarCheck = { status: 'Not Configured', checkedAt, error: msg };
-    return { status: 'Not Configured', checked_at: checkedAt, message: msg };
+    lastCalendarCheck = { status: 'Not configured', checkedAt, error: msg };
+    return { status: 'Not configured', checked_at: checkedAt, message: msg };
   }
 
   const start = Date.now();
@@ -150,8 +151,8 @@ export async function testGoogleCalendarConnection(): Promise<{
 
     if (!res.ok) {
       const errMsg = extractCalendarApiError(res.status, body);
-      lastCalendarCheck = { status: 'Error', checkedAt, latencyMs, error: errMsg };
-      return { status: 'Error', checked_at: checkedAt, latency_ms: latencyMs, message: errMsg };
+      lastCalendarCheck = { status: 'Connection error', checkedAt, latencyMs, error: errMsg };
+      return { status: 'Connection error', checked_at: checkedAt, latency_ms: latencyMs, message: errMsg };
     }
 
     const data = JSON.parse(body) as { summary?: string; timeZone?: string };
@@ -171,8 +172,8 @@ export async function testGoogleCalendarConnection(): Promise<{
   } catch (err) {
     const latencyMs = Date.now() - start;
     const errMsg = err instanceof Error ? err.message : 'Unable to reach Google Calendar API.';
-    lastCalendarCheck = { status: 'Error', checkedAt, latencyMs, error: errMsg };
-    return { status: 'Error', checked_at: checkedAt, latency_ms: latencyMs, message: errMsg };
+    lastCalendarCheck = { status: 'Connection error', checkedAt, latencyMs, error: errMsg };
+    return { status: 'Connection error', checked_at: checkedAt, latency_ms: latencyMs, message: errMsg };
   }
 }
 

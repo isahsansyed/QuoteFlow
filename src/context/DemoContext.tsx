@@ -134,6 +134,12 @@ function readStoredDemo(): StoredDemoState | null {
       });
       return {
         ...parsed,
+        // Step 4 label rename for sessions stored before it (ID unchanged).
+        services: parsed.services.map((svc) =>
+          svc.service_name === 'AI Automation Workflow (n8n/MCP)'
+            ? { ...svc, service_name: 'AI Automation Workflow (n8n)' }
+            : svc
+        ),
         auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : [],
         idHighWater,
       };
@@ -1171,7 +1177,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         booking_id: generated.id,
         quote_id: quote.quote_id,
         client_id: client.client_id,
-        calendar_event_id: `demo_evt_${Date.now().toString(36)}`,
+        calendar_event_id: `demo-event-${Date.now().toString(36)}`,
         start_iso: input.start_iso,
         end_iso: input.end_iso,
         timezone: input.timezone,
@@ -1356,7 +1362,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
           opts.onSimulateConfirm?.();
           toast(
             'success',
-            `Simulated sending proposal ${opts.quote.quote_id} to ${to} (no real email sent).`
+            `Demo simulation — no real email was sent. Proposal ${opts.quote.quote_id} marked Sent in this demo session.`
           );
         },
       });
@@ -1394,7 +1400,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
           opts.onSimulateConfirm?.();
           toast(
             'success',
-            `Simulated calendar booking for ${opts.attendeeName} (no live event created).`
+            `Demo simulation — no real calendar event was created. Booking saved in this demo session for ${opts.attendeeName}.`
           );
         },
       });
@@ -1417,7 +1423,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         onConfirm: () => {
           toast(
             'info',
-            'Demo mode: sync simulated using browser session data (Google Sheets untouched).'
+            'Demo simulation — no real record, document, or workflow call was made. Google Sheets untouched.'
           );
         },
       });

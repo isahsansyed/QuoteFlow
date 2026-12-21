@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -36,6 +36,7 @@ import { StatusLabel } from '../components/common/StatusLabel';
 import { ConfirmModal } from '../components/common/ConfirmModal';
 import { EmptyState, ErrorPanel, TableSkeleton } from '../components/common/StateViews';
 import type { BookingRecord, QuoteRecord } from '../types';
+import { useIntegrationStatus } from '../hooks/useIntegrationStatus';
 
 const TIMEZONES = [
   'America/New_York',
@@ -77,6 +78,9 @@ export function Bookings() {
     openBookingSimulation,
     openSheetsSyncSimulation,
   } = useDemo();
+  const { gate } = useIntegrationStatus();
+  const calendarGate = gate('google_calendar');
+  const sheetsGate = gate('google_sheets');
 
   const [calendarView, setCalendarView] = useState<'month' | 'week' | 'list'>('month');
   const [cursorDate, setCursorDate] = useState<Date>(() => new Date());
@@ -92,7 +96,12 @@ export function Bookings() {
   const [meetingType, setMeetingType] = useState(MEETING_TYPES[0]);
   const [depositPaid, setDepositPaid] = useState(false);
   const [notes, setNotes] = useState('');
-  const [dispatchToN8n, setDispatchToN8n] = useState(true);
+  // Demo: simulation defaults on. Live: defaults OFF (explicit intent).
+  const [dispatchToN8n, setDispatchToN8n] = useState(false);
+  const dispatchTouchedRef = useRef(false);
+  useEffect(() => {
+    if (!dispatchTouchedRef.current) setDispatchToN8n(isDemoMode);
+  }, [isDemoMode]);
   const [syncing, setSyncing] = useState(false);
 
   const [checkingAvail, setCheckingAvail] = useState(false);
@@ -340,6 +349,10 @@ export function Bookings() {
       return;
     }
     if (syncing) return;
+    if (!sheetsGate.allowed) {
+      toast('warning', 'Google Sheets sync unavailable', sheetsGate.reason ?? undefined);
+      return;
+    }
     setSyncing(true);
     try {
       const res = await api.post('/sheets/sync');
@@ -370,8 +383,9 @@ export function Bookings() {
             Bookings & Calendar Scheduler
           </h2>
           <p className="mt-1 text-sm text-[#64748B] dark:text-[#94A3B8]">
-            Verify availability, confirm meeting details, and book Google Calendar slots via{' '}
-            <span className="font-mono text-xs">book_calendar_slot</span>.
+{isDemoMode
+              ? 'Verify availability and prepare meetings. Demo simulation — no real calendar event will be created.'
+              : 'Verify availability, confirm meeting details, and book Google Calendar events.'}
           </p>
         </div>
 
@@ -396,11 +410,18 @@ export function Bookings() {
           <button
             type="button"
             onClick={handleRefreshFromSheets}
-            disabled={syncing || bookingsQuery.isFetching}
+            disabled={syncing || bookingsQuery.isFetching || (!isDemoMode && !sheetsGate.allowed)}
+            title={
+              isDemoMode
+                ? 'Demo simulation — no real record, document, or workflow call will be made.'
+                : !sheetsGate.allowed
+                  ? (sheetsGate.reason ?? undefined)
+                  : undefined
+            }
             className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] px-3 py-2 text-xs font-medium text-[#0F172A] dark:text-[#F8FAFC] hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors whitespace-nowrap disabled:opacity-60"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncing || bookingsQuery.isFetching ? 'animate-spin' : ''}`} />
-            {syncing ? 'Syncing...' : 'Refresh'}
+            {syncing ? 'Syncing…' : isDemoMode ? 'Simulate Sync' : 'Refresh'}
           </button>
 
           <button
@@ -459,7 +480,7 @@ export function Bookings() {
 
           <div className="grid grid-cols-7 border-b border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120]/60 text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
-              <div key={day} className="px-3 py-2 text-center">
+              <div key={day} className="px-0.5 sm:px-3 py-2 text-center">
                 {day}
               </div>
             ))}
@@ -473,8 +494,8 @@ export function Bookings() {
                 <div
                   key={day.toISOString()}
                   className={`${
-                    calendarView === 'week' ? 'min-h-[180px]' : 'min-h-[96px]'
-                  } p-2 space-y-1 ${
+                    calendarView === 'week' ? 'min-h-[140px] sm:min-h-[180px]' : 'min-h-[72px] sm:min-h-[96px]'
+                  } p-1 sm:p-2 space-y-1 ${
                     !inMonth && calendarView === 'month'
                       ? 'bg-[#F8FAFC]/60 dark:bg-[#0B1120]/40 text-[#64748B]/60'
                       : ''
@@ -486,13 +507,13 @@ export function Bookings() {
                   {dayBookings.map((b, idx) => (
                     <div
                       key={`${b.booking_id}-${idx}`}
-                      className="rounded border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] p-1.5 text-[11px]"
+                      className="rounded border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] p-1 sm:p-1.5 text-[10px] sm:text-[11px]"
                     >
                       <p className="font-medium text-[#0F172A] dark:text-[#F8FAFC] truncate">
-                        {b.meeting_type}
+                        {b.meeting_type || '—'}
                       </p>
                       <p className="text-[#64748B] dark:text-[#94A3B8] truncate">
-                        {b.client_name} · {formatTime(b.start_iso, { timeZone: b.timezone })}
+                        {b.client_name || '—'} · {formatTime(b.start_iso, { timeZone: b.timezone })}
                       </p>
                     </div>
                   ))}
@@ -526,8 +547,8 @@ export function Bookings() {
           />
         ) : (
           <div className="rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+            <div className="qf-table-wrap overflow-x-auto">
+              <table className="qf-table w-full min-w-[1180px] text-left border-collapse">
                 <thead>
                   <tr className="border-b border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120]/60 text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
                     <th className="py-3 px-4">Booking ID</th>
@@ -539,7 +560,7 @@ export function Bookings() {
                     <th className="py-3 px-3">Timezone</th>
                     <th className="py-3 px-3">Status</th>
                     <th className="py-3 px-3">Deposit</th>
-                    <th className="py-3 px-4">Calendar Event ID</th>
+                    <th className="py-3 px-4">Calendar Event</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E2E8F0] dark:divide-[#273449] text-sm">
@@ -552,18 +573,18 @@ export function Bookings() {
                         {b.booking_id}
                       </td>
                       <td className="py-3 px-3 font-mono text-xs text-[#3B82F6] dark:text-[#60A5FA] whitespace-nowrap">
-                        {b.quote_id}
+                        {b.quote_id || '—'}
                       </td>
                       <td className="py-3 px-3 whitespace-nowrap">
                         <p className="font-medium text-[#0F172A] dark:text-[#F8FAFC]">
-                          {b.client_name}
+                          {b.client_name || '—'}
                         </p>
                         <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
-                          {b.client_email}
+                          {b.client_email || '—'}
                         </p>
                       </td>
                       <td className="py-3 px-3 text-xs text-[#0F172A] dark:text-[#F8FAFC] whitespace-nowrap">
-                        {b.meeting_type}
+                        {b.meeting_type || '—'}
                       </td>
                       <td className="py-3 px-3 font-mono text-xs tabular-nums text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
                         {formatDateTime(b.start_iso, { timeZone: b.timezone })}
@@ -572,7 +593,7 @@ export function Bookings() {
                         {formatDateTime(b.end_iso, { timeZone: b.timezone })}
                       </td>
                       <td className="py-3 px-3 text-xs text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
-                        {b.timezone}
+                        {b.timezone || '—'}
                       </td>
                       <td className="py-3 px-3">
                         <StatusLabel label={b.status} />
@@ -580,8 +601,10 @@ export function Bookings() {
                       <td className="py-3 px-3">
                         <StatusLabel label={b.deposit_paid ? 'Paid' : 'Unpaid'} />
                       </td>
-                      <td className="py-3 px-4 font-mono text-xs text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
-                        {b.calendar_event_id}
+                      <td className="py-3 px-4 text-xs text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
+                        {isDemoMode || b.calendar_event_id.startsWith('demo_')
+                          ? 'Demo event'
+                          : b.calendar_event_id || 'Not set'}
                       </td>
                     </tr>
                   ))}
@@ -594,14 +617,16 @@ export function Bookings() {
 
       {formOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
-          <div className="w-full max-w-xl rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] shadow-xl max-h-[90vh] flex flex-col">
+          <div className="w-full max-w-xl rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] shadow-xl h-[92dvh] sm:h-auto max-h-[92dvh] flex flex-col">
             <div className="flex items-center justify-between border-b border-[#E2E8F0] dark:border-[#273449] px-5 py-4 shrink-0">
               <div>
                 <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                   Schedule Client Meeting
                 </h3>
                 <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
-                  Check availability and confirm details before creating a Calendar event.
+                  {isDemoMode
+                    ? 'Check availability and confirm details. Demo simulation — no real calendar event will be created.'
+                    : 'Check availability and confirm details before creating a Calendar event.'}
                 </p>
               </div>
               <button
@@ -613,7 +638,7 @@ export function Bookings() {
               </button>
             </div>
 
-            <form onSubmit={handlePrepareBooking} className="p-5 space-y-4 overflow-y-auto">
+            <form onSubmit={handlePrepareBooking} className="p-4 sm:p-5 space-y-3 sm:space-y-4 overflow-y-auto min-h-0">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-[#64748B] dark:text-[#94A3B8] mb-1">
@@ -625,7 +650,11 @@ export function Bookings() {
                     onChange={(e) => handleQuoteSelection(e.target.value)}
                     className="w-full rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] px-3 py-2 text-sm text-[#0F172A] dark:text-[#F8FAFC]"
                   >
-                    <option value="">Select quote...</option>
+                    <option value="">
+                      {availableQuotes.length === 0
+                        ? 'No quotes available — create a quote first'
+                        : 'Select a quote…'}
+                    </option>
                     {availableQuotes.map((q, idx) => (
                       <option key={`${q.quote_id}-${idx}`} value={q.quote_id}>
                         {q.quote_id} — {q.client_name} ({q.status})
@@ -787,16 +816,28 @@ export function Bookings() {
                   />
                   <span>Mark deposit paid</span>
                 </label>
-                <label className="flex items-center gap-2 cursor-pointer">
+                <label className="flex items-start gap-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={dispatchToN8n}
-                    onChange={(e) => setDispatchToN8n(e.target.checked)}
-                    className="rounded border-[#E2E8F0] dark:border-[#273449]"
+                    disabled={!isDemoMode && !calendarGate.allowed}
+                    onChange={(e) => {
+                      dispatchTouchedRef.current = true;
+                      setDispatchToN8n(e.target.checked);
+                    }}
+                    className="mt-0.5 rounded border-[#E2E8F0] dark:border-[#273449] disabled:opacity-50"
                   />
                   <span>
-                    Execute live Google Calendar creation via n8n{' '}
-                    <code className="font-mono">book_calendar_slot</code>
+                    {isDemoMode
+                      ? 'Simulate calendar creation (demo)'
+                      : 'Create this event in Google Calendar via n8n'}
+                    <span className="block text-[11px] mt-0.5">
+                      {isDemoMode
+                        ? 'Demo simulation — no real calendar event will be created.'
+                        : !calendarGate.allowed
+                          ? calendarGate.reason
+                          : 'Off by default. Tick this only when you want the live calendar event created.'}
+                    </span>
                   </span>
                 </label>
               </div>
@@ -815,7 +856,7 @@ export function Bookings() {
                   className="inline-flex items-center gap-1.5 rounded-md bg-[#172554] dark:bg-[#3B82F6] px-4 py-2 text-xs font-medium text-white hover:bg-[#1e3a8a] dark:hover:bg-[#2563EB] disabled:opacity-60"
                 >
                   {preparingBooking && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  {preparingBooking ? 'Preparing...' : 'Review & Confirm Booking'}
+                  {preparingBooking ? 'Preparing…' : isDemoMode ? 'Review & Simulate Booking' : 'Review & Confirm Booking'}
                 </button>
               </div>
             </form>
@@ -826,7 +867,7 @@ export function Bookings() {
       <ConfirmModal
         open={confirmOpen}
         title="Confirm Calendar Booking"
-        description="Explicit human confirmation required before calling book_calendar_slot."
+        description="Confirm to create this Google Calendar event."
         details={[
           { label: 'Quote ID', value: quoteId, mono: true },
           { label: 'Client Email', value: clientEmail },
@@ -844,10 +885,10 @@ export function Bookings() {
           { label: 'Timezone', value: timezone },
           {
             label: 'Execution Mode',
-            value: dispatchToN8n ? 'Live n8n book_calendar_slot' : 'Local Demo Mode only',
+            value: dispatchToN8n ? 'Create in Google Calendar via n8n' : 'Save booking locally only',
           },
         ]}
-        warningNote="Protected by a single-use confirmation token and idempotency key. Live bookings only succeed when n8n returns RESULT: SUCCESS and a valid EVENT_ID."
+        warningNote="The booking is only confirmed after Google Calendar confirms the event was created."
         confirmLabel="Confirm & Book Slot"
         isSubmitting={submittingBooking}
         onCancel={() => {

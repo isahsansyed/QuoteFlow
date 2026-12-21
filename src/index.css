@@ -102,3 +102,104 @@
 .dark .qf-markdown a {
   color: #60A5FA;
 }
+
+/* Step 5 readability: lift secondary text contrast without changing the
+   palette. The app hardcodes slate-500 (#64748B, 4.76:1 on white) for
+   secondary text and slate-400 (#94A3B8) in dark mode; these overrides
+   deepen/lighten only the text-color utilities to ~6:1 / ~8:1. */
+.text-\[\#64748B\] { color: #52657C; }
+.placeholder\:text-\[\#64748B\]::placeholder { color: #52657C; }
+.dark .dark\:text-\[\#94A3B8\] { color: #A8B8CC; }
+
+/* Step 6: mobile responsiveness.
+   Layout already stacks (sidebar drawer under lg, KPI grid, one-column
+   Quote Builder); these rules fix what the visual audit found broken:
+   undersized tap targets, tables cutting columns off with no scroll
+   affordance or sticky first column, and iOS input zoom. */
+
+/* The page itself never scrolls sideways; wide content scrolls inside
+   its own container instead. `clip` (unlike hidden) keeps position:
+   sticky working for the header/sidebar. */
+body {
+  overflow-x: clip;
+}
+
+/* Wide tables: scroll inside their container with the first column
+   pinned, plus an edge shadow so it's obvious more columns exist. */
+.qf-table-wrap {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  box-shadow: inset -18px 0 14px -14px rgba(15, 23, 42, 0.28);
+}
+.dark .qf-table-wrap {
+  box-shadow: inset -18px 0 14px -14px rgba(0, 0, 0, 0.65);
+}
+.qf-table th:first-child,
+.qf-table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  box-shadow: 10px 0 10px -10px rgba(15, 23, 42, 0.35);
+}
+.qf-table thead th:first-child {
+  z-index: 2;
+  background-color: #f8fafc;
+}
+.qf-table tbody td:first-child {
+  background-color: #ffffff;
+}
+.dark .qf-table thead th:first-child {
+  background-color: #0b1120;
+}
+.dark .qf-table tbody td:first-child {
+  background-color: #172033;
+}
+
+/* Touch widths (phones + tablets, where the drawer nav is used):
+   every interactive target at least 44px tall. */
+@media (max-width: 1023.98px) {
+  button,
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    min-height: 44px;
+  }
+  button {
+    min-width: 44px;
+  }
+  nav a,
+  header a,
+  main a {
+    min-height: 44px;
+  }
+  main a {
+    display: inline-flex;
+    align-items: center;
+  }
+  /* Markdown links inside assistant messages stay inline text. */
+  .qf-markdown a {
+    display: inline;
+    min-height: 0;
+  }
+  label:has(> input[type='checkbox']),
+  label:has(> input[type='radio']) {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+}
+
+/* Phones: 16px form text stops iOS Safari auto-zooming on focus. */
+@media (max-width: 639.98px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}

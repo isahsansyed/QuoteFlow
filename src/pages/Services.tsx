@@ -6,6 +6,7 @@ import { api, extractApiError } from '../services/api';
 import { formatCurrency } from '../utils/calculator';
 import { useToast } from '../context/ToastContext';
 import { useDemo } from '../context/DemoContext';
+import { useIntegrationStatus } from '../hooks/useIntegrationStatus';
 import { StatusLabel } from '../components/common/StatusLabel';
 import { EmptyState, ErrorPanel, TableSkeleton } from '../components/common/StateViews';
 import type { RateCardService } from '../types';
@@ -35,6 +36,8 @@ export function Services() {
     addService,
     openSheetsSyncSimulation,
   } = useDemo();
+  const { gate } = useIntegrationStatus();
+  const sheetsGate = gate('google_sheets');
 
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [category, setCategory] = useState('all');
@@ -113,6 +116,10 @@ export function Services() {
       return;
     }
     if (syncing) return;
+    if (!sheetsGate.allowed) {
+      toast('warning', 'Google Sheets sync unavailable', sheetsGate.reason ?? undefined);
+      return;
+    }
     setSyncing(true);
     try {
       const res = await api.post('/sheets/sync');
@@ -166,19 +173,32 @@ export function Services() {
             Services & Rate Card
           </h2>
           <p className="mt-1 text-sm text-[#64748B] dark:text-[#94A3B8]">
-            Authoritative pricing, minimum units, tax rates, and estimated delivery hours from{' '}
-            <span className="font-mono text-xs">Rate_Card</span>.
+{isDemoMode ? (
+              'Sample pricing, minimum units, tax rates, and estimated delivery hours for this demo.'
+            ) : (
+              <>
+                Pricing, minimum units, tax rates, and estimated delivery hours from the{' '}
+                <span className="font-mono text-xs">Rate_Card</span> sheet.
+              </>
+            )}
           </p>
         </div>
         <div className="flex items-center gap-2 self-start sm:self-auto">
           <button
             type="button"
             onClick={handleRefreshFromSheets}
-            disabled={syncing || (!isDemoMode && isFetching)}
+            disabled={(!isDemoMode && !sheetsGate.allowed) || syncing || (!isDemoMode && isFetching)}
+            title={
+              isDemoMode
+                ? 'Demo simulation — no real record, document, or workflow call will be made.'
+                : !sheetsGate.allowed
+                  ? (sheetsGate.reason ?? undefined)
+                  : undefined
+            }
             className="inline-flex items-center gap-2 rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] px-3.5 py-2 text-xs font-medium text-[#0F172A] dark:text-[#F8FAFC] hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors whitespace-nowrap disabled:opacity-60"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncing || (!isDemoMode && isFetching) ? 'animate-spin' : ''}`} />
-            {syncing ? 'Syncing...' : 'Refresh Rate Card'}
+            {syncing ? 'Syncing…' : isDemoMode ? 'Simulate Sync' : 'Refresh Rate Card'}
           </button>
           {isDemoMode && (
             <button
@@ -261,8 +281,8 @@ export function Services() {
         />
       ) : (
         <div className="rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+          <div className="qf-table-wrap overflow-x-auto">
+            <table className="qf-table w-full min-w-[1020px] text-left border-collapse">
               <thead>
                 <tr className="border-b border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120]/60 text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
                   <th className="py-3 px-4">
@@ -302,16 +322,16 @@ export function Services() {
                     className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors"
                   >
                     <td className="py-3 px-4 font-medium text-[#0F172A] dark:text-[#F8FAFC]">
-                      {srv.service_name}
+                      {srv.service_name || '—'}
                     </td>
                     <td className="py-3 px-3 font-mono text-xs text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
                       {srv.service_id}
                     </td>
                     <td className="py-3 px-3 text-xs text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
-                      {srv.category}
+                      {srv.category || '—'}
                     </td>
                     <td className="py-3 px-3 font-mono text-xs text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
-                      {srv.unit}
+                      {srv.unit || '—'}
                     </td>
                     <td className="py-3 px-3 text-right font-mono tabular-nums font-medium text-[#0F172A] dark:text-[#F8FAFC] whitespace-nowrap">
                       {formatCurrency(srv.base_rate_usd)}
@@ -323,7 +343,7 @@ export function Services() {
                       {srv.tax_rate_pct}%
                     </td>
                     <td className="py-3 px-3 text-right font-mono tabular-nums text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
-                      {srv.default_duration_hrs} hrs
+                      {srv.default_duration_hrs ? `${srv.default_duration_hrs} hrs` : '—'}
                     </td>
                     <td className="py-3 px-3">
                       <StatusLabel label={srv.active ? 'Active' : 'Inactive'} />
@@ -356,7 +376,7 @@ export function Services() {
 
       {addModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
-          <div className="w-full max-w-lg rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] shadow-xl">
+          <div className="w-full max-w-lg max-h-[92dvh] overflow-y-auto rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] shadow-xl">
             <div className="flex items-center justify-between border-b border-[#E2E8F0] dark:border-[#273449] px-5 py-4">
               <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                 Add Service (Demo Session)

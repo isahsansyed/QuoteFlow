@@ -5,6 +5,10 @@ import type {
   RateCardService,
 } from '../types';
 import { syncHighWaterMarks, type IdHighWaterMarks } from '../utils/ids';
+import {
+  createDemoIntegrations,
+  type IntegrationState,
+} from '../utils/integrationStatus';
 
 export interface BaseQuoteStored {
   quote_id: string;
@@ -68,7 +72,7 @@ const BUNDLED_SERVICES: RateCardService[] = [
   },
   {
     service_id: 'SRV-02',
-    service_name: 'AI Automation Workflow (n8n/MCP)',
+    service_name: 'AI Automation Workflow (n8n)',
     category: 'Automation',
     unit: 'project',
     base_rate_usd: 1200,
@@ -201,7 +205,7 @@ const BUNDLED_QUOTES: BaseQuoteStored[] = [
     status: 'Approved',
     valid_until: '2026-10-18',
     doc_url: '',
-    notes: 'Two end-to-end n8n MCP client/server intake workflows with Sheets sync.',
+    notes: 'Two end-to-end n8n intake workflows with Sheets sync.',
     sent_at: '2026-09-19T10:00:00.000Z',
     approved_at: '2026-09-22T16:45:00.000Z',
     execution_mode: 'demo',
@@ -304,14 +308,14 @@ const BUNDLED_BOOKINGS: BaseBookingStored[] = [
     booking_id: 'BK-2026-001',
     quote_id: 'QT-2026-001',
     client_id: 'CLI-001',
-    calendar_event_id: 'demo_evt_901a4f',
+    calendar_event_id: 'demo-event-901a4f',
     start_iso: '2026-12-22T17:00:00.000Z',
     end_iso: '2026-12-22T18:00:00.000Z',
     timezone: 'America/Los_Angeles',
     meeting_type: 'Northstar Logistics — Project Kickoff',
     status: 'Confirmed',
     deposit_paid: true,
-    notes: 'Review n8n MCP credentials and Sheets schema mapping.',
+    notes: 'Review n8n credentials and Sheets schema mapping.',
     created_at: '2026-12-14T16:10:00.000Z',
     execution_mode: 'demo',
   },
@@ -319,7 +323,7 @@ const BUNDLED_BOOKINGS: BaseBookingStored[] = [
     booking_id: 'BK-2026-002',
     quote_id: 'QT-2026-005',
     client_id: 'CLI-005',
-    calendar_event_id: 'demo_evt_482c1d',
+    calendar_event_id: 'demo-event-482c1d',
     start_iso: '2026-12-24T14:00:00.000Z',
     end_iso: '2026-12-24T14:45:00.000Z',
     timezone: 'Europe/London',
@@ -334,7 +338,7 @@ const BUNDLED_BOOKINGS: BaseBookingStored[] = [
     booking_id: 'BK-2026-003',
     quote_id: 'QT-2026-003',
     client_id: 'CLI-004',
-    calendar_event_id: 'demo_evt_773b2e',
+    calendar_event_id: 'demo-event-773b2e',
     start_iso: '2026-12-29T16:30:00.000Z',
     end_iso: '2026-12-29T17:15:00.000Z',
     timezone: 'America/Chicago',
@@ -376,74 +380,14 @@ const BUNDLED_SETTINGS: PortalSettings = {
   },
 };
 
-export type DemoIntegrationItem = {
-  id: string;
-  name: string;
-  description: string;
-  status: 'Demo Mode';
-  last_checked_at: string;
-  config_summary: string;
-  supports_test: boolean;
-};
+export type DemoIntegrationItem = IntegrationState;
 
-export function createBundledDemoIntegrations(): DemoIntegrationItem[] {
-  const checkedAt = new Date().toISOString();
-  return [
-    {
-      id: 'google_sheets',
-      name: 'Google Sheets',
-      description: 'Rate Card, Clients, Quotes, and Bookings Ledger',
-      status: 'Demo Mode',
-      last_checked_at: checkedAt,
-      config_summary: 'Isolated in-browser sample session (no live spreadsheet access)',
-      supports_test: true,
-    },
-    {
-      id: 'n8n_mcp_client',
-      name: 'n8n AI Agent Webhook',
-      description: 'Server-side workflow automation & AI Assistant',
-      status: 'Demo Mode',
-      last_checked_at: checkedAt,
-      config_summary: 'Local demo assistant active (external webhooks disabled)',
-      supports_test: true,
-    },
-    {
-      id: 'gmail',
-      name: 'Gmail Proposal Delivery',
-      description: 'Itemized proposal email delivery after confirmation',
-      status: 'Demo Mode',
-      last_checked_at: checkedAt,
-      config_summary: 'Simulation preview modal only (no email ever sent)',
-      supports_test: false,
-    },
-    {
-      id: 'google_calendar',
-      name: 'Google Calendar',
-      description: 'Kickoff call availability & event scheduling',
-      status: 'Demo Mode',
-      last_checked_at: checkedAt,
-      config_summary: 'Simulated session bookings (no live calendar events created)',
-      supports_test: true,
-    },
-    {
-      id: 'tavily_research',
-      name: 'Tavily Market Research',
-      description: 'Live market rate benchmarking via n8n',
-      status: 'Demo Mode',
-      last_checked_at: checkedAt,
-      config_summary: 'Simulated sample benchmark ranges in demo mode',
-      supports_test: false,
-    },
-    {
-      id: 'google_docs',
-      name: 'Google Docs Proposals',
-      description: 'Optional template-based proposal doc generation',
-      status: 'Demo Mode',
-      last_checked_at: checkedAt,
-      config_summary: 'Disabled in public demo mode (no external URLs generated)',
-      supports_test: false,
-    },
-  ];
+/**
+ * Demo integrations come from the shared status model: all Demo Mode,
+ * last_checked_at null — no fabricated live check time.
+ */
+export function createBundledDemoIntegrations(): IntegrationState[] {
+  return createDemoIntegrations();
 }
 
 export function createBundledDemoSeed(): StoredDemoState {

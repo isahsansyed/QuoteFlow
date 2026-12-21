@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   LayoutDashboard,
   Layers,
@@ -29,7 +29,7 @@ import { useDemo } from '../../context/DemoContext';
 import { useAssistant } from '../../context/AssistantContext';
 import { ChatPanel } from '../assistant/ChatPanel';
 import { formatDate, formatDateTime } from '../../utils/date';
-import type { IntegrationState } from '../../types';
+import { useIntegrationStatus } from '../../hooks/useIntegrationStatus';
 
 interface NavSection {
   title: string;
@@ -97,18 +97,11 @@ export function AppShell() {
   const [globalSearch, setGlobalSearch] = useState('');
   const [syncingSheets, setSyncingSheets] = useState(false);
 
-  const { data: intData, isFetching: refreshingStatus } = useQuery({
-    queryKey: ['integrations-status'],
-    enabled: !isDemoMode,
-    queryFn: async () => {
-      const res = await api.get('/integrations/status');
-      return res.data as { integrations: IntegrationState[]; data_mode: 'live' | 'demo' };
-    },
-    staleTime: 60_000,
-  });
-
-  const n8nState = intData?.integrations.find((i) => i.id === 'n8n_mcp_client');
-  const n8nStatusLabel = isDemoMode ? 'Demo Mode' : n8nState?.status || 'Unknown';
+  // Single shared integration-status source (Step 4).
+  const { get: getIntegration, gate: integrationGate, isFetching: refreshingStatus } =
+    useIntegrationStatus();
+  const n8nStatusLabel = getIntegration('n8n_mcp_client')?.status ?? 'Checking…';
+  const sheetsGate = integrationGate('google_sheets');
   const pageTitle = ROUTE_TITLES[location.pathname] || 'QuoteFlow';
   const todayLabel = formatDate(new Date());
 
@@ -133,9 +126,8 @@ export function AppShell() {
       return;
     }
     if (syncingSheets) return;
-    if (!healthData?.sheets_configured) {
-      queryClient.invalidateQueries();
-      toast('info', 'Local data refreshed', 'Google Sheets is not configured — refreshed local cache.');
+    if (!sheetsGate.allowed) {
+      toast('warning', 'Google Sheets sync unavailable', sheetsGate.reason ?? undefined);
       return;
     }
     setSyncingSheets(true);
@@ -248,12 +240,63 @@ export function AppShell() {
         ))}
       </nav>
 
+      {isMobile && (
+        <div className="border-t border-[#E2E8F0] dark:border-[#273449] px-4 py-3 space-y-3">
+          <form onSubmit={(e) => { handleGlobalSearch(e); setMobileOpen(false); }}>
+            <div className="relative">
+              <Search className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={globalSearch}
+                onChange={(e) => setGlobalSearch(e.target.value)}
+                placeholder="Search quotes, clients, SRV-01..."
+                aria-label="Search quotes, clients, and services"
+                className="w-full rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] pl-9 pr-3 py-2 text-sm text-[#0F172A] dark:text-[#F8FAFC] placeholder:text-[#64748B] dark:placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/30"
+              />
+            </div>
+          </form>
+          <div className="flex flex-wrap items-center gap-2">
+            <NavLink
+              to="/integrations"
+              onClick={() => setMobileOpen(false)}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E8F0] dark:border-[#273449] px-2.5 py-1.5 text-xs font-medium text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap"
+              title="View integration connection status"
+            >
+              <span>n8n:</span>
+              <span className={n8nStatusLabel === 'Connected' ? 'text-[#16A34A] dark:text-[#4ADE80]' : n8nStatusLabel === 'Connection error' ? 'text-[#DC2626] dark:text-[#F87171]' : 'text-[#0F172A] dark:text-[#F8FAFC]'}>
+                {n8nStatusLabel}
+              </span>
+            </NavLink>
+            <button
+              type="button"
+              onClick={() => { setMobileOpen(false); handleRefreshAll(); }}
+              disabled={syncingSheets || (!isDemoMode && !sheetsGate.allowed)}
+              aria-label={isDemoMode ? 'Simulate Sheets sync (demo)' : 'Refresh from Sheets'}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#E2E8F0] dark:border-[#273449] text-xs font-medium text-[#64748B] dark:text-[#94A3B8] disabled:opacity-50 whitespace-nowrap"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${syncingSheets || refreshingStatus ? 'animate-spin' : ''}`} />
+              {syncingSheets ? 'Syncing…' : isDemoMode ? 'Simulate Sync' : 'Sync Sheets'}
+            </button>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle color theme"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#E2E8F0] dark:border-[#273449] text-xs font-medium text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap"
+            >
+              {resolved === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+              {resolved === 'dark' ? 'Light' : 'Dark'}
+            </button>
+          </div>
+          <p className="text-xs text-[#64748B] dark:text-[#94A3B8] font-mono tabular-nums">{todayLabel}</p>
+        </div>
+      )}
+
       {(!collapsed || isMobile) && (
         <div className="border-t border-[#E2E8F0] dark:border-[#273449] px-4 py-3 text-xs text-[#64748B] dark:text-[#94A3B8]">
           <div className="flex items-center justify-between">
             <span>Workspace Mode</span>
             <span className="font-mono font-medium text-[#0F172A] dark:text-[#F8FAFC]">
-              {!isDemoMode && healthData?.data_mode === 'live' ? 'Live Sheets' : 'Demo Mode'}
+              {!isDemoMode && healthData?.data_mode === 'live' ? 'Live' : 'Demo Mode'}
             </span>
           </div>
         </div>
@@ -333,7 +376,7 @@ export function AppShell() {
                 className={
                   n8nStatusLabel === 'Connected'
                     ? 'text-[#16A34A] dark:text-[#4ADE80]'
-                    : n8nStatusLabel === 'Error' || n8nStatusLabel === 'Disconnected'
+                    : n8nStatusLabel === 'Connection error'
                       ? 'text-[#DC2626] dark:text-[#F87171]'
                       : 'text-[#0F172A] dark:text-[#F8FAFC]'
                 }
@@ -345,20 +388,24 @@ export function AppShell() {
             <button
               type="button"
               onClick={handleRefreshAll}
-              disabled={syncingSheets}
+              disabled={syncingSheets || (!isDemoMode && !sheetsGate.allowed)}
               title={
-                healthData?.last_sheets_synced_at
-                  ? `Refresh from Sheets (last synced: ${formatDateTime(healthData.last_sheets_synced_at)})`
-                  : 'Refresh from Sheets'
+                isDemoMode
+                  ? 'Demo simulation — no real record, document, or workflow call will be made.'
+                  : !sheetsGate.allowed
+                    ? (sheetsGate.reason ?? 'Google Sheets sync unavailable')
+                    : healthData?.last_sheets_synced_at
+                      ? `Refresh from Sheets (last synced: ${formatDateTime(healthData.last_sheets_synced_at)})`
+                      : 'Refresh from Sheets'
               }
-              aria-label="Refresh from Sheets"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#E2E8F0] dark:border-[#273449] text-xs font-medium text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] hover:bg-slate-50 dark:hover:bg-slate-800/80 disabled:opacity-50 transition-colors whitespace-nowrap"
+              aria-label={isDemoMode ? 'Simulate Sheets sync (demo)' : 'Refresh from Sheets'}
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#E2E8F0] dark:border-[#273449] text-xs font-medium text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] hover:bg-slate-50 dark:hover:bg-slate-800/80 disabled:opacity-50 transition-colors whitespace-nowrap"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${syncingSheets || refreshingStatus ? 'animate-spin' : ''}`}
               />
               <span className="hidden md:inline">
-                {syncingSheets ? 'Syncing...' : 'Sync Sheets'}
+                {syncingSheets ? 'Syncing…' : isDemoMode ? 'Simulate Sync' : 'Sync Sheets'}
               </span>
             </button>
 
@@ -367,7 +414,7 @@ export function AppShell() {
               onClick={toggleTheme}
               title={resolved === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               aria-label="Toggle color theme"
-              className="p-2 rounded-md border border-[#E2E8F0] dark:border-[#273449] text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors"
+              className="hidden sm:inline-flex p-2 rounded-md border border-[#E2E8F0] dark:border-[#273449] text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors"
             >
               {resolved === 'dark' ? (
                 <Sun className="w-3.5 h-3.5" />
@@ -378,6 +425,7 @@ export function AppShell() {
 
             <button
               type="button"
+              aria-label="Open AI Assistant"
               onClick={() => setDrawerOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-md bg-[#172554] dark:bg-[#3B82F6] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1e3a8a] dark:hover:bg-[#2563EB] transition-colors whitespace-nowrap shrink-0"
             >
@@ -422,9 +470,27 @@ export function AppShell() {
           )
         )}
 
-        <main className="flex-1 p-4 lg:p-6 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 p-4 lg:p-6 max-w-[1440px] w-full min-w-0 mx-auto">
           <Outlet />
         </main>
+
+        {isDemoMode && (
+          <footer
+            className={`border-t border-[#E2E8F0] dark:border-[#273449] px-4 lg:px-6 pt-4 text-center text-xs leading-relaxed text-[#52637A] dark:text-[#A8B6C8] ${
+              location.pathname === '/quote-builder' ? 'pb-28 xl:pb-5' : 'pb-5'
+            }`}
+          >
+            QuoteFlow — built by Syed Ahsan Ali Shah, AI Engineer. Portfolio:{' '}
+            <a
+              href="https://isahsansyed.github.io/portfolio/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-[#172554] dark:text-[#93C5FD] underline decoration-[#93C5FD] underline-offset-2 hover:text-[#1D4ED8] dark:hover:text-[#BFDBFE] whitespace-nowrap"
+            >
+              isahsansyed.github.io/portfolio
+            </a>
+          </footer>
+        )}
       </div>
 
       {drawerOpen && (

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useAssistant } from '../../context/AssistantContext';
 import { useDemo } from '../../context/DemoContext';
+import { useIntegrationStatus } from '../../hooks/useIntegrationStatus';
 import { formatTime } from '../../utils/date';
 
 export const SUGGESTED_PROMPTS = [
@@ -33,7 +34,6 @@ interface ChatPanelProps {
 
 export function ChatPanel({ compact = false }: ChatPanelProps) {
   const {
-    sessionId,
     messages,
     isLoading,
     sendMessage,
@@ -42,11 +42,27 @@ export function ChatPanel({ compact = false }: ChatPanelProps) {
     startNewSession,
   } = useAssistant();
   const { isDemoMode } = useDemo();
+  const { gate } = useIntegrationStatus();
+  const assistantGate = gate('n8n_mcp_client');
+  const gmailGate = gate('gmail');
+  const calendarGate = gate('google_calendar');
+  const assistantUnavailable = !isDemoMode && !assistantGate.allowed;
   const [input, setInput] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const firstRenderRef = useRef(true);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // Scroll only the chat pane, never the page: scrollIntoView here used
+    // to yank the whole page (banner/header included) down on mobile.
+    const el = scrollRef.current;
+    if (!el) return;
+    if (firstRenderRef.current) {
+      firstRenderRef.current = false;
+      el.scrollTop = el.scrollHeight;
+      return;
+    }
+    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
   }, [messages, isLoading]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -75,11 +91,9 @@ export function ChatPanel({ compact = false }: ChatPanelProps) {
             </>
           ) : (
             <>
-              <span className="font-mono truncate" title={sessionId}>
-                Session {sessionId.slice(-8)}
-              </span>
+              <span className="truncate font-medium">AI Assistant</span>
               <span aria-hidden="true">·</span>
-              <span className="truncate">n8n MCP Proxy</span>
+              <span className="truncate">{assistantGate.status}</span>
             </>
           )}
         </div>
@@ -98,17 +112,17 @@ export function ChatPanel({ compact = false }: ChatPanelProps) {
             type="button"
             onClick={startNewSession}
             disabled={isLoading}
-            title={isDemoMode ? 'Start new conversation' : 'Start new session'}
+            title="Start new conversation"
             className="inline-flex items-center gap-1 rounded border border-[#E2E8F0] dark:border-[#273449] px-2.5 py-1 text-xs font-medium text-[#0F172A] dark:text-[#F8FAFC] hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-40 whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>{isDemoMode ? 'New Chat' : 'New Session'}</span>
+            <span>New Chat</span>
           </button>
         </div>
       </div>
 
       {/* Messages scroll area */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.length === 0 ? (
           <div className="py-4 space-y-5">
             <div>
@@ -117,8 +131,18 @@ export function ChatPanel({ compact = false }: ChatPanelProps) {
               </h3>
               <p className="mt-1 text-xs leading-relaxed text-[#64748B] dark:text-[#94A3B8]">
                 {isDemoMode
-                  ? 'Answers questions using your current demo workspace data (including changes you make during this visit) and drafts follow-up emails locally. External email, calendar, and Sheets actions remain simulated.'
-                  : 'Connected via server-side proxy to your n8n MCP Client workflow. Ask to inspect the rate card, look up clients, calculate quotes, run Tavily market research, or review bookings. External email and calendar actions always require explicit confirmation.'}
+                  ? 'I can answer from this workspace, draft proposals and follow-ups, and prepare bookings. Nothing is emailed or created live without your confirmation. In this demo, actions are simulated.'
+                  : assistantUnavailable
+                    ? `The assistant is unavailable right now. ${assistantGate.reason ?? ''} Connect it in Integrations, then try again.`
+                    : 'I can answer from this workspace, draft proposals and follow-ups, and prepare bookings. Nothing is emailed or created live without your confirmation.'}
+                {!isDemoMode && !assistantUnavailable && (!gmailGate.allowed || !calendarGate.allowed) && (
+                  <>
+                    {' '}
+                    {!gmailGate.allowed && 'Gmail is not connected, so I can draft emails for preview only. '}
+                    {!calendarGate.allowed &&
+                      'Google Calendar is not connected, so I can prepare bookings for preview only.'}
+                  </>
+                )}
               </p>
             </div>
 
@@ -225,7 +249,7 @@ export function ChatPanel({ compact = false }: ChatPanelProps) {
             <div className="rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] px-3.5 py-2.5 text-xs text-[#64748B] dark:text-[#94A3B8]">
               {isDemoMode
                 ? 'Reading your demo workspace...'
-                : 'Waiting for n8n MCP Client Agent response...'}
+                : 'Waiting for the assistant to respond...'}
             </div>
           </div>
         )}
@@ -237,7 +261,9 @@ export function ChatPanel({ compact = false }: ChatPanelProps) {
         <div className="flex items-center gap-1.5 text-[11px] text-[#64748B] dark:text-[#94A3B8]">
           <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-[#3B82F6] dark:text-[#60A5FA]" />
           <span>
-            High-impact email and calendar actions require explicit confirmation before execution.
+            {isDemoMode
+              ? 'Demo simulation — no real email will be sent and no real calendar event will be created.'
+              : 'Nothing is emailed or created live without your confirmation.'}
           </span>
         </div>
         <form onSubmit={handleSubmit} className="flex items-center gap-2">
@@ -245,13 +271,17 @@ export function ChatPanel({ compact = false }: ChatPanelProps) {
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask QuoteFlow AI to look up rates, calculate a quote, or check bookings..."
-            disabled={isLoading}
+            placeholder={
+              assistantUnavailable
+                ? 'Assistant unavailable — connect n8n in Integrations'
+                : 'Ask QuoteFlow AI to look up rates, calculate a quote, or check bookings...'
+            }
+            disabled={isLoading || assistantUnavailable}
             className="flex-1 min-w-0 rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] px-3 py-2 text-sm text-[#0F172A] dark:text-[#F8FAFC] placeholder:text-[#64748B] dark:placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/40 disabled:opacity-60"
           />
           <button
             type="submit"
-            disabled={!input.trim() || isLoading}
+            disabled={!input.trim() || isLoading || assistantUnavailable}
             className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#172554] dark:bg-[#3B82F6] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#1e3a8a] dark:hover:bg-[#2563EB] transition-colors disabled:opacity-50 whitespace-nowrap shrink-0"
           >
             <Send className="w-3.5 h-3.5" />

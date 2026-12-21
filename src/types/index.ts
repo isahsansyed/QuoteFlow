@@ -1,5 +1,7 @@
 export type DataMode = 'live' | 'demo';
 
+export type { IntegrationStatus, IntegrationState } from '../utils/integrationStatus';
+
 export interface RateCardService {
   service_id: string;
   service_name: string;
@@ -107,17 +109,6 @@ export interface MarketResearchResult {
   raw_reply?: string;
 }
 
-export interface IntegrationState {
-  id: string;
-  name: string;
-  description: string;
-  status: 'Connected' | 'Disconnected' | 'Error' | 'Not Configured' | 'Demo Mode' | 'Unknown';
-  last_checked_at: string | null;
-  config_summary: string;
-  supports_test: boolean;
-  latency_ms?: number;
-  last_error?: string;
-}
 
 export interface DashboardSummary {
   active_services: number;

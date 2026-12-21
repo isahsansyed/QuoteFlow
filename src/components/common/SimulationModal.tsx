@@ -80,10 +80,10 @@ export function SimulationModal({ simulation, onClose }: SimulationModalProps) {
       : 'Preview of the spreadsheet tabs that would sync with Google Sheets in the live workspace.';
 
   const noteText = isEmail
-    ? 'Demo mode: in the live workspace this is sent via Gmail/n8n after my confirmation.'
+    ? 'Demo simulation — no real email will be sent.'
     : isBooking
-      ? 'Demo mode: in the live workspace this creates a Google Calendar event via book_calendar_slot after my confirmation.'
-      : 'Demo mode: in the live workspace this syncs Rate_Card, Clients, Quotes, and Bookings with Google Sheets.';
+      ? 'Demo simulation — no real calendar event will be created.'
+      : 'Demo simulation — no real record, document, or workflow call will be made.';
 
   const confirmText =
     simulation.confirmLabel ||
@@ -101,7 +101,7 @@ export function SimulationModal({ simulation, onClose }: SimulationModalProps) {
       aria-labelledby="simulation-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-[1px]"
     >
-      <div className="w-full max-w-2xl rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] shadow-xl max-h-[90vh] flex flex-col">
+      <div className="w-full max-w-2xl rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] shadow-xl max-h-[92dvh] flex flex-col">
         <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] dark:border-[#273449] px-5 py-4 shrink-0">
           <div className="flex items-start gap-3">
             <div className="mt-0.5 rounded-md bg-blue-50 dark:bg-blue-950/50 p-2 text-[#172554] dark:text-[#60A5FA]">
@@ -127,7 +127,7 @@ export function SimulationModal({ simulation, onClose }: SimulationModalProps) {
           </button>
         </div>
 
-        <div className="px-5 py-4 space-y-4 overflow-y-auto">
+        <div className="px-5 py-4 space-y-4 overflow-y-auto min-h-0">
           <div className="flex items-start gap-2.5 rounded-md border border-amber-200 dark:border-amber-900/60 bg-amber-50/80 dark:bg-amber-950/30 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-200">
             <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-amber-700 dark:text-amber-400" />
             <span>{noteText}</span>

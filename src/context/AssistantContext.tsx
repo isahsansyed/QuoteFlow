@@ -105,7 +105,7 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
       } catch (err) {
         const errText = extractApiError(
           err,
-          'Unable to reach the n8n MCP Client AI Agent. Verify the webhook is active and try again.'
+          'The assistant is unavailable right now. Check its connection in Integrations and try again.'
         );
         const errMsg: ChatMessage = {
           id: `err_${Date.now()}`,

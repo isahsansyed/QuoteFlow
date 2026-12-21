@@ -306,9 +306,9 @@ export function answerDemoAssistant(
       mode: 'demo',
       latency_ms: Math.max(12, Date.now() - start),
       reply:
-        `In **demo mode**, I cannot send real emails, create Google Calendar events, or write to Google Sheets${targetLabel}.\n\n` +
+        `Demo simulation — no real email will be sent, no real calendar event will be created, and no real record, document, or workflow call will be made${targetLabel}.\n\n` +
         `You can try the full simulated flow right in the UI:\n` +
-        `- Go to **Quotes Pipeline** or **Quote Builder** and click **Send** to inspect the exact formatted proposal email preview.\n` +
+        `- Go to **Quotes Pipeline** or **Quote Builder** and click **Simulate Send** to inspect the exact formatted proposal email preview.\n` +
         `- Go to **Bookings & Calendar** and click **Schedule Meeting** to simulate a calendar booking.\n` +
         `- Ask me to **"draft a follow-up email for ${fallbackQuoteId}"** and I will write it for you here.` +
         demoDisclaimer,
