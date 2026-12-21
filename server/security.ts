@@ -269,51 +269,98 @@ export function isAdminKeyConfigured(): boolean {
   return Boolean(process.env.ADMIN_API_KEY && process.env.ADMIN_API_KEY.trim().length > 0);
 }
 
-export function requireAdminAccess(req: Request, res: Response, next: NextFunction): void {
+/**
+ * DEMO_MODE is ON by default. Live mode is eligible only when DEMO_MODE is
+ * explicitly disabled in the server environment (false / 0 / off).
+ */
+export function isLiveModeEnabledByEnv(): boolean {
+  const raw = (process.env.DEMO_MODE || '').trim().toLowerCase();
+  return raw === 'false' || raw === '0' || raw === 'off';
+}
+
+export function isValidAdminKey(req: Request): boolean {
   const configuredKey = process.env.ADMIN_API_KEY?.trim();
-  if (!configuredKey) {
-    next();
-    return;
-  }
-
+  if (!configuredKey) return false;
   const providedKey = (req.headers['x-admin-key'] as string | undefined)?.trim() || '';
-  if (!providedKey) {
-    recordAudit({
-      action: `${req.method} ${req.path}`,
-      resource_type: 'auth',
-      resource_id: 'admin_guard',
-      status: 'rejected',
-      mode: 'live',
-      summary: 'Blocked privileged request missing X-Admin-Key header',
-    });
-    res.status(401).json({
-      ok: false,
-      error: 'Administrative access key required. Configure X-Admin-Key in Settings or server headers.',
-      code: 'ADMIN_AUTH_REQUIRED',
-    });
-    return;
-  }
-
+  if (!providedKey) return false;
   const expectedBuf = Buffer.from(configuredKey, 'utf8');
   const providedBuf = Buffer.from(providedKey, 'utf8');
-  if (expectedBuf.length !== providedBuf.length || !crypto.timingSafeEqual(expectedBuf, providedBuf)) {
+  return expectedBuf.length === providedBuf.length && crypto.timingSafeEqual(expectedBuf, providedBuf);
+}
+
+/**
+ * A request operates in LIVE mode ONLY when BOTH:
+ * 1) DEMO_MODE is explicitly disabled in the server environment, AND
+ * 2) ADMIN_API_KEY is configured and matches the request's X-Admin-Key header.
+ */
+export function isLiveRequest(req: Request): boolean {
+  return isLiveModeEnabledByEnv() && isAdminKeyConfigured() && isValidAdminKey(req);
+}
+
+export function getRequestMode(req: Request): 'live' | 'demo' {
+  return isLiveRequest(req) ? 'live' : 'demo';
+}
+
+/**
+ * Guard for all write/action endpoints and private logs.
+ * Always rejects demo visitors with HTTP 403 and never falls through without a valid key.
+ */
+export function requireLiveAccess(req: Request, res: Response, next: NextFunction): void {
+  if (!isLiveModeEnabledByEnv()) {
     recordAudit({
       action: `${req.method} ${req.path}`,
-      resource_type: 'auth',
-      resource_id: 'admin_guard',
+      resource_type: 'demo_guard',
+      resource_id: 'demo_mode',
       status: 'rejected',
-      mode: 'live',
-      summary: 'Blocked privileged request with invalid X-Admin-Key',
+      mode: 'demo',
+      summary: 'Blocked write/action request while server DEMO_MODE is enabled',
     });
     res.status(403).json({
       ok: false,
-      error: 'Invalid administrative access key.',
-      code: 'ADMIN_AUTH_FORBIDDEN',
+      code: 'DEMO_MODE_READ_ONLY',
+      error:
+        'Demo mode is active: server writes and external actions (Sheets, Gmail, Calendar, n8n) are disabled. Use the interactive browser demo instead.',
+    });
+    return;
+  }
+
+  if (!isAdminKeyConfigured()) {
+    res.status(403).json({
+      ok: false,
+      code: 'ADMIN_KEY_NOT_CONFIGURED',
+      error:
+        'Live mode requires ADMIN_API_KEY to be configured on the server. Rejecting request to protect live data.',
+    });
+    return;
+  }
+
+  if (!isValidAdminKey(req)) {
+    const providedKey = (req.headers['x-admin-key'] as string | undefined)?.trim() || '';
+    recordAudit({
+      action: `${req.method} ${req.path}`,
+      resource_type: 'auth',
+      resource_id: 'admin_guard',
+      status: 'rejected',
+      mode: 'demo',
+      summary: providedKey
+        ? 'Blocked write/action request with invalid X-Admin-Key'
+        : 'Blocked write/action request missing X-Admin-Key header',
+    });
+    res.status(403).json({
+      ok: false,
+      code: providedKey ? 'ADMIN_AUTH_FORBIDDEN' : 'DEMO_MODE_READ_ONLY',
+      error: providedKey
+        ? 'Invalid administrative access key.'
+        : 'Demo mode is active: a valid X-Admin-Key is required for live writes and external actions.',
     });
     return;
   }
 
   next();
+}
+
+export function requireAdminAccess(req: Request, res: Response, next: NextFunction): void {
+  requireLiveAccess(req, res, next);
 }
 
 export function rateLimitMiddleware(req: Request, res: Response, next: NextFunction): void {

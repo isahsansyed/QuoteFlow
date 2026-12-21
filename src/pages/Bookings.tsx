@@ -17,14 +17,21 @@ import {
   endOfMonth,
   endOfWeek,
   format,
-  isSameDay,
   isSameMonth,
   startOfMonth,
   startOfWeek,
   subMonths,
 } from 'date-fns';
 import { api, extractApiError, generateIdempotencyKey } from '../services/api';
+import {
+  formatDate,
+  formatDateTime,
+  formatMonthYear,
+  formatTime,
+  isSameCalendarDay,
+} from '../utils/date';
 import { useToast } from '../context/ToastContext';
+import { useDemo } from '../context/DemoContext';
 import { StatusLabel } from '../components/common/StatusLabel';
 import { ConfirmModal } from '../components/common/ConfirmModal';
 import { EmptyState, ErrorPanel, TableSkeleton } from '../components/common/StateViews';
@@ -50,20 +57,6 @@ const MEETING_TYPES = [
   'Monthly Retainer Sync',
 ];
 
-function safeFormatDate(iso: string | undefined, pattern: string): string {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
-  return format(d, pattern);
-}
-
-function isSameValidDay(iso: string | undefined, day: Date): boolean {
-  if (!iso) return false;
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return false;
-  return isSameDay(d, day);
-}
-
 function getDefaultDateInput(daysFromNow = 1): string {
   const d = new Date();
   d.setDate(d.getDate() + daysFromNow);
@@ -74,6 +67,16 @@ export function Bookings() {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const {
+    isDemoMode,
+    isDemoReady,
+    bookings: demoBookings,
+    quotes: demoQuotes,
+    addBooking: addDemoBooking,
+    checkDemoAvailability,
+    openBookingSimulation,
+    openSheetsSyncSimulation,
+  } = useDemo();
 
   const [calendarView, setCalendarView] = useState<'month' | 'week' | 'list'>('month');
   const [cursorDate, setCursorDate] = useState<Date>(() => new Date());
@@ -106,6 +109,7 @@ export function Bookings() {
 
   const bookingsQuery = useQuery({
     queryKey: ['bookings'],
+    enabled: !isDemoMode,
     queryFn: async () => {
       const res = await api.get('/bookings');
       return res.data as { bookings: BookingRecord[]; data_mode: 'live' | 'demo' };
@@ -114,11 +118,17 @@ export function Bookings() {
 
   const quotesQuery = useQuery({
     queryKey: ['quotes'],
+    enabled: !isDemoMode,
     queryFn: async () => {
       const res = await api.get('/quotes');
       return res.data as { quotes: QuoteRecord[] };
     },
   });
+
+  const availableQuotes = useMemo(
+    () => (isDemoMode ? demoQuotes : quotesQuery.data?.quotes || []),
+    [isDemoMode, demoQuotes, quotesQuery.data?.quotes]
+  );
 
   useEffect(() => {
     const paramNew = searchParams.get('new');
@@ -127,20 +137,20 @@ export function Bookings() {
       setFormOpen(true);
       if (paramQuote) {
         setQuoteId(paramQuote);
-        const match = (quotesQuery.data?.quotes || []).find((q) => q.quote_id === paramQuote);
+        const match = availableQuotes.find((q) => q.quote_id === paramQuote);
         if (match?.client_email) setClientEmail(match.client_email);
       }
       searchParams.delete('new');
       searchParams.delete('quote');
       setSearchParams(searchParams, { replace: true });
     }
-  }, [searchParams, setSearchParams, quotesQuery.data?.quotes]);
+  }, [searchParams, setSearchParams, availableQuotes]);
 
-  const bookings = bookingsQuery.data?.bookings || [];
+  const bookings = isDemoMode ? demoBookings : bookingsQuery.data?.bookings || [];
 
   const handleQuoteSelection = (selectedQId: string) => {
     setQuoteId(selectedQId);
-    const found = (quotesQuery.data?.quotes || []).find((q) => q.quote_id === selectedQId);
+    const found = availableQuotes.find((q) => q.quote_id === selectedQId);
     if (found?.client_email) {
       setClientEmail(found.client_email);
     }
@@ -163,6 +173,11 @@ export function Bookings() {
   const handleCheckAvailability = async () => {
     const range = buildIsoRange();
     if (!range) return;
+    if (isDemoMode) {
+      const check = checkDemoAvailability(range.start_iso, range.end_iso);
+      setAvailabilityMsg({ available: check.available, message: check.message });
+      return;
+    }
     setCheckingAvail(true);
     setAvailabilityMsg(null);
     try {
@@ -198,6 +213,40 @@ export function Bookings() {
 
     const range = buildIsoRange();
     if (!range || preparingBooking) return;
+
+    if (isDemoMode) {
+      const matchedQuote = availableQuotes.find((q) => q.quote_id === quoteId);
+      openBookingSimulation({
+        summary: meetingType,
+        attendeeName: matchedQuote?.client_name || clientEmail.trim(),
+        attendeeEmail: clientEmail.trim(),
+        quoteId,
+        startIso: range.start_iso,
+        endIso: range.end_iso,
+        timezone,
+        depositPaid,
+        notes,
+        onSimulateConfirm: () => {
+          const res = addDemoBooking({
+            quote_id: quoteId,
+            client_email: clientEmail.trim(),
+            start_iso: range.start_iso,
+            end_iso: range.end_iso,
+            timezone,
+            meeting_type: meetingType,
+            deposit_paid: depositPaid,
+            notes,
+          });
+          if (!res.ok) {
+            toast('error', 'Booking failed', res.error);
+            return;
+          }
+          setFormOpen(false);
+          setAvailabilityMsg(null);
+        },
+      });
+      return;
+    }
 
     setPreparingBooking(true);
     try {
@@ -286,6 +335,10 @@ export function Bookings() {
   }, [cursorDate]);
 
   const handleRefreshFromSheets = async () => {
+    if (isDemoMode) {
+      openSheetsSyncSimulation('Google Sheets Bookings Sync Preview');
+      return;
+    }
     if (syncing) return;
     setSyncing(true);
     try {
@@ -366,8 +419,8 @@ export function Bookings() {
           <div className="flex items-center justify-between border-b border-[#E2E8F0] dark:border-[#273449] px-4 py-3">
             <h3 className="text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
               {calendarView === 'month'
-                ? format(cursorDate, 'MMMM yyyy')
-                : `Week of ${format(startOfWeek(cursorDate), 'MMM d, yyyy')}`}
+                ? formatMonthYear(cursorDate)
+                : `Week of ${formatDate(startOfWeek(cursorDate))}`}
             </h3>
             <div className="flex items-center gap-1.5">
               <button
@@ -414,7 +467,7 @@ export function Bookings() {
 
           <div className="grid grid-cols-7 divide-x divide-y divide-[#E2E8F0] dark:divide-[#273449]">
             {(calendarView === 'month' ? monthDays : weekDays).map((day) => {
-              const dayBookings = bookings.filter((b) => isSameValidDay(b.start_iso, day));
+              const dayBookings = bookings.filter((b) => isSameCalendarDay(b.start_iso, day));
               const inMonth = isSameMonth(day, cursorDate);
               return (
                 <div
@@ -439,7 +492,7 @@ export function Bookings() {
                         {b.meeting_type}
                       </p>
                       <p className="text-[#64748B] dark:text-[#94A3B8] truncate">
-                        {b.client_name} · {safeFormatDate(b.start_iso, 'HH:mm')}
+                        {b.client_name} · {formatTime(b.start_iso, { timeZone: b.timezone })}
                       </p>
                     </div>
                   ))}
@@ -455,12 +508,12 @@ export function Bookings() {
           Scheduled & Upcoming Bookings ({bookings.length})
         </h3>
 
-        {bookingsQuery.isError ? (
+        {!isDemoMode && bookingsQuery.isError ? (
           <ErrorPanel
             message={extractApiError(bookingsQuery.error)}
             onRetry={() => bookingsQuery.refetch()}
           />
-        ) : bookingsQuery.isLoading ? (
+        ) : (isDemoMode ? !isDemoReady : bookingsQuery.isLoading) ? (
           <div className="rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033]">
             <TableSkeleton rows={4} cols={7} />
           </div>
@@ -513,10 +566,10 @@ export function Bookings() {
                         {b.meeting_type}
                       </td>
                       <td className="py-3 px-3 font-mono text-xs tabular-nums text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
-                        {safeFormatDate(b.start_iso, 'MMM d, yyyy HH:mm')}
+                        {formatDateTime(b.start_iso, { timeZone: b.timezone })}
                       </td>
                       <td className="py-3 px-3 font-mono text-xs tabular-nums text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
-                        {safeFormatDate(b.end_iso, 'MMM d, yyyy HH:mm')}
+                        {formatDateTime(b.end_iso, { timeZone: b.timezone })}
                       </td>
                       <td className="py-3 px-3 text-xs text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
                         {b.timezone}
@@ -573,7 +626,7 @@ export function Bookings() {
                     className="w-full rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] px-3 py-2 text-sm text-[#0F172A] dark:text-[#F8FAFC]"
                   >
                     <option value="">Select quote...</option>
-                    {(quotesQuery.data?.quotes || []).map((q, idx) => (
+                    {availableQuotes.map((q, idx) => (
                       <option key={`${q.quote_id}-${idx}`} value={q.quote_id}>
                         {q.quote_id} — {q.client_name} ({q.status})
                       </option>
@@ -778,8 +831,16 @@ export function Bookings() {
           { label: 'Quote ID', value: quoteId, mono: true },
           { label: 'Client Email', value: clientEmail },
           { label: 'Meeting Type', value: meetingType },
-          { label: 'Start (ISO)', value: pendingIso?.start_iso || '—', mono: true },
-          { label: 'End (ISO)', value: pendingIso?.end_iso || '—', mono: true },
+          {
+            label: 'Start',
+            value: pendingIso ? formatDateTime(pendingIso.start_iso, { timeZone: timezone }) : '—',
+            mono: true,
+          },
+          {
+            label: 'End',
+            value: pendingIso ? formatDateTime(pendingIso.end_iso, { timeZone: timezone }) : '—',
+            mono: true,
+          },
           { label: 'Timezone', value: timezone },
           {
             label: 'Execution Mode',

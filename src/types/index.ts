@@ -111,7 +111,7 @@ export interface IntegrationState {
   id: string;
   name: string;
   description: string;
-  status: 'Connected' | 'Disconnected' | 'Error' | 'Not Configured' | 'Unknown';
+  status: 'Connected' | 'Disconnected' | 'Error' | 'Not Configured' | 'Demo Mode' | 'Unknown';
   last_checked_at: string | null;
   config_summary: string;
   supports_test: boolean;

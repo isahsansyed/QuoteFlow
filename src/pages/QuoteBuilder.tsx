@@ -28,7 +28,9 @@ import type {
   RateCardService,
 } from '../types';
 import { calculateQuotePreview, formatCurrency } from '../utils/calculator';
+import { formatDate, formatDateTime } from '../utils/date';
 import { useToast } from '../context/ToastContext';
+import { useDemo } from '../context/DemoContext';
 import { ConfirmModal, type ConfirmDetailRow } from '../components/common/ConfirmModal';
 import { StatusLabel } from '../components/common/StatusLabel';
 
@@ -77,31 +79,57 @@ export function QuoteBuilder() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const {
+    isDemoMode,
+    services: demoServices,
+    clients: demoClients,
+    settings: demoSettings,
+    createQuote: createDemoQuote,
+    addBooking: addDemoBooking,
+    checkDemoAvailability,
+    openEmailSimulation,
+    openBookingSimulation,
+  } = useDemo();
 
   // Data queries
-  const { data: servicesData, isLoading: servicesLoading } = useQuery({
+  const { data: liveServicesData, isLoading: liveServicesLoading } = useQuery({
     queryKey: ['services', 'active'],
+    enabled: !isDemoMode,
     queryFn: async () => {
       const res = await api.get<{ services: RateCardService[] }>('/services?status=active');
       return res.data.services;
     },
   });
 
-  const { data: clientsData, isLoading: clientsLoading } = useQuery({
+  const { data: liveClientsData, isLoading: liveClientsLoading } = useQuery({
     queryKey: ['clients'],
+    enabled: !isDemoMode,
     queryFn: async () => {
       const res = await api.get<{ clients: ClientRecord[] }>('/clients');
       return res.data.clients;
     },
   });
 
-  const { data: settingsData } = useQuery({
+  const { data: liveSettingsData } = useQuery({
     queryKey: ['settings'],
+    enabled: !isDemoMode,
     queryFn: async () => {
       const res = await api.get<{ settings: PortalSettings }>('/settings');
       return res.data.settings;
     },
   });
+
+  const servicesData = useMemo(
+    () => (isDemoMode ? demoServices.filter((s) => s.active) : liveServicesData),
+    [isDemoMode, demoServices, liveServicesData]
+  );
+  const clientsData = useMemo(
+    () => (isDemoMode ? demoClients : liveClientsData),
+    [isDemoMode, demoClients, liveClientsData]
+  );
+  const settingsData = isDemoMode ? demoSettings || undefined : liveSettingsData;
+  const servicesLoading = isDemoMode ? false : liveServicesLoading;
+  const clientsLoading = isDemoMode ? false : liveClientsLoading;
 
   // Client selection state
   const [clientMode, setClientMode] = useState<'existing' | 'new'>('existing');
@@ -234,6 +262,36 @@ export function QuoteBuilder() {
 
   const handleRunResearch = async () => {
     if (!selectedService) return;
+    if (isDemoMode) {
+      const low = Math.round(selectedService.base_rate_usd * 0.9);
+      const high = Math.round(selectedService.base_rate_usd * 1.25);
+      const suggested = Math.round(selectedService.base_rate_usd * 0.08);
+      const sample: MarketResearchResult = {
+        ok: true,
+        service_id: selectedService.service_id,
+        service_name: selectedService.service_name,
+        base_rate_usd: selectedService.base_rate_usd,
+        market_rate_range: `${formatCurrency(low)} – ${formatCurrency(high)} / ${selectedService.unit}`,
+        summary: `Demo sample benchmark for ${regionContext.trim() || 'your target market'} (simulated — no external Tavily or n8n call made).`,
+        findings: [
+          `Demo mode sample only: typical mid-market quotes cluster around ${formatCurrency(selectedService.base_rate_usd)} – ${formatCurrency(high)}.`,
+          'In the live workspace, this runs Tavily web research via the n8n MCP workflow.',
+        ],
+        sources: [],
+        suggested_market_adj_usd: suggested,
+        researched_at: new Date().toISOString(),
+        source_mode: 'unavailable',
+      };
+      setResearchError(null);
+      setResearchResult(sample);
+      toast(
+        'info',
+        'Simulated market benchmark (demo)',
+        `Sample range: ${sample.market_rate_range} (no live API called).`
+      );
+      return;
+    }
+
     setResearchLoading(true);
     setResearchError(null);
     setResearchResult(null);
@@ -287,6 +345,35 @@ export function QuoteBuilder() {
     }
     if (clientMode === 'new' && (!newClient.full_name.trim() || !newClient.email.trim())) {
       toast('warning', 'Missing client details', 'Full name and email are required.');
+      return;
+    }
+
+    if (isDemoMode) {
+      const res = createDemoQuote({
+        ...(clientMode === 'existing' ? { client_id: selectedClientId } : { new_client: newClient }),
+        service_id: selectedService.service_id,
+        units,
+        discount_pct: discountPct,
+        market_adj_usd: marketAdjUsd,
+        valid_until: validUntil,
+        notes: notes.trim(),
+        market_notes: marketNotes.trim() || undefined,
+      });
+      if (!res.ok) {
+        toast('error', 'Could not save quote', res.error);
+        return;
+      }
+      setSavedQuote(res.quote);
+      setSavedNotice(
+        'Saved in your browser session (demo mode). Live Google Sheets and n8n are untouched.'
+      );
+      setProposalMessage(null);
+      setProposalPlaceholders(null);
+      toast(
+        'success',
+        `Quote ${res.quote.quote_id} saved (demo session)`,
+        `Total: ${formatCurrency(res.quote.total_usd)} for ${res.quote.client_name}.`
+      );
       return;
     }
 
@@ -363,6 +450,27 @@ export function QuoteBuilder() {
 
   const handleGenerateProposal = async () => {
     if (!savedQuote) return;
+    if (isDemoMode) {
+      setProposalMessage(
+        'Demo mode: Google Docs proposal generation is disabled in public demos. Previewing template placeholders below without generating any external URL.'
+      );
+      setProposalPlaceholders({
+        '{{quote_id}}': savedQuote.quote_id,
+        '{{client_name}}': savedQuote.client_name,
+        '{{company}}': savedQuote.client_company,
+        '{{email}}': savedQuote.client_email,
+        '{{service_name}}': savedQuote.service_name,
+        '{{units}}': String(savedQuote.units),
+        '{{subtotal_usd}}': formatCurrency(savedQuote.subtotal_usd),
+        '{{tax_usd}}': formatCurrency(savedQuote.tax_usd),
+        '{{total_usd}}': formatCurrency(savedQuote.total_usd),
+        '{{valid_until}}': formatDate(savedQuote.valid_until),
+      });
+      setShowPlaceholders(true);
+      toast('info', 'Proposal preview ready (demo)', 'No Google Docs URL created in demo mode.');
+      return;
+    }
+
     setIsGeneratingProposal(true);
     setProposalMessage(null);
     setProposalPlaceholders(null);
@@ -418,6 +526,26 @@ export function QuoteBuilder() {
     if (!savedQuote) return;
     if (!savedQuote.client_email) {
       toast('warning', 'Missing recipient email', 'Client has no email address on file.');
+      return;
+    }
+    if (isDemoMode) {
+      openEmailSimulation({
+        quote: savedQuote,
+        recipientEmail: savedQuote.client_email,
+        subject: emailSubject.trim() || `Quote Proposal ${savedQuote.quote_id} - ${savedQuote.service_name}`,
+        customMessage: emailCustomMessage.trim(),
+        onSimulateConfirm: () => {
+          setSavedQuote((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  status: prev.status === 'Approved' ? 'Approved' : 'Sent',
+                  sent_at: new Date().toISOString(),
+                }
+              : prev
+          );
+        },
+      });
       return;
     }
     setIsPreparingConfirm(true);
@@ -482,6 +610,11 @@ export function QuoteBuilder() {
       toast('warning', 'Invalid date or time', 'Choose a valid kickoff date and time.');
       return;
     }
+    if (isDemoMode) {
+      const check = checkDemoAvailability(range.startIso, range.endIso);
+      setSlotStatus({ available: check.available, message: check.message });
+      return;
+    }
     setCheckingSlot(true);
     setSlotStatus(null);
     try {
@@ -513,6 +646,36 @@ export function QuoteBuilder() {
       return;
     }
     const { startIso, endIso } = range;
+    if (isDemoMode) {
+      openBookingSimulation({
+        summary: bookingMeetingType.trim() || 'Kickoff Call',
+        attendeeName: savedQuote.client_name,
+        attendeeEmail: savedQuote.client_email,
+        quoteId: savedQuote.quote_id,
+        startIso,
+        endIso,
+        timezone: bookingTimezone,
+        depositPaid: bookingDepositPaid,
+        notes: bookingNotes.trim(),
+        onSimulateConfirm: () => {
+          const res = addDemoBooking({
+            client_id: savedQuote.client_id,
+            client_email: savedQuote.client_email,
+            quote_id: savedQuote.quote_id,
+            start_iso: startIso,
+            end_iso: endIso,
+            timezone: bookingTimezone,
+            meeting_type: bookingMeetingType.trim() || 'Kickoff Call',
+            deposit_paid: bookingDepositPaid,
+            notes: bookingNotes.trim(),
+          });
+          if (!res.ok) {
+            toast('error', 'Booking failed', res.error);
+          }
+        },
+      });
+      return;
+    }
     setIsPreparingConfirm(true);
     try {
       const res = await api.post<{ confirmation_token: string }>('/confirmations', {
@@ -543,7 +706,11 @@ export function QuoteBuilder() {
           { label: 'Quote ID', value: savedQuote.quote_id, mono: true },
           { label: 'Client Email', value: savedQuote.client_email },
           { label: 'Meeting Type', value: bookingMeetingType.trim() },
-          { label: 'Start', value: `${bookingDate} ${bookingTime} (${bookingTimezone})`, mono: true },
+          {
+            label: 'Start',
+            value: `${formatDateTime(startIso, { timeZone: bookingTimezone })} (${bookingTimezone})`,
+            mono: true,
+          },
           { label: 'Duration', value: `${bookingDurationHrs} hr`, mono: true },
         ],
       });

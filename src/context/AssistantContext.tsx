@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { api, extractApiError } from '../services/api';
+import { useDemo } from './DemoContext';
 import type { ChatMessage } from '../types';
 
 const SESSION_ID_KEY = 'quoteflow_ai_session_id';
@@ -28,6 +29,7 @@ interface AssistantContextValue {
 const AssistantContext = createContext<AssistantContextValue | null>(null);
 
 export function AssistantProvider({ children }: { children: React.ReactNode }) {
+  const { isDemoMode, getSnapshotForAssistant, registerAssistantReset } = useDemo();
   const [sessionId, setSessionId] = useState<string>(() => {
     try {
       const existing = sessionStorage.getItem(SESSION_ID_KEY);
@@ -84,6 +86,7 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
         const res = await api.post('/agent', {
           session_id: sessionId,
           message: trimmed,
+          ...(isDemoMode ? { demo_snapshot: getSnapshotForAssistant() } : {}),
         });
 
         const replyText = res.data?.reply;
@@ -116,7 +119,7 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
         setIsLoading(false);
       }
     },
-    [sessionId, isLoading]
+    [sessionId, isLoading, isDemoMode, getSnapshotForAssistant]
   );
 
   const retryMessage = useCallback(
@@ -135,6 +138,10 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
     setSessionId(fresh);
     setMessages([]);
   }, []);
+
+  useEffect(() => {
+    registerAssistantReset(startNewSession);
+  }, [registerAssistantReset, startNewSession]);
 
   return (
     <AssistantContext.Provider

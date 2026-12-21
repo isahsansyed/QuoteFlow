@@ -27,6 +27,7 @@ const STATUS_MAP: Record<
   Draft: { tone: 'neutral', icon: CircleDashed },
   Inactive: { tone: 'neutral', icon: MinusCircle },
   'Not Configured': { tone: 'neutral', icon: MinusCircle },
+  'Demo Mode': { tone: 'info', icon: CircleDashed },
   Disconnected: { tone: 'error', icon: XCircle },
   Error: { tone: 'error', icon: AlertCircle },
   Cancelled: { tone: 'error', icon: XCircle },

@@ -8,12 +8,14 @@ import {
   getLastSheetsSyncedAt,
   persistStore,
   setLastSheetsSyncedAt,
+  syncIdHighWaterMarks,
   type BookingRecord,
   type ClientRecord,
   type IntegrationState,
   type QuoteRecord,
   type RateCardService,
 } from './store.ts';
+import { normalizeToIso, toDateInputValue } from '../src/utils/date.ts';
 
 export interface ServiceAccountCreds {
   client_email: string;
@@ -487,7 +489,9 @@ function parseClientsRows(rows: string[][]): ClientRecord[] | null {
       preferred_currency: pick(obj, 'preferred_currency', 'currency') || 'USD',
       status: rawStatus.includes('active') || rawStatus.includes('won') || rawStatus.includes('closed') ? 'Active' : rawStatus ? 'Lead' : 'Active',
       notes: pick(obj, 'notes', 'summary', 'project_notes', 'service_interest', 'requirements'),
-      created_at: pick(obj, 'created_at', 'created', 'date', 'timestamp') || new Date().toISOString(),
+      created_at:
+        normalizeToIso(pick(obj, 'created_at', 'created', 'date', 'timestamp')) ||
+        new Date().toISOString(),
     });
   }
   return parsed;
@@ -506,7 +510,8 @@ function parseQuotesRows(rows: string[][]): QuoteRecord[] | null {
     const rawMode = pick(obj, 'execution_mode', 'mode').toLowerCase();
     parsed.push({
       quote_id: id,
-      created_at: pick(obj, 'created_at', 'created') || new Date().toISOString(),
+      created_at:
+        normalizeToIso(pick(obj, 'created_at', 'created')) || new Date().toISOString(),
       client_id: pick(obj, 'client_id'),
       service_id: pick(obj, 'service_id'),
       units: Math.max(0.01, parseNumber(pick(obj, 'units', 'quantity'), 1)),
@@ -516,12 +521,12 @@ function parseQuotesRows(rows: string[][]): QuoteRecord[] | null {
       tax_usd: parseNumber(pick(obj, 'tax_usd', 'tax'), 0),
       total_usd: parseNumber(pick(obj, 'total_usd', 'total'), 0),
       status,
-      valid_until: pick(obj, 'valid_until', 'expires_at', 'expiry_date'),
+      valid_until: toDateInputValue(pick(obj, 'valid_until', 'expires_at', 'expiry_date')),
       doc_url: pick(obj, 'doc_url', 'proposal_url'),
       notes: pick(obj, 'notes'),
       market_notes: pick(obj, 'market_notes') || undefined,
-      sent_at: pick(obj, 'sent_at') || undefined,
-      approved_at: pick(obj, 'approved_at') || undefined,
+      sent_at: normalizeToIso(pick(obj, 'sent_at')) || undefined,
+      approved_at: normalizeToIso(pick(obj, 'approved_at')) || undefined,
       execution_mode: rawMode === 'n8n_live' ? 'n8n_live' : 'demo',
     });
   }
@@ -548,14 +553,15 @@ function parseBookingsRows(rows: string[][]): BookingRecord[] | null {
       quote_id: pick(obj, 'quote_id'),
       client_id: pick(obj, 'client_id'),
       calendar_event_id: pick(obj, 'calendar_event_id', 'event_id'),
-      start_iso: pick(obj, 'start_iso', 'start_time', 'start'),
-      end_iso: pick(obj, 'end_iso', 'end_time', 'end'),
+      start_iso: normalizeToIso(pick(obj, 'start_iso', 'start_time', 'start')),
+      end_iso: normalizeToIso(pick(obj, 'end_iso', 'end_time', 'end')),
       timezone: pick(obj, 'timezone', 'tz') || 'UTC',
       meeting_type: pick(obj, 'meeting_type', 'type') || 'Client Meeting',
       status,
       deposit_paid: parseBool(obj.deposit_paid ?? 'false', false),
       notes: pick(obj, 'notes'),
-      created_at: pick(obj, 'created_at', 'created') || new Date().toISOString(),
+      created_at:
+        normalizeToIso(pick(obj, 'created_at', 'created')) || new Date().toISOString(),
       execution_mode: rawMode === 'n8n_live' ? 'n8n_live' : 'demo',
     });
   }
@@ -703,6 +709,7 @@ export async function syncFromGoogleSheets(options: { force?: boolean } = {}): P
         }
       });
 
+      syncIdHighWaterMarks();
       const syncedAt = new Date().toISOString();
       const latencyMs = Date.now() - start;
       lastSyncFetchedAtMs = Date.now();

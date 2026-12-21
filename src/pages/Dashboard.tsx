@@ -30,10 +30,11 @@ import {
   Pie,
   Cell,
 } from 'recharts';
-import { formatDistanceToNow } from 'date-fns';
 import { api, extractApiError } from '../services/api';
 import { formatCurrency } from '../utils/calculator';
+import { formatDateTime, formatRelativeTime } from '../utils/date';
 import { useTheme } from '../context/ThemeContext';
+import { useDemo } from '../context/DemoContext';
 import { useAssistant } from '../context/AssistantContext';
 import { useToast } from '../context/ToastContext';
 import { ErrorPanel } from '../components/common/StateViews';
@@ -51,11 +52,20 @@ export function Dashboard() {
   const { toast } = useToast();
   const { resolved } = useTheme();
   const { setDrawerOpen } = useAssistant();
+  const {
+    isDemoMode,
+    isDemoReady,
+    summary: demoSummary,
+    analytics: demoAnalytics,
+    activity: demoActivity,
+    openSheetsSyncSimulation,
+  } = useDemo();
   const isDark = resolved === 'dark';
   const [syncingSheets, setSyncingSheets] = useState(false);
 
   const sheetsStatusQuery = useQuery({
     queryKey: ['sheets-status'],
+    enabled: !isDemoMode,
     queryFn: async () => {
       const res = await api.get<{
         ok: boolean;
@@ -69,6 +79,10 @@ export function Dashboard() {
   });
 
   const handleSyncSheets = async () => {
+    if (isDemoMode) {
+      openSheetsSyncSimulation();
+      return;
+    }
     if (syncingSheets) return;
     setSyncingSheets(true);
     try {
@@ -90,6 +104,7 @@ export function Dashboard() {
 
   const summaryQuery = useQuery({
     queryKey: ['dashboard-summary'],
+    enabled: !isDemoMode,
     queryFn: async () => {
       const res = await api.get('/dashboard/summary');
       return res.data as { summary: DashboardSummary; data_mode: 'live' | 'demo' };
@@ -98,6 +113,7 @@ export function Dashboard() {
 
   const analyticsQuery = useQuery({
     queryKey: ['dashboard-analytics'],
+    enabled: !isDemoMode,
     queryFn: async () => {
       const res = await api.get('/dashboard/analytics');
       return res.data as {
@@ -110,6 +126,7 @@ export function Dashboard() {
 
   const activityQuery = useQuery({
     queryKey: ['dashboard-activity'],
+    enabled: !isDemoMode,
     queryFn: async () => {
       const res = await api.get('/dashboard/activity');
       return res.data as {
@@ -119,10 +136,15 @@ export function Dashboard() {
     },
   });
 
-  const isError = summaryQuery.isError || analyticsQuery.isError;
+  const isError = !isDemoMode && (summaryQuery.isError || analyticsQuery.isError);
   const errorMsg = extractApiError(summaryQuery.error || analyticsQuery.error);
 
-  const summary = summaryQuery.data?.summary;
+  const summary = isDemoMode ? (isDemoReady ? demoSummary : undefined) : summaryQuery.data?.summary;
+  const analyticsData = isDemoMode ? demoAnalytics : analyticsQuery.data;
+  const activityList = isDemoMode ? demoActivity : activityQuery.data?.activity || [];
+  const summaryLoading = isDemoMode ? !isDemoReady : summaryQuery.isLoading;
+  const analyticsLoading = isDemoMode ? !isDemoReady : analyticsQuery.isLoading;
+  const activityLoading = isDemoMode ? !isDemoReady : activityQuery.isLoading;
 
   const kpis = [
     {
@@ -189,14 +211,20 @@ export function Dashboard() {
           <p className="mt-1 text-sm text-[#64748B] dark:text-[#94A3B8]">
             Live quote pipeline, approved revenue, and scheduled client engagements.
           </p>
-          {sheetsStatusQuery.data && (
+          {isDemoMode ? (
             <p className="mt-1 text-[11px] font-mono text-[#64748B] dark:text-[#94A3B8]">
-              {sheetsStatusQuery.data.configured
-                ? sheetsStatusQuery.data.last_synced_at
-                  ? `Sheets last synced: ${new Date(sheetsStatusQuery.data.last_synced_at).toLocaleString()}`
-                  : 'Google Sheets configured — click Refresh from Sheets to sync'
-                : 'Google Sheets not configured — showing local persisted records'}
+              Demo session storage — changes update KPIs, charts, and Recent Activity live
             </p>
+          ) : (
+            sheetsStatusQuery.data && (
+              <p className="mt-1 text-[11px] font-mono text-[#64748B] dark:text-[#94A3B8]">
+                {sheetsStatusQuery.data.configured
+                  ? sheetsStatusQuery.data.last_synced_at
+                    ? `Sheets last synced: ${formatDateTime(sheetsStatusQuery.data.last_synced_at)}`
+                    : 'Google Sheets configured — click Refresh from Sheets to sync'
+                  : 'Google Sheets not configured — showing local persisted records'}
+              </p>
+            )
           )}
         </div>
 
@@ -282,7 +310,7 @@ export function Dashboard() {
                 <Icon className="w-4 h-4 shrink-0" />
               </div>
               <div className="mt-2.5 font-mono text-2xl font-semibold tracking-tight text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
-                {summaryQuery.isLoading ? (
+                {summaryLoading ? (
                   <div className="h-7 w-14 rounded bg-slate-200 dark:bg-slate-800 animate-pulse" />
                 ) : (
                   kpi.value
@@ -324,12 +352,12 @@ export function Dashboard() {
           </div>
 
           <div className="h-64 w-full">
-            {analyticsQuery.isLoading ? (
+            {analyticsLoading ? (
               <div className="h-full w-full rounded bg-slate-100 dark:bg-slate-800/50 animate-pulse" />
             ) : (
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <BarChart
-                  data={analyticsQuery.data?.monthly_performance || []}
+                  data={analyticsData?.monthly_performance || []}
                   margin={{ top: 8, right: 8, left: -18, bottom: 0 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
@@ -379,19 +407,19 @@ export function Dashboard() {
             </div>
             <div className="text-right">
               <p className="font-mono text-lg font-semibold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
-                {formatCurrency(analyticsQuery.data?.total_approved_revenue_usd ?? 0)}
+                {formatCurrency(analyticsData?.total_approved_revenue_usd ?? 0)}
               </p>
               <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Total Approved</p>
             </div>
           </div>
 
           <div className="h-64 w-full">
-            {analyticsQuery.isLoading ? (
+            {analyticsLoading ? (
               <div className="h-full w-full rounded bg-slate-100 dark:bg-slate-800/50 animate-pulse" />
             ) : (
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <AreaChart
-                  data={analyticsQuery.data?.monthly_performance || []}
+                  data={analyticsData?.monthly_performance || []}
                   margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
@@ -438,13 +466,13 @@ export function Dashboard() {
           </div>
 
           <div className="h-48 w-full my-2">
-            {analyticsQuery.isLoading ? (
+            {analyticsLoading ? (
               <div className="h-full w-full rounded bg-slate-100 dark:bg-slate-800/50 animate-pulse" />
             ) : (
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <PieChart>
                   <Pie
-                    data={analyticsQuery.data?.status_distribution || []}
+                    data={analyticsData?.status_distribution || []}
                     dataKey="count"
                     nameKey="status"
                     cx="50%"
@@ -453,7 +481,7 @@ export function Dashboard() {
                     outerRadius={72}
                     paddingAngle={2}
                   >
-                    {(analyticsQuery.data?.status_distribution || []).map((entry) => (
+                    {(analyticsData?.status_distribution || []).map((entry) => (
                       <Cell key={entry.status} fill={STATUS_COLORS[entry.status] || '#64748B'} />
                     ))}
                   </Pie>
@@ -464,7 +492,7 @@ export function Dashboard() {
           </div>
 
           <div className="mt-auto divide-y divide-[#E2E8F0] dark:divide-[#273449] border-t border-[#E2E8F0] dark:border-[#273449]">
-            {(analyticsQuery.data?.status_distribution || []).map((item) => (
+            {(analyticsData?.status_distribution || []).map((item) => (
               <div key={item.status} className="flex items-center justify-between py-2 text-xs">
                 <span className="inline-flex items-center gap-2 text-[#0F172A] dark:text-[#F8FAFC] font-medium">
                   <span
@@ -488,7 +516,7 @@ export function Dashboard() {
                 Recent Activity
               </h3>
               <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
-                {activityQuery.data?.derived_from_records
+                {isDemoMode || activityQuery.data?.derived_from_records
                   ? 'Derived chronologically from Clients, Quotes, and Bookings timestamps.'
                   : 'Latest workspace events.'}
               </p>
@@ -503,7 +531,7 @@ export function Dashboard() {
             </button>
           </div>
 
-          {activityQuery.isLoading ? (
+          {activityLoading ? (
             <div className="space-y-3">
               {Array.from({ length: 5 }).map((_, i) => (
                 <div
@@ -512,13 +540,13 @@ export function Dashboard() {
                 />
               ))}
             </div>
-          ) : (activityQuery.data?.activity.length ?? 0) === 0 ? (
+          ) : activityList.length === 0 ? (
             <p className="py-10 text-center text-sm text-[#64748B] dark:text-[#94A3B8]">
               No historical activity records available yet.
             </p>
           ) : (
             <ul className="divide-y divide-[#E2E8F0] dark:divide-[#273449]">
-              {activityQuery.data?.activity.slice(0, 8).map((ev) => (
+              {activityList.slice(0, 8).map((ev) => (
                 <li key={ev.id}>
                   <button
                     type="button"
@@ -534,7 +562,7 @@ export function Dashboard() {
                       </p>
                     </div>
                     <span className="text-xs text-[#64748B] dark:text-[#94A3B8] font-mono tabular-nums whitespace-nowrap shrink-0">
-                      {formatDistanceToNow(new Date(ev.timestamp), { addSuffix: true })}
+                      {formatRelativeTime(ev.timestamp)}
                     </span>
                   </button>
                 </li>

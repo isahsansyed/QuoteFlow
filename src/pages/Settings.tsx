@@ -5,12 +5,22 @@ import { api, extractApiError, getRuntimeAdminKey, setRuntimeAdminKey } from '..
 import type { AuditEntry, PortalSettings } from '../types';
 import { useTheme, type ThemePreference } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
+import { useDemo } from '../context/DemoContext';
 import { StatusLabel } from '../components/common/StatusLabel';
+import { formatDateTime } from '../utils/date';
 
 export function Settings() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { preference, setPreference } = useTheme();
+  const {
+    isDemoMode,
+    demoModeEnforced,
+    liveModeAvailable,
+    settings: demoSettings,
+    updateSettings: updateDemoSettings,
+  } = useDemo();
+  const showAdminHeader = !demoModeEnforced && liveModeAvailable;
 
   const [adminKeyInput, setAdminKeyInput] = useState<string>(() => getRuntimeAdminKey());
   const [draft, setDraft] = useState<PortalSettings | null>(null);
@@ -18,6 +28,7 @@ export function Settings() {
 
   const { data: settingsRes, isLoading } = useQuery({
     queryKey: ['settings'],
+    enabled: !isDemoMode,
     queryFn: async () => {
       const res = await api.get<{ settings: PortalSettings }>('/settings');
       return res.data.settings;
@@ -30,20 +41,40 @@ export function Settings() {
     isError: auditError,
   } = useQuery({
     queryKey: ['audit-logs'],
+    enabled: !isDemoMode,
     queryFn: async () => {
       const res = await api.get<{ logs: AuditEntry[] }>('/audit-logs');
       return res.data.logs;
     },
   });
 
+  const effectiveSettings = isDemoMode ? demoSettings : settingsRes;
+  const displayedAuditLogs = auditLogs || [];
+
   useEffect(() => {
-    if (settingsRes && !draft) {
-      setDraft(settingsRes);
+    if (effectiveSettings && !draft) {
+      setDraft(effectiveSettings);
     }
-  }, [settingsRes, draft]);
+  }, [effectiveSettings, draft]);
 
   const handleSaveSettings = async () => {
     if (!draft) return;
+    if (isDemoMode) {
+      const updated = updateDemoSettings({
+        general: draft.general,
+        quotes: draft.quotes,
+        ai: draft.ai,
+        security: {
+          require_email_confirmation: draft.security.require_email_confirmation,
+          require_booking_confirmation: draft.security.require_booking_confirmation,
+          audit_logging_enabled: draft.security.audit_logging_enabled,
+        },
+      });
+      if (updated) setDraft(updated);
+      toast('success', 'Settings saved (demo session)', 'Preferences updated in browser session only.');
+      return;
+    }
+
     setIsSaving(true);
     try {
       const res = await api.patch<{ ok: boolean; settings: PortalSettings }>('/settings', {
@@ -69,6 +100,7 @@ export function Settings() {
 
   const handleApplyAdminKey = () => {
     setRuntimeAdminKey(adminKeyInput);
+    setDraft(null);
     queryClient.invalidateQueries();
     toast(
       'info',
@@ -91,7 +123,9 @@ export function Settings() {
             Settings
           </h1>
           <p className="mt-1 text-sm text-[#64748B] dark:text-[#94A3B8]">
-            Manage workspace defaults, quote guardrails, appearance, and operational audit logs.
+            {isDemoMode
+              ? 'Manage workspace defaults, quote guardrails, and appearance.'
+              : 'Manage workspace defaults, quote guardrails, appearance, and operational audit logs.'}
           </p>
         </div>
         <button
@@ -131,7 +165,7 @@ export function Settings() {
         </div>
       </section>
 
-      {isLoading || !draft ? (
+      {(!isDemoMode && isLoading) || !draft ? (
         <div className="rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] p-6 text-sm text-[#64748B] dark:text-[#94A3B8]">
           Loading portal settings...
         </div>
@@ -301,23 +335,25 @@ export function Settings() {
               />
               Enable AI Assistant proxy route (/api/agent)
             </label>
-            <label className="flex items-center gap-2 text-xs text-[#0F172A] dark:text-[#F8FAFC]">
-              <input
-                type="checkbox"
-                checked={draft.ai.persist_session_in_browser}
-                onChange={(e) =>
-                  setDraft(
-                    (p) =>
-                      p && {
-                        ...p,
-                        ai: { ...p.ai, persist_session_in_browser: e.target.checked },
-                      }
-                  )
-                }
-                className="rounded border-slate-300"
-              />
-              Persist assistant session ID in browser storage
-            </label>
+            {!isDemoMode && (
+              <label className="flex items-center gap-2 text-xs text-[#0F172A] dark:text-[#F8FAFC]">
+                <input
+                  type="checkbox"
+                  checked={draft.ai.persist_session_in_browser}
+                  onChange={(e) =>
+                    setDraft(
+                      (p) =>
+                        p && {
+                          ...p,
+                          ai: { ...p.ai, persist_session_in_browser: e.target.checked },
+                        }
+                    )
+                  }
+                  className="rounded border-slate-300"
+                />
+                Persist assistant session ID in browser storage
+              </label>
+            )}
             <label className="flex items-center gap-2 text-xs text-[#0F172A] dark:text-[#F8FAFC]">
               <input
                 type="checkbox"
@@ -334,112 +370,130 @@ export function Settings() {
             </label>
           </section>
 
-          {/* Runtime Admin Header */}
-          <section className="rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] p-5 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <KeyRound className="w-4 h-4 text-[#3B82F6] dark:text-[#60A5FA]" />
-                <h2 className="text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-                  Runtime Admin Header
-                </h2>
+          {/* Runtime Admin Header (owner/live only) or calm demo workspace notice */}
+          {showAdminHeader ? (
+            <section className="rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] p-5 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <KeyRound className="w-4 h-4 text-[#3B82F6] dark:text-[#60A5FA]" />
+                  <h2 className="text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+                    Runtime Admin Header
+                  </h2>
+                </div>
+                <StatusLabel label={draft.security.admin_key_enforced ? 'Active' : 'Inactive'} />
               </div>
-              <StatusLabel label={draft.security.admin_key_enforced ? 'Active' : 'Inactive'} />
-            </div>
-            <p className="text-xs text-[#64748B] dark:text-[#94A3B8] leading-relaxed">
-              When <code className="font-mono">ADMIN_API_KEY</code> is configured on the server,
-              enter it here to send <code className="font-mono">X-Admin-Key</code> in memory only.
-            </p>
-            <div className="flex items-center gap-2">
-              <input
-                type="password"
-                value={adminKeyInput}
-                onChange={(e) => setAdminKeyInput(e.target.value)}
-                placeholder="X-Admin-Key (in memory only)"
-                className="flex-1 min-w-0 rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] px-3 py-1.5 text-sm text-[#0F172A] dark:text-[#F8FAFC]"
-              />
-              <button
-                type="button"
-                onClick={handleApplyAdminKey}
-                className="rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] px-3 py-1.5 text-xs font-medium text-[#0F172A] dark:text-[#F8FAFC] hover:border-[#3B82F6]"
-              >
-                Apply
-              </button>
-            </div>
-          </section>
+              <p className="text-xs text-[#64748B] dark:text-[#94A3B8] leading-relaxed">
+                Live mode requires <code className="font-mono">DEMO_MODE=false</code> and{' '}
+                <code className="font-mono">ADMIN_API_KEY</code> on the server, plus a matching{' '}
+                <code className="font-mono">X-Admin-Key</code> entered here (memory only).
+              </p>
+              <div className="flex items-center gap-2">
+                <input
+                  type="password"
+                  value={adminKeyInput}
+                  onChange={(e) => setAdminKeyInput(e.target.value)}
+                  placeholder="X-Admin-Key (in memory only)"
+                  className="flex-1 min-w-0 rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] px-3 py-1.5 text-sm text-[#0F172A] dark:text-[#F8FAFC]"
+                />
+                <button
+                  type="button"
+                  onClick={handleApplyAdminKey}
+                  className="rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] px-3 py-1.5 text-xs font-medium text-[#0F172A] dark:text-[#F8FAFC] hover:border-[#3B82F6]"
+                >
+                  Apply
+                </button>
+              </div>
+            </section>
+          ) : (
+            <section className="rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] p-5 flex items-start gap-3">
+              <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-[#3B82F6] dark:text-[#60A5FA]" />
+              <div className="space-y-1">
+                <h2 className="text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+                  Demo Workspace
+                </h2>
+                <p className="text-xs text-[#64748B] dark:text-[#94A3B8] leading-relaxed">
+                  Demo workspace — live integrations and owner settings are not available in the
+                  public demo.
+                </p>
+              </div>
+            </section>
+          )}
         </div>
       )}
 
-      {/* Operational Audit Log */}
-      <section className="rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#E2E8F0] dark:border-[#273449]">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#3B82F6] dark:text-[#60A5FA]" />
-            <h2 className="text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-              Operational Audit Log
-            </h2>
+      {/* Operational Audit Log (live owner workspace only) */}
+      {!isDemoMode && (
+        <section className="rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] overflow-hidden">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-[#E2E8F0] dark:border-[#273449]">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-[#3B82F6] dark:text-[#60A5FA]" />
+              <h2 className="text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+                Operational Audit Log
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => refetchAudit()}
+              className="text-xs font-medium text-[#3B82F6] dark:text-[#60A5FA] hover:underline"
+            >
+              Refresh
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => refetchAudit()}
-            className="text-xs font-medium text-[#3B82F6] dark:text-[#60A5FA] hover:underline"
-          >
-            Refresh
-          </button>
-        </div>
 
-        {auditError ? (
-          <p className="p-5 text-xs text-[#DC2626] dark:text-[#F87171]">
-            Unable to load audit log. Provide the runtime admin key if required by the server.
-          </p>
-        ) : !auditLogs || auditLogs.length === 0 ? (
-          <p className="p-5 text-xs text-[#64748B] dark:text-[#94A3B8]">
-            No audit events recorded yet in this server session.
-          </p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] text-[11px] font-semibold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
-                  <th className="px-4 py-2.5">Timestamp</th>
-                  <th className="px-4 py-2.5">Action</th>
-                  <th className="px-4 py-2.5">Resource</th>
-                  <th className="px-4 py-2.5">Status</th>
-                  <th className="px-4 py-2.5">Summary</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E2E8F0] dark:divide-[#273449] text-xs">
-                {auditLogs.map((entry) => (
-                  <tr key={entry.id}>
-                    <td className="px-4 py-2.5 font-mono text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
-                      {new Date(entry.timestamp).toLocaleString()}
-                    </td>
-                    <td className="px-4 py-2.5 font-mono text-[#0F172A] dark:text-[#F8FAFC] whitespace-nowrap">
-                      {entry.action}
-                    </td>
-                    <td className="px-4 py-2.5 font-mono text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
-                      {entry.resource_id}
-                    </td>
-                    <td className="px-4 py-2.5 whitespace-nowrap">
-                      <StatusLabel
-                        label={
-                          entry.status === 'success'
-                            ? 'Confirmed'
-                            : entry.status === 'rejected'
-                              ? 'Pending'
-                              : 'Error'
-                        }
-                      />
-                    </td>
-                    <td className="px-4 py-2.5 text-[#0F172A] dark:text-[#F8FAFC]">
-                      {entry.summary}
-                    </td>
+          {auditError ? (
+            <p className="p-5 text-xs text-[#DC2626] dark:text-[#F87171]">
+              Unable to load audit log. Provide the runtime admin key if required by the server.
+            </p>
+          ) : displayedAuditLogs.length === 0 ? (
+            <p className="p-5 text-xs text-[#64748B] dark:text-[#94A3B8]">
+              No audit events recorded yet.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] text-[11px] font-semibold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
+                    <th className="px-4 py-2.5">Timestamp</th>
+                    <th className="px-4 py-2.5">Action</th>
+                    <th className="px-4 py-2.5">Resource</th>
+                    <th className="px-4 py-2.5">Status</th>
+                    <th className="px-4 py-2.5">Summary</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+                </thead>
+                <tbody className="divide-y divide-[#E2E8F0] dark:divide-[#273449] text-xs">
+                  {displayedAuditLogs.map((entry) => (
+                    <tr key={entry.id}>
+                      <td className="px-4 py-2.5 font-mono text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
+                        {formatDateTime(entry.timestamp)}
+                      </td>
+                      <td className="px-4 py-2.5 font-mono text-[#0F172A] dark:text-[#F8FAFC] whitespace-nowrap">
+                        {entry.action}
+                      </td>
+                      <td className="px-4 py-2.5 font-mono text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
+                        {entry.resource_id}
+                      </td>
+                      <td className="px-4 py-2.5 whitespace-nowrap">
+                        <StatusLabel
+                          label={
+                            entry.status === 'success'
+                              ? 'Confirmed'
+                              : entry.status === 'rejected'
+                                ? 'Pending'
+                                : 'Error'
+                          }
+                        />
+                      </td>
+                      <td className="px-4 py-2.5 text-[#0F172A] dark:text-[#F8FAFC]">
+                        {entry.summary}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

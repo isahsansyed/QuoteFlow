@@ -12,6 +12,8 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useAssistant } from '../../context/AssistantContext';
+import { useDemo } from '../../context/DemoContext';
+import { formatTime } from '../../utils/date';
 
 export const SUGGESTED_PROMPTS = [
   'Fetch the current rate card.',
@@ -39,6 +41,7 @@ export function ChatPanel({ compact = false }: ChatPanelProps) {
     clearConversation,
     startNewSession,
   } = useAssistant();
+  const { isDemoMode } = useDemo();
   const [input, setInput] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -64,11 +67,21 @@ export function ChatPanel({ compact = false }: ChatPanelProps) {
       {/* Session toolbar */}
       <div className="flex items-center justify-between gap-2 border-b border-[#E2E8F0] dark:border-[#273449] px-4 py-2.5 shrink-0">
         <div className="flex items-center gap-2 min-w-0 text-xs text-[#64748B] dark:text-[#94A3B8]">
-          <span className="font-mono truncate" title={sessionId}>
-            Session {sessionId.slice(-8)}
-          </span>
-          <span aria-hidden="true">·</span>
-          <span className="truncate">n8n MCP Proxy</span>
+          {isDemoMode ? (
+            <>
+              <span className="truncate font-medium">Demo Assistant</span>
+              <span aria-hidden="true">·</span>
+              <span className="truncate">Local Sample Data</span>
+            </>
+          ) : (
+            <>
+              <span className="font-mono truncate" title={sessionId}>
+                Session {sessionId.slice(-8)}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="truncate">n8n MCP Proxy</span>
+            </>
+          )}
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           <button
@@ -85,11 +98,11 @@ export function ChatPanel({ compact = false }: ChatPanelProps) {
             type="button"
             onClick={startNewSession}
             disabled={isLoading}
-            title="Start new session"
+            title={isDemoMode ? 'Start new conversation' : 'Start new session'}
             className="inline-flex items-center gap-1 rounded border border-[#E2E8F0] dark:border-[#273449] px-2.5 py-1 text-xs font-medium text-[#0F172A] dark:text-[#F8FAFC] hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-40 whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>New Session</span>
+            <span>{isDemoMode ? 'New Chat' : 'New Session'}</span>
           </button>
         </div>
       </div>
@@ -103,9 +116,9 @@ export function ChatPanel({ compact = false }: ChatPanelProps) {
                 QuoteFlow AI Operations Assistant
               </h3>
               <p className="mt-1 text-xs leading-relaxed text-[#64748B] dark:text-[#94A3B8]">
-                Connected via server-side proxy to your n8n MCP Client workflow. Ask to inspect the
-                rate card, look up clients, calculate quotes, run Tavily market research, or review
-                bookings. External email and calendar actions always require explicit confirmation.
+                {isDemoMode
+                  ? 'Answers questions using your current demo workspace data (including changes you make during this visit) and drafts follow-up emails locally. External email, calendar, and Sheets actions remain simulated.'
+                  : 'Connected via server-side proxy to your n8n MCP Client workflow. Ask to inspect the rate card, look up clients, calculate quotes, run Tavily market research, or review bookings. External email and calendar actions always require explicit confirmation.'}
               </p>
             </div>
 
@@ -139,10 +152,7 @@ export function ChatPanel({ compact = false }: ChatPanelProps) {
                   <div className="max-w-[85%] rounded-lg bg-[#172554] dark:bg-[#3B82F6] px-3.5 py-2.5 text-sm text-white">
                     <p className="whitespace-pre-wrap leading-relaxed">{msg.content}</p>
                     <p className="mt-1 text-[11px] text-blue-200/80 font-mono tabular-nums text-right">
-                      {new Date(msg.timestamp).toLocaleTimeString([], {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
+                      {formatTime(msg.timestamp)}
                     </p>
                   </div>
                   <div className="w-7 h-7 rounded-md bg-slate-200 dark:bg-slate-800 flex items-center justify-center shrink-0 text-[#0F172A] dark:text-[#F8FAFC]">
@@ -192,10 +202,7 @@ export function ChatPanel({ compact = false }: ChatPanelProps) {
                   </div>
                   <div className="mt-2 flex items-center gap-2 text-[11px] text-[#64748B] dark:text-[#94A3B8] font-mono tabular-nums">
                     <span>
-                      {new Date(msg.timestamp).toLocaleTimeString([], {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
+                      {formatTime(msg.timestamp)}
                     </span>
                     {typeof msg.latency_ms === 'number' && (
                       <>
@@ -216,7 +223,9 @@ export function ChatPanel({ compact = false }: ChatPanelProps) {
               <Loader2 className="w-4 h-4 animate-spin" />
             </div>
             <div className="rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] px-3.5 py-2.5 text-xs text-[#64748B] dark:text-[#94A3B8]">
-              Waiting for n8n MCP Client Agent response...
+              {isDemoMode
+                ? 'Reading your demo workspace...'
+                : 'Waiting for n8n MCP Client Agent response...'}
             </div>
           </div>
         )}

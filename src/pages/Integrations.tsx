@@ -6,15 +6,24 @@ import type { IntegrationState } from '../types';
 import { StatusLabel } from '../components/common/StatusLabel';
 import { ErrorPanel, TableSkeleton } from '../components/common/StateViews';
 import { useToast } from '../context/ToastContext';
+import { useDemo } from '../context/DemoContext';
+import { createBundledDemoIntegrations } from '../data/demoSeed';
+import { formatDateTime } from '../utils/date';
 
 export function Integrations() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { isDemoMode, openSheetsSyncSimulation } = useDemo();
   const [testingId, setTestingId] = useState<string | null>(null);
   const [syncingSheets, setSyncingSheets] = useState(false);
 
+  const [demoIntegrations] = useState<IntegrationState[]>(() =>
+    createBundledDemoIntegrations()
+  );
+
   const sheetsStatusQuery = useQuery({
     queryKey: ['sheets-status'],
+    enabled: !isDemoMode,
     queryFn: async () => {
       const res = await api.get<{
         ok: boolean;
@@ -28,6 +37,7 @@ export function Integrations() {
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['integrations-status'],
+    enabled: !isDemoMode,
     queryFn: async () => {
       const res = await api.get<{
         ok: boolean;
@@ -39,7 +49,15 @@ export function Integrations() {
     },
   });
 
+  const integrationsList: IntegrationState[] = isDemoMode
+    ? demoIntegrations
+    : data?.integrations || [];
+
   const handleSyncSheets = async () => {
+    if (isDemoMode) {
+      openSheetsSyncSimulation();
+      return;
+    }
     if (syncingSheets) return;
     setSyncingSheets(true);
     try {
@@ -58,6 +76,14 @@ export function Integrations() {
   };
 
   const handleTestConnection = async (integration: IntegrationState) => {
+    if (isDemoMode) {
+      toast(
+        'info',
+        `${integration.name}: Demo Mode`,
+        'External connection tests are disabled for public demo visitors. Your live services remain untouched.'
+      );
+      return;
+    }
     setTestingId(integration.id);
     try {
       const res = await api.post<{
@@ -93,7 +119,7 @@ export function Integrations() {
           </p>
           {sheetsStatusQuery.data?.last_synced_at && (
             <p className="mt-1 text-[11px] font-mono text-[#64748B] dark:text-[#94A3B8]">
-              Last Sheets sync: {new Date(sheetsStatusQuery.data.last_synced_at).toLocaleString()}
+              Last Sheets sync: {formatDateTime(sheetsStatusQuery.data.last_synced_at)}
             </p>
           )}
         </div>
@@ -141,15 +167,15 @@ export function Integrations() {
         </p>
       </div>
 
-      {isLoading ? (
+      {!isDemoMode && isLoading ? (
         <div className="rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033]">
           <TableSkeleton rows={6} cols={3} />
         </div>
-      ) : isError ? (
+      ) : !isDemoMode && isError ? (
         <ErrorPanel message={extractApiError(error)} onRetry={() => refetch()} />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {(data?.integrations || []).map((item) => (
+          {integrationsList.map((item) => (
             <div
               key={item.id}
               className="rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] p-5 flex flex-col justify-between gap-4"
@@ -175,7 +201,7 @@ export function Integrations() {
                   </p>
                   {typeof item.latency_ms === 'number' && <p>Last latency: {item.latency_ms}ms</p>}
                   {item.last_checked_at && (
-                    <p>Checked: {new Date(item.last_checked_at).toLocaleString()}</p>
+                    <p>Checked: {formatDateTime(item.last_checked_at)}</p>
                   )}
                 </div>
 

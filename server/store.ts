@@ -1,5 +1,14 @@
 import fs from 'fs';
 import path from 'path';
+import {
+  createEmptyHighWaterMarks,
+  generateBookingId,
+  generateClientId,
+  generateQuoteId,
+  generateServiceId,
+  syncHighWaterMarks,
+  type IdHighWaterMarks,
+} from '../src/utils/ids.ts';
 
 export interface RateCardService {
   service_id: string;
@@ -96,7 +105,7 @@ export interface IntegrationState {
   id: string;
   name: string;
   description: string;
-  status: 'Connected' | 'Disconnected' | 'Error' | 'Not Configured' | 'Unknown';
+  status: 'Connected' | 'Disconnected' | 'Error' | 'Not Configured' | 'Demo Mode' | 'Unknown';
   last_checked_at: string | null;
   config_summary: string;
   supports_test: boolean;
@@ -358,7 +367,7 @@ export const demoBookings: BookingRecord[] = [
     start_iso: '2026-12-22T17:00:00.000Z',
     end_iso: '2026-12-22T18:00:00.000Z',
     timezone: 'America/Los_Angeles',
-    meeting_type: 'Project Kickoff',
+    meeting_type: 'Northstar Logistics — Project Kickoff',
     status: 'Confirmed',
     deposit_paid: true,
     notes: 'Review n8n MCP credentials and Sheets schema mapping.',
@@ -373,7 +382,7 @@ export const demoBookings: BookingRecord[] = [
     start_iso: '2026-12-24T14:00:00.000Z',
     end_iso: '2026-12-24T14:45:00.000Z',
     timezone: 'Europe/London',
-    meeting_type: 'Scope Walkthrough',
+    meeting_type: 'Solstice Commerce — Scope Walkthrough',
     status: 'Pending',
     deposit_paid: false,
     notes: 'Walk through MVP milestones and confirm final pricing.',
@@ -388,7 +397,7 @@ export const demoBookings: BookingRecord[] = [
     start_iso: '2026-12-29T16:30:00.000Z',
     end_iso: '2026-12-29T17:15:00.000Z',
     timezone: 'America/Chicago',
-    meeting_type: 'Monthly Architecture Sync',
+    meeting_type: 'Cinder Analytics — Monthly Architecture Sync',
     status: 'Confirmed',
     deposit_paid: true,
     notes: 'Review Q1 API throughput metrics and upcoming automation tasks.',
@@ -426,6 +435,22 @@ export const portalSettings: PortalSettings = {
   },
 };
 
+export const SEED_SERVICES: readonly RateCardService[] = structuredClone(demoServices);
+export const SEED_CLIENTS: readonly ClientRecord[] = structuredClone(demoClients);
+export const SEED_QUOTES: readonly QuoteRecord[] = structuredClone(demoQuotes);
+export const SEED_BOOKINGS: readonly BookingRecord[] = structuredClone(demoBookings);
+export const SEED_SETTINGS: Readonly<PortalSettings> = structuredClone(portalSettings);
+
+export function getSeedSnapshot() {
+  return {
+    services: structuredClone(SEED_SERVICES) as RateCardService[],
+    clients: structuredClone(SEED_CLIENTS) as ClientRecord[],
+    quotes: structuredClone(SEED_QUOTES) as QuoteRecord[],
+    bookings: structuredClone(SEED_BOOKINGS) as BookingRecord[],
+    settings: structuredClone(SEED_SETTINGS) as PortalSettings,
+  };
+}
+
 let lastSheetsSyncedAt: string | null = null;
 
 export function getLastSheetsSyncedAt(): string | null {
@@ -445,57 +470,63 @@ export function isGoogleSheetsConfigured(): boolean {
 }
 
 export function getDataMode(): 'live' | 'demo' {
+  const envDemoOff = ['false', '0', 'off'].includes(
+    (process.env.DEMO_MODE || '').trim().toLowerCase()
+  );
+  if (!envDemoOff) return 'demo';
   return isGoogleSheetsConfigured() ? 'live' : 'demo';
 }
 
+let idHighWater: IdHighWaterMarks = createEmptyHighWaterMarks();
+
+export function getIdHighWaterMarks(): IdHighWaterMarks {
+  return structuredClone(idHighWater);
+}
+
+export function syncIdHighWaterMarks(saved?: Partial<IdHighWaterMarks> | null): IdHighWaterMarks {
+  idHighWater = syncHighWaterMarks(saved || idHighWater, {
+    services: demoServices.map((s) => s.service_id),
+    clients: demoClients.map((c) => c.client_id),
+    quotes: demoQuotes.map((q) => q.quote_id),
+    bookings: demoBookings.map((b) => b.booking_id),
+  });
+  return idHighWater;
+}
+
+export function nextServiceId(): string {
+  const result = generateServiceId(
+    demoServices.map((s) => s.service_id),
+    idHighWater
+  );
+  idHighWater = result.highWater;
+  return result.id;
+}
+
 export function nextClientId(): string {
-  const hasClt = demoClients.some((c) => /^CLT-\d+$/i.test(c.client_id));
-  if (hasClt) {
-    const maxNum = demoClients.reduce((max, c) => {
-      const m = /^CLT-(\d+)$/i.exec(c.client_id);
-      return m ? Math.max(max, Number(m[1])) : max;
-    }, 100);
-    return `CLT-${maxNum + 1}`;
-  }
-  const maxNum = demoClients.reduce((max, c) => {
-    const m = /^CLI-(\d+)$/i.exec(c.client_id);
-    return m ? Math.max(max, Number(m[1])) : max;
-  }, 0);
-  return `CLI-${String(maxNum + 1).padStart(3, '0')}`;
+  const result = generateClientId(
+    demoClients.map((c) => c.client_id),
+    idHighWater
+  );
+  idHighWater = result.highWater;
+  return result.id;
 }
 
 export function nextQuoteId(): string {
-  const hasQte = demoQuotes.some((q) => /^QTE-\d+$/i.test(q.quote_id));
-  if (hasQte) {
-    const maxNum = demoQuotes.reduce((max, q) => {
-      const m = /^QTE-(\d+)$/i.exec(q.quote_id);
-      return m ? Math.max(max, Number(m[1])) : max;
-    }, 500);
-    return `QTE-${maxNum + 1}`;
-  }
-  const year = new Date().getFullYear();
-  const maxNum = demoQuotes.reduce((max, q) => {
-    const m = /^QT-\d{4}-(\d+)$/i.exec(q.quote_id);
-    return m ? Math.max(max, Number(m[1])) : max;
-  }, 0);
-  return `QT-${year}-${String(maxNum + 1).padStart(3, '0')}`;
+  const result = generateQuoteId(
+    demoQuotes.map((q) => q.quote_id),
+    idHighWater
+  );
+  idHighWater = result.highWater;
+  return result.id;
 }
 
 export function nextBookingId(): string {
-  const hasBkg = demoBookings.some((b) => /^BKG-\d+$/i.test(b.booking_id));
-  if (hasBkg) {
-    const maxNum = demoBookings.reduce((max, b) => {
-      const m = /^BKG-(\d+)$/i.exec(b.booking_id);
-      return m ? Math.max(max, Number(m[1])) : max;
-    }, 900);
-    return `BKG-${maxNum + 1}`;
-  }
-  const year = new Date().getFullYear();
-  const maxNum = demoBookings.reduce((max, b) => {
-    const m = /^BK-\d{4}-(\d+)$/i.exec(b.booking_id);
-    return m ? Math.max(max, Number(m[1])) : max;
-  }, 0);
-  return `BK-${year}-${String(maxNum + 1).padStart(3, '0')}`;
+  const result = generateBookingId(
+    demoBookings.map((b) => b.booking_id),
+    idHighWater
+  );
+  idHighWater = result.highWater;
+  return result.id;
 }
 
 // =========================================================================
@@ -508,6 +539,7 @@ interface PersistedStore {
   version: number;
   updated_at: string;
   last_sheets_synced_at?: string | null;
+  id_high_water?: IdHighWaterMarks;
   services?: RateCardService[];
   clients: ClientRecord[];
   quotes: QuoteRecord[];
@@ -518,10 +550,14 @@ interface PersistedStore {
 export function loadStore(): void {
   try {
     if (!fs.existsSync(STORE_FILE)) {
+      syncIdHighWaterMarks();
       return;
     }
     const raw = fs.readFileSync(STORE_FILE, 'utf8');
-    if (!raw.trim()) return;
+    if (!raw.trim()) {
+      syncIdHighWaterMarks();
+      return;
+    }
     const parsed = JSON.parse(raw) as Partial<PersistedStore>;
 
     if (typeof parsed.last_sheets_synced_at === 'string' || parsed.last_sheets_synced_at === null) {
@@ -539,6 +575,7 @@ export function loadStore(): void {
     if (Array.isArray(parsed.bookings)) {
       demoBookings.splice(0, demoBookings.length, ...parsed.bookings);
     }
+    syncIdHighWaterMarks(parsed.id_high_water);
     if (parsed.settings && typeof parsed.settings === 'object') {
       if (parsed.settings.general && typeof parsed.settings.general === 'object') {
         Object.assign(portalSettings.general, parsed.settings.general);
@@ -567,6 +604,7 @@ export function loadStore(): void {
       }
     }
   } catch (err) {
+    syncIdHighWaterMarks();
     console.warn(
       'Failed to load data/store.json — falling back to in-memory seed data:',
       err instanceof Error ? err.message : err
@@ -580,11 +618,13 @@ export function persistStore(): void {
     `store.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 8)}.tmp`
   );
   try {
+    syncIdHighWaterMarks();
     fs.mkdirSync(DATA_DIR, { recursive: true });
     const payload: PersistedStore = {
       version: 1,
       updated_at: new Date().toISOString(),
       last_sheets_synced_at: lastSheetsSyncedAt,
+      id_high_water: idHighWater,
       services: demoServices,
       clients: demoClients,
       quotes: demoQuotes,

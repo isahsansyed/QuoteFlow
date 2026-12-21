@@ -16,10 +16,11 @@ import {
   AlertTriangle,
   RefreshCw,
 } from 'lucide-react';
-import { format } from 'date-fns';
 import { api, extractApiError, generateIdempotencyKey } from '../services/api';
 import { formatCurrency } from '../utils/calculator';
+import { formatDate, getTimestamp } from '../utils/date';
 import { useToast } from '../context/ToastContext';
+import { useDemo } from '../context/DemoContext';
 import { StatusLabel } from '../components/common/StatusLabel';
 import { ConfirmModal } from '../components/common/ConfirmModal';
 import { EmptyState, ErrorPanel, TableSkeleton } from '../components/common/StateViews';
@@ -27,18 +28,19 @@ import type { QuoteRecord } from '../types';
 
 const STATUS_COLUMNS: Array<QuoteRecord['status']> = ['Draft', 'Sent', 'Approved'];
 
-function safeFormatDate(iso: string | undefined, pattern: string): string {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
-  return format(d, pattern);
-}
-
 export function Quotes() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const {
+    isDemoMode,
+    isDemoReady,
+    quotes: demoQuotes,
+    updateQuoteStatus: updateDemoQuoteStatus,
+    openEmailSimulation,
+    openSheetsSyncSimulation,
+  } = useDemo();
 
   const [viewMode, setViewMode] = useState<'table' | 'kanban'>('table');
   const [search, setSearch] = useState(searchParams.get('search') || '');
@@ -60,18 +62,23 @@ export function Quotes() {
 
   const quotesQuery = useQuery({
     queryKey: ['quotes'],
+    enabled: !isDemoMode,
     queryFn: async () => {
       const res = await api.get('/quotes');
       return res.data as { quotes: QuoteRecord[]; data_mode: 'live' | 'demo' };
     },
   });
 
+  const activeQuotes = useMemo(
+    () => (isDemoMode ? demoQuotes : quotesQuery.data?.quotes || []),
+    [isDemoMode, demoQuotes, quotesQuery.data?.quotes]
+  );
+
   const filtered = useMemo(() => {
-    const list = quotesQuery.data?.quotes || [];
     const q = search.trim().toLowerCase();
     const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
 
-    return list
+    return activeQuotes
       .filter((item) => {
         if (
           q &&
@@ -83,8 +90,9 @@ export function Quotes() {
           return false;
         }
         if (statusFilter !== 'all' && item.status !== statusFilter) return false;
-        if (dateFilter === 'last30' && new Date(item.created_at).getTime() < thirtyDaysAgo) {
-          return false;
+        if (dateFilter === 'last30') {
+          const ts = getTimestamp(item.created_at);
+          if (ts === null || ts < thirtyDaysAgo) return false;
         }
         if (dateFilter === 'expired' && !item.is_expired) {
           return false;
@@ -92,9 +100,22 @@ export function Quotes() {
         return true;
       })
       .sort((a, b) => (sortDir === 'desc' ? b.total_usd - a.total_usd : a.total_usd - b.total_usd));
-  }, [quotesQuery.data?.quotes, search, statusFilter, dateFilter, sortDir]);
+  }, [activeQuotes, search, statusFilter, dateFilter, sortDir]);
 
   const handleStatusTransition = async (quote: QuoteRecord, nextStatus: QuoteRecord['status']) => {
+    if (isDemoMode) {
+      const res = updateDemoQuoteStatus(quote.quote_id, nextStatus);
+      if (!res.ok) {
+        toast('error', 'Status update rejected', res.error);
+        return;
+      }
+      if (selectedQuote?.quote_id === quote.quote_id) {
+        setSelectedQuote(res.quote);
+      }
+      toast('success', `Quote ${quote.quote_id} updated (demo)`, `Status changed to ${nextStatus}.`);
+      return;
+    }
+
     try {
       const res = await api.patch(`/quotes/${encodeURIComponent(quote.quote_id)}/status`, {
         status: nextStatus,
@@ -117,8 +138,12 @@ export function Quotes() {
   };
 
   const handlePrepareSendDraft = async (quote: QuoteRecord) => {
-    if (preparingQuoteId) return;
     const subject = `Quote Proposal ${quote.quote_id} - ${quote.service_name}`;
+    if (isDemoMode) {
+      openEmailSimulation({ quote, recipientEmail: quote.client_email, subject });
+      return;
+    }
+    if (preparingQuoteId) return;
     setEmailSubject(subject);
     setPreparingQuoteId(quote.quote_id);
     try {
@@ -192,6 +217,10 @@ export function Quotes() {
   };
 
   const handleRefreshFromSheets = async () => {
+    if (isDemoMode) {
+      openSheetsSyncSimulation('Google Sheets Quotes Sync Preview');
+      return;
+    }
     if (syncing) return;
     setSyncing(true);
     try {
@@ -313,12 +342,12 @@ export function Quotes() {
         </div>
       </div>
 
-      {quotesQuery.isError ? (
+      {!isDemoMode && quotesQuery.isError ? (
         <ErrorPanel
           message={extractApiError(quotesQuery.error)}
           onRetry={() => quotesQuery.refetch()}
         />
-      ) : quotesQuery.isLoading ? (
+      ) : (isDemoMode ? !isDemoReady : quotesQuery.isLoading) ? (
         <div className="rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033]">
           <TableSkeleton rows={5} cols={8} />
         </div>
@@ -378,7 +407,7 @@ export function Quotes() {
                       {q.service_name}
                     </td>
                     <td className="py-3 px-3 font-mono text-xs text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
-                      {safeFormatDate(q.created_at, 'MMM d, yyyy')}
+                      {formatDate(q.created_at)}
                     </td>
                     <td className="py-3 px-3 font-mono text-xs whitespace-nowrap">
                       <span
@@ -388,11 +417,11 @@ export function Quotes() {
                             : 'text-[#64748B] dark:text-[#94A3B8]'
                         }
                       >
-                        {q.valid_until}
+                        {formatDate(q.valid_until)}
                       </span>
                       {q.is_expired && (
-                        <span className="ml-1.5 text-[11px] text-[#D97706] dark:text-[#FBBF24]">
-                          (Expired)
+                        <span className="ml-1.5 text-[11px] font-medium text-[#D97706] dark:text-[#FBBF24]">
+                          · Expired
                         </span>
                       )}
                     </td>
@@ -419,8 +448,18 @@ export function Quotes() {
                           Open Doc
                           <ExternalLink className="w-3 h-3" />
                         </a>
+                      ) : q.status === 'Sent' || q.status === 'Approved' ? (
+                        <span className="text-[#0F172A] dark:text-[#F8FAFC]">
+                          Generated
+                          <span className="text-[#64748B] dark:text-[#94A3B8] font-mono">
+                            {' · '}
+                            {formatDate(q.sent_at || q.approved_at || q.created_at)}
+                          </span>
+                        </span>
                       ) : (
-                        <span className="text-[#64748B] dark:text-[#94A3B8]">None</span>
+                        <span className="italic text-[#94A3B8] dark:text-[#64748B]">
+                          Not generated yet
+                        </span>
                       )}
                     </td>
                     <td className="py-3 px-4 text-right whitespace-nowrap">
@@ -519,10 +558,12 @@ export function Quotes() {
                           </p>
                         </div>
 
-                        <div className="flex items-center justify-between text-xs text-[#64748B] dark:text-[#94A3B8]">
-                          <span className="font-mono">Valid until {q.valid_until}</span>
+                        <div className="flex items-center justify-between gap-2 text-xs text-[#64748B] dark:text-[#94A3B8]">
+                          <span className="font-mono">
+                            Valid until {formatDate(q.valid_until)}
+                          </span>
                           {q.is_expired && (
-                            <span className="inline-flex items-center gap-1 text-[#D97706] dark:text-[#FBBF24] font-medium">
+                            <span className="inline-flex items-center gap-1 text-[#D97706] dark:text-[#FBBF24] font-medium whitespace-nowrap">
                               <AlertTriangle className="w-3 h-3" />
                               Expired
                             </span>

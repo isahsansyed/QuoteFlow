@@ -14,7 +14,9 @@ import {
 } from 'lucide-react';
 import { api, extractApiError } from '../services/api';
 import { formatCurrency } from '../utils/calculator';
+import { formatDateTime } from '../utils/date';
 import { useToast } from '../context/ToastContext';
+import { useDemo } from '../context/DemoContext';
 import { StatusLabel } from '../components/common/StatusLabel';
 import { EmptyState, ErrorPanel, TableSkeleton } from '../components/common/StateViews';
 import type { BookingRecord, ClientRecord, QuoteRecord } from '../types';
@@ -47,6 +49,15 @@ export function Clients() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const {
+    isDemoMode,
+    isDemoReady,
+    clients: demoClients,
+    getClientDetail,
+    addClient: addDemoClient,
+    updateClient: updateDemoClient,
+    openSheetsSyncSimulation,
+  } = useDemo();
 
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [statusFilter, setStatusFilter] = useState<'all' | 'Active' | 'Lead'>('all');
@@ -72,6 +83,7 @@ export function Clients() {
 
   const clientsQuery = useQuery({
     queryKey: ['clients'],
+    enabled: !isDemoMode,
     queryFn: async () => {
       const res = await api.get('/clients');
       return res.data as { clients: ClientRecord[]; data_mode: 'live' | 'demo' };
@@ -80,7 +92,7 @@ export function Clients() {
 
   const detailQuery = useQuery({
     queryKey: ['client-detail', detailClientId],
-    enabled: Boolean(detailClientId),
+    enabled: !isDemoMode && Boolean(detailClientId),
     queryFn: async () => {
       const res = await api.get(`/clients/${encodeURIComponent(detailClientId!)}`);
       return res.data as {
@@ -91,10 +103,21 @@ export function Clients() {
     },
   });
 
+  const activeClients = useMemo(
+    () => (isDemoMode ? demoClients : clientsQuery.data?.clients || []),
+    [isDemoMode, demoClients, clientsQuery.data?.clients]
+  );
+
+  const detailData = isDemoMode
+    ? detailClientId
+      ? getClientDetail(detailClientId)
+      : null
+    : detailQuery.data || null;
+  const detailLoading = isDemoMode ? false : detailQuery.isLoading;
+
   const filtered = useMemo(() => {
-    const list = clientsQuery.data?.clients || [];
     const q = search.trim().toLowerCase();
-    return list
+    return activeClients
       .filter((c) => {
         if (
           q &&
@@ -112,7 +135,7 @@ export function Clients() {
         const cmp = a.full_name.localeCompare(b.full_name);
         return sortDir === 'asc' ? cmp : -cmp;
       });
-  }, [clientsQuery.data?.clients, search, statusFilter, sortDir]);
+  }, [activeClients, search, statusFilter, sortDir]);
 
   const openCreateModal = () => {
     setEditingClient(null);
@@ -143,6 +166,26 @@ export function Clients() {
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formState.email.trim())) {
       toast('error', 'Validation error', 'Please enter a valid email address.');
+      return;
+    }
+
+    if (isDemoMode) {
+      if (editingClient) {
+        const res = updateDemoClient(editingClient.client_id, formState);
+        if (!res.ok) {
+          toast('error', 'Could not update client', res.error);
+          return;
+        }
+        toast('success', 'Client updated (demo session)', `${res.client.full_name} saved in browser session.`);
+      } else {
+        const res = addDemoClient(formState);
+        if (!res.ok) {
+          toast('error', 'Could not add client', res.error);
+          return;
+        }
+        toast('success', 'Client added (demo session)', `${res.client.full_name} saved in browser session.`);
+      }
+      setFormModalOpen(false);
       return;
     }
 
@@ -178,6 +221,10 @@ export function Clients() {
   };
 
   const handleRefreshFromSheets = async () => {
+    if (isDemoMode) {
+      openSheetsSyncSimulation('Google Sheets Clients Sync Preview');
+      return;
+    }
     if (syncing) return;
     setSyncing(true);
     try {
@@ -263,12 +310,12 @@ export function Clients() {
         </div>
       </div>
 
-      {clientsQuery.isError ? (
+      {!isDemoMode && clientsQuery.isError ? (
         <ErrorPanel
           message={extractApiError(clientsQuery.error)}
           onRetry={() => clientsQuery.refetch()}
         />
-      ) : clientsQuery.isLoading ? (
+      ) : (isDemoMode ? !isDemoReady : clientsQuery.isLoading) ? (
         <div className="rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033]">
           <TableSkeleton rows={5} cols={7} />
         </div>
@@ -533,7 +580,7 @@ export function Clients() {
                 </span>
                 <span aria-hidden="true">·</span>
                 <h3 className="text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-                  {detailQuery.data?.client.full_name || 'Client Details'}
+                  {detailData?.client.full_name || 'Client Details'}
                 </h3>
               </div>
               <button
@@ -546,53 +593,53 @@ export function Clients() {
             </div>
 
             <div className="flex-1 overflow-y-auto p-5 space-y-6">
-              {detailQuery.isLoading ? (
+              {detailLoading ? (
                 <div className="space-y-3">
                   <div className="h-24 rounded bg-slate-100 dark:bg-slate-800 animate-pulse" />
                   <div className="h-32 rounded bg-slate-100 dark:bg-slate-800 animate-pulse" />
                 </div>
-              ) : detailQuery.data ? (
+              ) : detailData ? (
                 <>
                   <dl className="divide-y divide-[#E2E8F0] dark:divide-[#273449] text-sm border-y border-[#E2E8F0] dark:border-[#273449]">
                     <div className="py-2.5 flex justify-between gap-4">
                       <dt className="text-[#64748B] dark:text-[#94A3B8]">Company</dt>
                       <dd className="font-medium text-[#0F172A] dark:text-[#F8FAFC]">
-                        {detailQuery.data.client.company || '—'}
+                        {detailData.client.company || '—'}
                       </dd>
                     </div>
                     <div className="py-2.5 flex justify-between gap-4">
                       <dt className="text-[#64748B] dark:text-[#94A3B8]">Email</dt>
                       <dd className="text-[#0F172A] dark:text-[#F8FAFC]">
-                        {detailQuery.data.client.email}
+                        {detailData.client.email}
                       </dd>
                     </div>
                     <div className="py-2.5 flex justify-between gap-4">
                       <dt className="text-[#64748B] dark:text-[#94A3B8]">Phone</dt>
                       <dd className="font-mono text-xs text-[#0F172A] dark:text-[#F8FAFC]">
-                        {detailQuery.data.client.phone || '—'}
+                        {detailData.client.phone || '—'}
                       </dd>
                     </div>
                     <div className="py-2.5 flex justify-between gap-4">
                       <dt className="text-[#64748B] dark:text-[#94A3B8]">Timezone</dt>
                       <dd className="text-[#0F172A] dark:text-[#F8FAFC]">
-                        {detailQuery.data.client.timezone}
+                        {detailData.client.timezone}
                       </dd>
                     </div>
                     <div className="py-2.5 flex justify-between gap-4">
                       <dt className="text-[#64748B] dark:text-[#94A3B8]">Status</dt>
                       <dd>
-                        <StatusLabel label={detailQuery.data.client.status} />
+                        <StatusLabel label={detailData.client.status} />
                       </dd>
                     </div>
                   </dl>
 
-                  {detailQuery.data.client.notes && (
+                  {detailData.client.notes && (
                     <div>
                       <h4 className="text-xs font-semibold text-[#64748B] dark:text-[#94A3B8] mb-1">
                         Notes
                       </h4>
                       <p className="text-sm text-[#0F172A] dark:text-[#F8FAFC] leading-relaxed">
-                        {detailQuery.data.client.notes}
+                        {detailData.client.notes}
                       </p>
                     </div>
                   )}
@@ -600,7 +647,7 @@ export function Clients() {
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <h4 className="text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-                        Associated Quotes ({detailQuery.data.quotes.length})
+                        Associated Quotes ({detailData.quotes.length})
                       </h4>
                       <button
                         type="button"
@@ -611,13 +658,13 @@ export function Clients() {
                         New Quote
                       </button>
                     </div>
-                    {detailQuery.data.quotes.length === 0 ? (
+                    {detailData.quotes.length === 0 ? (
                       <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
                         No quotes created for this client yet.
                       </p>
                     ) : (
                       <ul className="divide-y divide-[#E2E8F0] dark:divide-[#273449] border-t border-[#E2E8F0] dark:border-[#273449]">
-                        {detailQuery.data.quotes.map((q, idx) => (
+                        {detailData.quotes.map((q, idx) => (
                           <li
                             key={`${q.quote_id}-${idx}`}
                             className="py-2.5 flex items-center justify-between gap-3"
@@ -644,15 +691,15 @@ export function Clients() {
 
                   <div>
                     <h4 className="text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC] mb-2">
-                      Associated Bookings ({detailQuery.data.bookings.length})
+                      Associated Bookings ({detailData.bookings.length})
                     </h4>
-                    {detailQuery.data.bookings.length === 0 ? (
+                    {detailData.bookings.length === 0 ? (
                       <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
                         No meetings scheduled with this client yet.
                       </p>
                     ) : (
                       <ul className="divide-y divide-[#E2E8F0] dark:divide-[#273449] border-t border-[#E2E8F0] dark:border-[#273449]">
-                        {detailQuery.data.bookings.map((b, idx) => (
+                        {detailData.bookings.map((b, idx) => (
                           <li
                             key={`${b.booking_id}-${idx}`}
                             className="py-2.5 flex items-center justify-between gap-3"
@@ -662,7 +709,7 @@ export function Clients() {
                                 {b.meeting_type}
                               </p>
                               <p className="text-xs font-mono text-[#64748B] dark:text-[#94A3B8]">
-                                {new Date(b.start_iso).toLocaleString()} ({b.timezone})
+                                {formatDateTime(b.start_iso, { timeZone: b.timezone })} ({b.timezone})
                               </p>
                             </div>
                             <StatusLabel label={b.status} />

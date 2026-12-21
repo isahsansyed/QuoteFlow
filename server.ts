@@ -21,11 +21,13 @@ import {
   getAuditLogs,
   getIdempotentResponse,
   isAdminKeyConfigured,
+  isLiveModeEnabledByEnv,
+  isLiveRequest,
   issueConfirmationToken,
   rateLimitMiddleware,
   recordAudit,
   releaseIdempotencyLock,
-  requireAdminAccess,
+  requireLiveAccess,
   saveIdempotentResponse,
   tryAcquireIdempotencyLock,
 } from './server/security.ts';
@@ -43,6 +45,18 @@ import {
   isCalendarConfigured,
   testGoogleCalendarConnection,
 } from './server/calendarService.ts';
+import { answerDemoAssistant } from './server/demoAssistant.ts';
+import {
+  formatDate,
+  formatDateTime,
+  formatMonthYear,
+  getTimestamp,
+  isDateExpired,
+} from './src/utils/date.ts';
+import {
+  deduplicateAndSortActivity,
+  isCollisionFree,
+} from './src/utils/ids.ts';
 import {
   demoBookings,
   demoClients,
@@ -50,6 +64,7 @@ import {
   demoServices,
   getDataMode,
   getLastSheetsSyncedAt,
+  getSeedSnapshot,
   nextBookingId,
   nextClientId,
   nextQuoteId,
@@ -58,6 +73,7 @@ import {
   type BookingRecord,
   type ClientRecord,
   type QuoteRecord,
+  type RateCardService,
 } from './server/store.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -205,22 +221,108 @@ const settingsPatchSchema = z.object({
 });
 
 function formatMonthKey(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return 'Unknown';
-  return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  return formatMonthYear(iso, '—');
 }
 
-function enrichQuote(q: QuoteRecord) {
-  const client = demoClients.find((c) => c.client_id === q.client_id);
-  const service = demoServices.find((s) => s.service_id === q.service_id);
-  const linkedBooking = demoBookings.find((b) => b.quote_id === q.quote_id);
-  const isExpired =
-    q.status !== 'Approved' &&
-    Boolean(q.valid_until) &&
-    new Date(`${q.valid_until}T23:59:59Z`).getTime() < Date.now();
+interface DatasetView {
+  services: RateCardService[];
+  clients: ClientRecord[];
+  quotes: QuoteRecord[];
+  bookings: BookingRecord[];
+  settings: typeof portalSettings;
+  mode: 'demo' | 'live';
+}
+
+function getDataset(req: express.Request): DatasetView {
+  if (isLiveRequest(req)) {
+    return {
+      services: demoServices,
+      clients: demoClients,
+      quotes: demoQuotes,
+      bookings: demoBookings,
+      settings: portalSettings,
+      mode: getDataMode(),
+    };
+  }
+  const seed = getSeedSnapshot();
+  return {
+    services: seed.services,
+    clients: seed.clients,
+    quotes: seed.quotes,
+    bookings: seed.bookings,
+    settings: seed.settings,
+    mode: 'demo',
+  };
+}
+
+function getDemoIntegrationsStatus() {
+  const checkedAt = new Date().toISOString();
+  return [
+    {
+      id: 'google_sheets',
+      name: 'Google Sheets',
+      description: 'Rate Card, Clients, Quotes, and Bookings Ledger',
+      status: 'Demo Mode',
+      last_checked_at: checkedAt,
+      config_summary: 'Isolated in-browser sample session (no live spreadsheet access)',
+      supports_test: true,
+    },
+    {
+      id: 'n8n_mcp_client',
+      name: 'n8n AI Agent Webhook',
+      description: 'Server-side workflow automation & AI Assistant',
+      status: 'Demo Mode',
+      last_checked_at: checkedAt,
+      config_summary: 'Local session assistant active (external webhooks disabled)',
+      supports_test: true,
+    },
+    {
+      id: 'gmail',
+      name: 'Gmail Proposal Delivery',
+      description: 'Itemized proposal email delivery after confirmation',
+      status: 'Demo Mode',
+      last_checked_at: checkedAt,
+      config_summary: 'Simulation preview modal only (no email ever sent)',
+      supports_test: false,
+    },
+    {
+      id: 'google_calendar',
+      name: 'Google Calendar',
+      description: 'Kickoff call availability & event scheduling',
+      status: 'Demo Mode',
+      last_checked_at: checkedAt,
+      config_summary: 'Simulated session bookings (no live calendar events created)',
+      supports_test: true,
+    },
+    {
+      id: 'tavily_research',
+      name: 'Tavily Market Research',
+      description: 'Live market rate benchmarking via n8n',
+      status: 'Demo Mode',
+      last_checked_at: checkedAt,
+      config_summary: 'Simulated sample benchmark ranges in demo mode',
+      supports_test: false,
+    },
+    {
+      id: 'google_docs',
+      name: 'Google Docs Proposals',
+      description: 'Optional template-based proposal doc generation',
+      status: 'Demo Mode',
+      last_checked_at: checkedAt,
+      config_summary: 'Disabled in public demo mode (no external URLs generated)',
+      supports_test: false,
+    },
+  ];
+}
+
+function enrichQuoteFrom(q: QuoteRecord, dataset: DatasetView) {
+  const client = dataset.clients.find((c) => c.client_id === q.client_id);
+  const service = dataset.services.find((s) => s.service_id === q.service_id);
+  const linkedBooking = dataset.bookings.find((b) => b.quote_id === q.quote_id);
+  const isExpired = q.status !== 'Approved' && isDateExpired(q.valid_until);
   return {
     ...q,
-    client_name: client?.full_name || 'Unknown Client',
+    client_name: client?.full_name || q.client_id,
     client_company: client?.company || '',
     client_email: client?.email || '',
     service_name: service?.service_name || q.service_id,
@@ -232,17 +334,39 @@ function enrichQuote(q: QuoteRecord) {
   };
 }
 
-function enrichBooking(b: BookingRecord) {
-  const client = demoClients.find((c) => c.client_id === b.client_id);
-  const quote = demoQuotes.find((q) => q.quote_id === b.quote_id);
+function enrichBookingFrom(b: BookingRecord, dataset: DatasetView) {
+  const client = dataset.clients.find((c) => c.client_id === b.client_id);
+  const quote = dataset.quotes.find((q) => q.quote_id === b.quote_id);
   return {
     ...b,
-    client_name: client?.full_name || 'Unknown Client',
+    client_name: client?.full_name || b.client_id,
     client_company: client?.company || '',
     client_email: client?.email || '',
     quote_total_usd: quote?.total_usd ?? null,
     quote_status: quote?.status ?? null,
   };
+}
+
+function enrichQuote(q: QuoteRecord) {
+  return enrichQuoteFrom(q, {
+    services: demoServices,
+    clients: demoClients,
+    quotes: demoQuotes,
+    bookings: demoBookings,
+    settings: portalSettings,
+    mode: getDataMode(),
+  });
+}
+
+function enrichBooking(b: BookingRecord) {
+  return enrichBookingFrom(b, {
+    services: demoServices,
+    clients: demoClients,
+    quotes: demoQuotes,
+    bookings: demoBookings,
+    settings: portalSettings,
+    mode: getDataMode(),
+  });
 }
 
 async function createApp() {
@@ -325,29 +449,59 @@ async function createApp() {
   // =========================================================================
   // HEALTH & INTEGRATIONS
   // =========================================================================
-  api.get('/health', (_req, res) => {
-    const sheets = getSheetsStatus();
+  api.get('/health', (req, res) => {
+    const live = isLiveRequest(req);
+    const sheets = live ? getSheetsStatus() : null;
     res.json({
       ok: true,
       service: 'QuoteFlow API',
-      data_mode: getDataMode(),
-      sheets_configured: sheets.configured,
-      sheets_status: sheets.status,
-      last_sheets_synced_at: sheets.last_synced_at,
+      data_mode: live ? getDataMode() : 'demo',
+      request_mode: live ? 'live' : 'demo',
+      demo_mode_enforced: !isLiveModeEnabledByEnv(),
+      live_mode_available: isLiveModeEnabledByEnv() && isAdminKeyConfigured(),
       admin_key_enforced: isAdminKeyConfigured(),
       timestamp: new Date().toISOString(),
+      ...(live && sheets
+        ? {
+            sheets_configured: sheets.configured,
+            sheets_status: sheets.status,
+            last_sheets_synced_at: sheets.last_synced_at,
+          }
+        : {}),
     });
   });
 
-  api.get('/sheets/status', (_req, res) => {
+  api.get('/sheets/status', (req, res) => {
+    if (!isLiveRequest(req)) {
+      res.json({
+        ok: true,
+        data_mode: 'demo',
+        request_mode: 'demo',
+        configured: false,
+        status: 'Demo Mode',
+        spreadsheet_id_masked: '',
+        credential_source: 'none',
+        cache_ttl_seconds: 0,
+        last_synced_at: null,
+        last_error: null,
+        row_counts: {
+          services: getSeedSnapshot().services.length,
+          clients: getSeedSnapshot().clients.length,
+          quotes: getSeedSnapshot().quotes.length,
+          bookings: getSeedSnapshot().bookings.length,
+        },
+      });
+      return;
+    }
     res.json({
       ok: true,
       data_mode: getDataMode(),
+      request_mode: 'live',
       ...getSheetsStatus(),
     });
   });
 
-  api.post('/sheets/sync', requireAdminAccess, async (_req, res) => {
+  api.post('/sheets/sync', requireLiveAccess, async (_req, res) => {
     const result = await syncFromGoogleSheets({ force: true });
     recordAudit({
       action: 'sync_google_sheets',
@@ -365,16 +519,27 @@ async function createApp() {
     });
   });
 
-  api.get('/integrations/status', (_req, res) => {
+  api.get('/integrations/status', (req, res) => {
+    if (!isLiveRequest(req)) {
+      res.json({
+        ok: true,
+        data_mode: 'demo',
+        request_mode: 'demo',
+        integrations: getDemoIntegrationsStatus(),
+        checked_at: new Date().toISOString(),
+      });
+      return;
+    }
     res.json({
       ok: true,
       data_mode: getDataMode(),
+      request_mode: 'live',
       integrations: getIntegrationsStatusList(),
       checked_at: new Date().toISOString(),
     });
   });
 
-  api.post('/integrations/test/:integration_id', requireAdminAccess, async (req, res) => {
+  api.post('/integrations/test/:integration_id', requireLiveAccess, async (req, res) => {
     const id = req.params.integration_id;
     if (id === 'n8n_mcp_client' || id === 'n8n_mcp_server') {
       const result = await testN8nWebhookConnection();
@@ -435,7 +600,7 @@ async function createApp() {
   // =========================================================================
   // CONFIRMATION TOKENS (Human-in-the-loop backend guard)
   // =========================================================================
-  api.post('/confirmations', requireAdminAccess, (req, res) => {
+  api.post('/confirmations', requireLiveAccess, (req, res) => {
     const parsed = confirmationRequestSchema.safeParse(req.body);
     if (!parsed.success) {
       res
@@ -451,27 +616,28 @@ async function createApp() {
   // =========================================================================
   // DASHBOARD ANALYTICS & ACTIVITY
   // =========================================================================
-  api.get('/dashboard/summary', async (_req, res) => {
-    await ensureFreshSheetsCache();
-    const activeServices = demoServices.filter((s) => s.active).length;
-    const totalClients = demoClients.length;
-    const totalQuotes = demoQuotes.length;
-    const quotesSent = demoQuotes.filter((q) => q.status === 'Sent').length;
-    const approvedQuotes = demoQuotes.filter((q) => q.status === 'Approved').length;
+  api.get('/dashboard/summary', async (req, res) => {
+    if (isLiveRequest(req)) await ensureFreshSheetsCache();
+    const dataset = getDataset(req);
+    const activeServices = dataset.services.filter((s) => s.active).length;
+    const totalClients = dataset.clients.length;
+    const totalQuotes = dataset.quotes.length;
+    const quotesSent = dataset.quotes.filter((q) => q.status === 'Sent').length;
+    const approvedQuotes = dataset.quotes.filter((q) => q.status === 'Approved').length;
     const now = Date.now();
-    const upcomingBookings = demoBookings.filter(
+    const upcomingBookings = dataset.bookings.filter(
       (b) => b.status !== 'Cancelled' && new Date(b.start_iso).getTime() >= now
     ).length;
-    const approvedRevenue = demoQuotes
+    const approvedRevenue = dataset.quotes
       .filter((q) => q.status === 'Approved')
       .reduce((acc, q) => acc + q.total_usd, 0);
 
     res.json({
       ok: true,
-      data_mode: getDataMode(),
+      data_mode: dataset.mode,
       summary: {
         active_services: activeServices,
-        total_services: demoServices.length,
+        total_services: dataset.services.length,
         total_clients: totalClients,
         total_quotes: totalQuotes,
         quotes_sent: quotesSent,
@@ -482,14 +648,15 @@ async function createApp() {
     });
   });
 
-  api.get('/dashboard/analytics', async (_req, res) => {
-    await ensureFreshSheetsCache();
+  api.get('/dashboard/analytics', async (req, res) => {
+    if (isLiveRequest(req)) await ensureFreshSheetsCache();
+    const dataset = getDataset(req);
     const monthBuckets = new Map<
       string,
       { month: string; sortKey: string; created: number; sent: number; approved: number; revenue_usd: number }
     >();
 
-    for (const q of demoQuotes) {
+    for (const q of dataset.quotes) {
       const d = new Date(q.created_at);
       const sortKey = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
       const label = formatMonthKey(q.created_at);
@@ -519,27 +686,28 @@ async function createApp() {
       .map(({ sortKey: _sk, ...rest }) => rest);
 
     const statusDistribution = [
-      { status: 'Draft', count: demoQuotes.filter((q) => q.status === 'Draft').length },
-      { status: 'Sent', count: demoQuotes.filter((q) => q.status === 'Sent').length },
-      { status: 'Approved', count: demoQuotes.filter((q) => q.status === 'Approved').length },
+      { status: 'Draft', count: dataset.quotes.filter((q) => q.status === 'Draft').length },
+      { status: 'Sent', count: dataset.quotes.filter((q) => q.status === 'Sent').length },
+      { status: 'Approved', count: dataset.quotes.filter((q) => q.status === 'Approved').length },
     ];
 
     res.json({
       ok: true,
-      data_mode: getDataMode(),
+      data_mode: dataset.mode,
       monthly_performance: monthlySeries,
       status_distribution: statusDistribution,
       total_approved_revenue_usd:
         Math.round(
-          demoQuotes
+          dataset.quotes
             .filter((q) => q.status === 'Approved')
             .reduce((acc, q) => acc + q.total_usd, 0) * 100
         ) / 100,
     });
   });
 
-  api.get('/dashboard/activity', async (_req, res) => {
-    await ensureFreshSheetsCache();
+  api.get('/dashboard/activity', async (req, res) => {
+    if (isLiveRequest(req)) await ensureFreshSheetsCache();
+    const dataset = getDataset(req);
     const events: Array<{
       id: string;
       type: 'client_added' | 'quote_created' | 'quote_sent' | 'quote_approved' | 'booking_confirmed';
@@ -550,7 +718,7 @@ async function createApp() {
       route: string;
     }> = [];
 
-    for (const c of demoClients) {
+    for (const c of dataset.clients) {
       events.push({
         id: `act-client-${c.client_id}`,
         type: 'client_added',
@@ -562,8 +730,8 @@ async function createApp() {
       });
     }
 
-    for (const q of demoQuotes) {
-      const client = demoClients.find((c) => c.client_id === q.client_id);
+    for (const q of dataset.quotes) {
+      const client = dataset.clients.find((c) => c.client_id === q.client_id);
       const clientLabel = client ? `${client.full_name} (${client.company})` : q.client_id;
       events.push({
         id: `act-qc-${q.quote_id}`,
@@ -598,8 +766,8 @@ async function createApp() {
       }
     }
 
-    for (const b of demoBookings) {
-      const client = demoClients.find((c) => c.client_id === b.client_id);
+    for (const b of dataset.bookings) {
+      const client = dataset.clients.find((c) => c.client_id === b.client_id);
       events.push({
         id: `act-bk-${b.booking_id}`,
         type: 'booking_confirmed',
@@ -611,13 +779,13 @@ async function createApp() {
       });
     }
 
-    events.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+    const dedupedEvents = deduplicateAndSortActivity(events, getTimestamp, 12);
 
     res.json({
       ok: true,
-      data_mode: getDataMode(),
+      data_mode: dataset.mode,
       derived_from_records: true,
-      activity: events.slice(0, 12),
+      activity: dedupedEvents,
     });
   });
 
@@ -625,12 +793,13 @@ async function createApp() {
   // SERVICES & RATE CARD
   // =========================================================================
   api.get('/services', async (req, res) => {
-    await ensureFreshSheetsCache();
+    if (isLiveRequest(req)) await ensureFreshSheetsCache();
+    const dataset = getDataset(req);
     const search = String(req.query.search || '').trim().toLowerCase();
     const category = String(req.query.category || '').trim();
     const status = String(req.query.status || 'all').trim().toLowerCase();
 
-    let list = [...demoServices];
+    let list = [...dataset.services];
     if (search) {
       list = list.filter(
         (s) =>
@@ -648,36 +817,38 @@ async function createApp() {
       list = list.filter((s) => !s.active);
     }
 
-    const categories = Array.from(new Set(demoServices.map((s) => s.category))).sort();
+    const categories = Array.from(new Set(dataset.services.map((s) => s.category))).sort();
 
     res.json({
       ok: true,
-      data_mode: getDataMode(),
+      data_mode: dataset.mode,
       categories,
       services: list,
     });
   });
 
   api.get('/services/:service_id', (req, res) => {
-    const service = demoServices.find(
+    const dataset = getDataset(req);
+    const service = dataset.services.find(
       (s) => s.service_id.toLowerCase() === req.params.service_id.toLowerCase()
     );
     if (!service) {
       res.status(404).json({ ok: false, error: `Service "${req.params.service_id}" not found.` });
       return;
     }
-    res.json({ ok: true, data_mode: getDataMode(), service });
+    res.json({ ok: true, data_mode: dataset.mode, service });
   });
 
   // =========================================================================
   // CLIENTS DIRECTORY
   // =========================================================================
-  api.get('/clients', requireAdminAccess, async (req, res) => {
-    await ensureFreshSheetsCache();
+  api.get('/clients', async (req, res) => {
+    if (isLiveRequest(req)) await ensureFreshSheetsCache();
+    const dataset = getDataset(req);
     const search = String(req.query.search || '').trim().toLowerCase();
     const status = String(req.query.status || 'all').trim();
 
-    let list = [...demoClients];
+    let list = [...dataset.clients];
     if (search) {
       list = list.filter(
         (c) =>
@@ -693,33 +864,36 @@ async function createApp() {
 
     const enriched = list.map((c) => ({
       ...c,
-      quotes_count: demoQuotes.filter((q) => q.client_id === c.client_id).length,
-      bookings_count: demoBookings.filter((b) => b.client_id === c.client_id).length,
+      quotes_count: dataset.quotes.filter((q) => q.client_id === c.client_id).length,
+      bookings_count: dataset.bookings.filter((b) => b.client_id === c.client_id).length,
     }));
 
     res.json({
       ok: true,
-      data_mode: getDataMode(),
+      data_mode: dataset.mode,
       clients: enriched,
     });
   });
 
-  api.get('/clients/:client_id', requireAdminAccess, (req, res) => {
-    const client = demoClients.find(
+  api.get('/clients/:client_id', (req, res) => {
+    const dataset = getDataset(req);
+    const client = dataset.clients.find(
       (c) => c.client_id.toLowerCase() === req.params.client_id.toLowerCase()
     );
     if (!client) {
       res.status(404).json({ ok: false, error: `Client "${req.params.client_id}" not found.` });
       return;
     }
-    const quotes = demoQuotes.filter((q) => q.client_id === client.client_id).map(enrichQuote);
-    const bookings = demoBookings
+    const quotes = dataset.quotes
+      .filter((q) => q.client_id === client.client_id)
+      .map((q) => enrichQuoteFrom(q, dataset));
+    const bookings = dataset.bookings
       .filter((b) => b.client_id === client.client_id)
-      .map(enrichBooking);
-    res.json({ ok: true, data_mode: getDataMode(), client, quotes, bookings });
+      .map((b) => enrichBookingFrom(b, dataset));
+    res.json({ ok: true, data_mode: dataset.mode, client, quotes, bookings });
   });
 
-  api.post('/clients', requireAdminAccess, async (req, res) => {
+  api.post('/clients', requireLiveAccess, async (req, res) => {
     const parsed = createClientSchema.safeParse(req.body);
     if (!parsed.success) {
       res
@@ -740,8 +914,12 @@ async function createApp() {
       return;
     }
 
+    let clientId = nextClientId();
+    while (!isCollisionFree(clientId, demoClients.map((c) => c.client_id))) {
+      clientId = nextClientId();
+    }
     const record: ClientRecord = {
-      client_id: nextClientId(),
+      client_id: clientId,
       ...parsed.data,
       created_at: new Date().toISOString(),
     };
@@ -777,7 +955,7 @@ async function createApp() {
     });
   });
 
-  api.patch('/clients/:client_id', requireAdminAccess, async (req, res) => {
+  api.patch('/clients/:client_id', requireLiveAccess, async (req, res) => {
     const idx = demoClients.findIndex(
       (c) => c.client_id.toLowerCase() === req.params.client_id.toLowerCase()
     );
@@ -841,12 +1019,13 @@ async function createApp() {
   // =========================================================================
   // QUOTES & DETERMINISTIC CALCULATOR
   // =========================================================================
-  api.get('/quotes', requireAdminAccess, async (req, res) => {
-    await ensureFreshSheetsCache();
+  api.get('/quotes', async (req, res) => {
+    if (isLiveRequest(req)) await ensureFreshSheetsCache();
+    const dataset = getDataset(req);
     const search = String(req.query.search || '').trim().toLowerCase();
     const status = String(req.query.status || 'all').trim();
 
-    let list = demoQuotes.map(enrichQuote);
+    let list = dataset.quotes.map((q) => enrichQuoteFrom(q, dataset));
     if (search) {
       list = list.filter(
         (q) =>
@@ -862,23 +1041,25 @@ async function createApp() {
 
     res.json({
       ok: true,
-      data_mode: getDataMode(),
+      data_mode: dataset.mode,
       quotes: list,
     });
   });
 
-  api.get('/quotes/:quote_id', requireAdminAccess, (req, res) => {
-    const quote = demoQuotes.find(
+  api.get('/quotes/:quote_id', (req, res) => {
+    const dataset = getDataset(req);
+    const quote = dataset.quotes.find(
       (q) => q.quote_id.toLowerCase() === req.params.quote_id.toLowerCase()
     );
     if (!quote) {
       res.status(404).json({ ok: false, error: `Quote "${req.params.quote_id}" not found.` });
       return;
     }
-    res.json({ ok: true, data_mode: getDataMode(), quote: enrichQuote(quote) });
+    res.json({ ok: true, data_mode: dataset.mode, quote: enrichQuoteFrom(quote, dataset) });
   });
 
   api.post('/quotes/calculate', (req, res) => {
+    const dataset = getDataset(req);
     const parsed = calculateQuoteSchema.safeParse(req.body);
     if (!parsed.success) {
       res
@@ -887,7 +1068,7 @@ async function createApp() {
       return;
     }
 
-    const service = demoServices.find(
+    const service = dataset.services.find(
       (s) => s.service_id.toLowerCase() === parsed.data.service_id.toLowerCase()
     );
     if (!service) {
@@ -903,11 +1084,11 @@ async function createApp() {
         discount_pct: parsed.data.discount_pct,
         market_adj_usd: parsed.data.market_adj_usd,
         tax_rate_pct: service.tax_rate_pct,
-        max_positive_adj_usd: portalSettings.quotes.max_positive_market_adj_usd,
-        max_negative_adj_usd: portalSettings.quotes.max_negative_market_adj_usd,
+        max_positive_adj_usd: dataset.settings.quotes.max_positive_market_adj_usd,
+        max_negative_adj_usd: dataset.settings.quotes.max_negative_market_adj_usd,
       });
 
-      res.json({ ok: true, service, calculation });
+      res.json({ ok: true, data_mode: dataset.mode, service, calculation });
     } catch (err) {
       res.status(422).json({
         ok: false,
@@ -916,7 +1097,7 @@ async function createApp() {
     }
   });
 
-  api.post('/quotes', requireAdminAccess, async (req, res) => {
+  api.post('/quotes', requireLiveAccess, async (req, res) => {
     const idemKey = req.header('Idempotency-Key') || undefined;
     const cached = getIdempotentResponse('create_quote', idemKey);
     if (cached) {
@@ -977,8 +1158,12 @@ async function createApp() {
         });
         return;
       }
+      let newClientId = nextClientId();
+      while (!isCollisionFree(newClientId, demoClients.map((c) => c.client_id))) {
+        newClientId = nextClientId();
+      }
       client = {
-        client_id: nextClientId(),
+        client_id: newClientId,
         ...parsed.data.new_client,
         created_at: new Date().toISOString(),
       };
@@ -1014,7 +1199,10 @@ async function createApp() {
     }
 
     // Generate quote_id BEFORE calling n8n so Google Sheets and portal record share the exact same ID
-    const quoteId = nextQuoteId();
+    let quoteId = nextQuoteId();
+    while (!isCollisionFree(quoteId, demoQuotes.map((q) => q.quote_id))) {
+      quoteId = nextQuoteId();
+    }
     let n8nNote: string | undefined;
     let executionMode: 'demo' | 'n8n_live' = 'demo';
 
@@ -1128,7 +1316,7 @@ async function createApp() {
   });
 
   // Proposal route — NEVER calls n8n (there is no generate_proposal_doc MCP tool)
-  api.post('/quotes/:quote_id/proposal', requireAdminAccess, (req, res) => {
+  api.post('/quotes/:quote_id/proposal', requireLiveAccess, (req, res) => {
     const idx = demoQuotes.findIndex(
       (q) => q.quote_id.toLowerCase() === req.params.quote_id.toLowerCase()
     );
@@ -1144,8 +1332,8 @@ async function createApp() {
 
     const placeholders: Record<string, string> = {
       '{{quote_id}}': quote.quote_id,
-      '{{created_at}}': quote.created_at,
-      '{{valid_until}}': quote.valid_until,
+      '{{created_at}}': formatDate(quote.created_at),
+      '{{valid_until}}': formatDate(quote.valid_until),
       '{{client_name}}': client?.full_name || '',
       '{{company}}': client?.company || '',
       '{{email}}': client?.email || '',
@@ -1201,7 +1389,7 @@ async function createApp() {
     });
   });
 
-  api.post('/quotes/:quote_id/send', requireAdminAccess, async (req, res) => {
+  api.post('/quotes/:quote_id/send', requireLiveAccess, async (req, res) => {
     const idemKey = req.header('Idempotency-Key') || undefined;
     const cached = getIdempotentResponse('send_quote_email', idemKey);
     if (cached) {
@@ -1298,22 +1486,7 @@ async function createApp() {
         let meetingSection = '';
         if (linkedBooking) {
           const safeTz = sanitizePromptField(linkedBooking.timezone || 'UTC', 64);
-          let formattedWhen = linkedBooking.start_iso;
-          try {
-            const dt = new Date(linkedBooking.start_iso);
-            if (!Number.isNaN(dt.getTime())) {
-              formattedWhen = new Intl.DateTimeFormat('en-US', {
-                month: 'long',
-                day: 'numeric',
-                year: 'numeric',
-                hour: 'numeric',
-                minute: '2-digit',
-                timeZone: safeTz,
-              }).format(dt);
-            }
-          } catch {
-            // Fallback to ISO string if timezone label is invalid
-          }
+          const formattedWhen = formatDateTime(linkedBooking.start_iso, { timeZone: safeTz });
           const safeMeetingType = sanitizePromptField(
             linkedBooking.meeting_type || 'Kickoff Meeting',
             80
@@ -1456,7 +1629,7 @@ async function createApp() {
     }
   });
 
-  api.patch('/quotes/:quote_id/status', requireAdminAccess, async (req, res) => {
+  api.patch('/quotes/:quote_id/status', requireLiveAccess, async (req, res) => {
     const idx = demoQuotes.findIndex(
       (q) => q.quote_id.toLowerCase() === req.params.quote_id.toLowerCase()
     );
@@ -1524,31 +1697,33 @@ async function createApp() {
   // =========================================================================
   // BOOKINGS & CALENDAR SCHEDULER
   // =========================================================================
-  api.get('/bookings', requireAdminAccess, async (_req, res) => {
-    await ensureFreshSheetsCache();
-    const list = demoBookings
-      .map(enrichBooking)
+  api.get('/bookings', async (req, res) => {
+    if (isLiveRequest(req)) await ensureFreshSheetsCache();
+    const dataset = getDataset(req);
+    const list = dataset.bookings
+      .map((b) => enrichBookingFrom(b, dataset))
       .sort((a, b) => new Date(a.start_iso).getTime() - new Date(b.start_iso).getTime());
 
     res.json({
       ok: true,
-      data_mode: getDataMode(),
+      data_mode: dataset.mode,
       bookings: list,
     });
   });
 
-  api.get('/bookings/:booking_id', requireAdminAccess, (req, res) => {
-    const booking = demoBookings.find(
+  api.get('/bookings/:booking_id', (req, res) => {
+    const dataset = getDataset(req);
+    const booking = dataset.bookings.find(
       (b) => b.booking_id.toLowerCase() === req.params.booking_id.toLowerCase()
     );
     if (!booking) {
       res.status(404).json({ ok: false, error: `Booking "${req.params.booking_id}" not found.` });
       return;
     }
-    res.json({ ok: true, data_mode: getDataMode(), booking: enrichBooking(booking) });
+    res.json({ ok: true, data_mode: dataset.mode, booking: enrichBookingFrom(booking, dataset) });
   });
 
-  api.post('/bookings/availability', requireAdminAccess, async (req, res) => {
+  api.post('/bookings/availability', requireLiveAccess, async (req, res) => {
     const parsed = availabilitySchema.safeParse(req.body);
     if (!parsed.success) {
       res
@@ -1612,7 +1787,7 @@ async function createApp() {
     });
   });
 
-  api.post('/bookings', requireAdminAccess, async (req, res) => {
+  api.post('/bookings', requireLiveAccess, async (req, res) => {
     const idemKey = req.header('Idempotency-Key') || undefined;
     const cached = getIdempotentResponse('create_booking', idemKey);
     if (cached) {
@@ -1764,8 +1939,12 @@ async function createApp() {
       calendarEventId = `demo_evt_${Date.now().toString(36)}`;
     }
 
+    let bookingId = nextBookingId();
+    while (!isCollisionFree(bookingId, demoBookings.map((b) => b.booking_id))) {
+      bookingId = nextBookingId();
+    }
     const booking: BookingRecord = {
-      booking_id: nextBookingId(),
+      booking_id: bookingId,
       quote_id: quote.quote_id,
       client_id: client.client_id,
       calendar_event_id: calendarEventId,
@@ -1822,19 +2001,29 @@ async function createApp() {
   // AI ASSISTANT PROXY (React -> Express /api/agent -> n8n Webhook)
   // =========================================================================
   api.post('/agent', async (req, res) => {
-    if (!portalSettings.ai.assistant_enabled) {
-      res.status(503).json({
-        ok: false,
-        error: 'AI Assistant is currently disabled in Portal Settings.',
-      });
-      return;
-    }
-
     const parsed = agentRequestSchema.safeParse(req.body);
     if (!parsed.success) {
       res
         .status(400)
         .json({ ok: false, error: parsed.error.issues[0]?.message || 'Invalid agent message' });
+      return;
+    }
+
+    if (!isLiveRequest(req)) {
+      const demoRes = answerDemoAssistant(
+        parsed.data.session_id,
+        parsed.data.message,
+        req.body?.demo_snapshot
+      );
+      res.json(demoRes);
+      return;
+    }
+
+    if (!portalSettings.ai.assistant_enabled) {
+      res.status(503).json({
+        ok: false,
+        error: 'AI Assistant is currently disabled in Portal Settings.',
+      });
       return;
     }
 
@@ -1872,7 +2061,7 @@ async function createApp() {
   // =========================================================================
   // MARKET RATE RESEARCH (Tavily via n8n MCP Client)
   // =========================================================================
-  api.post('/research/market-rate', requireAdminAccess, async (req, res) => {
+  api.post('/research/market-rate', requireLiveAccess, async (req, res) => {
     const parsed = researchSchema.safeParse(req.body);
     if (!parsed.success) {
       res
@@ -1926,21 +2115,23 @@ async function createApp() {
   // =========================================================================
   // SETTINGS & AUDIT LOGS
   // =========================================================================
-  api.get('/settings', (_req, res) => {
+  api.get('/settings', (req, res) => {
+    const dataset = getDataset(req);
     res.json({
       ok: true,
-      data_mode: getDataMode(),
+      data_mode: dataset.mode,
+      request_mode: isLiveRequest(req) ? 'live' : 'demo',
       settings: {
-        ...portalSettings,
+        ...dataset.settings,
         security: {
-          ...portalSettings.security,
+          ...dataset.settings.security,
           admin_key_enforced: isAdminKeyConfigured(),
         },
       },
     });
   });
 
-  api.patch('/settings', requireAdminAccess, (req, res) => {
+  api.patch('/settings', requireLiveAccess, (req, res) => {
     const parsed = settingsPatchSchema.safeParse(req.body);
     if (!parsed.success) {
       res
@@ -1976,7 +2167,7 @@ async function createApp() {
     res.json({ ok: true, settings: portalSettings });
   });
 
-  api.get('/audit-logs', requireAdminAccess, (_req, res) => {
+  api.get('/audit-logs', requireLiveAccess, (_req, res) => {
     res.json({ ok: true, logs: getAuditLogs(50) });
   });
 

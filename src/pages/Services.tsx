@@ -1,21 +1,40 @@
-import { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Search, RefreshCw, ArrowUpDown, Calculator } from 'lucide-react';
+import { Search, RefreshCw, ArrowUpDown, Calculator, Plus, X } from 'lucide-react';
 import { api, extractApiError } from '../services/api';
 import { formatCurrency } from '../utils/calculator';
 import { useToast } from '../context/ToastContext';
+import { useDemo } from '../context/DemoContext';
 import { StatusLabel } from '../components/common/StatusLabel';
 import { EmptyState, ErrorPanel, TableSkeleton } from '../components/common/StateViews';
 import type { RateCardService } from '../types';
 
 type SortField = 'service_name' | 'base_rate_usd';
 
+const EMPTY_SERVICE_FORM = {
+  service_name: '',
+  category: 'Automation',
+  unit: 'project',
+  base_rate_usd: '1500',
+  min_units: '1',
+  tax_rate_pct: '10',
+  default_duration_hrs: '16',
+  active: true,
+};
+
 export function Services() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const {
+    isDemoMode,
+    isDemoReady,
+    services: demoServices,
+    addService,
+    openSheetsSyncSimulation,
+  } = useDemo();
 
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [category, setCategory] = useState('all');
@@ -23,9 +42,12 @@ export function Services() {
   const [sortField, setSortField] = useState<SortField>('service_name');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
   const [syncing, setSyncing] = useState(false);
+  const [addModalOpen, setAddModalOpen] = useState(false);
+  const [serviceForm, setServiceForm] = useState(EMPTY_SERVICE_FORM);
 
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ['services'],
+    enabled: !isDemoMode,
     queryFn: async () => {
       const res = await api.get('/services');
       return res.data as {
@@ -36,11 +58,23 @@ export function Services() {
     },
   });
 
+  const activeList = useMemo(
+    () => (isDemoMode ? demoServices : data?.services || []),
+    [isDemoMode, demoServices, data?.services]
+  );
+
+  const categories = useMemo(
+    () =>
+      isDemoMode
+        ? Array.from(new Set(demoServices.map((s) => s.category))).sort()
+        : data?.categories || [],
+    [isDemoMode, demoServices, data?.categories]
+  );
+
   const filtered = useMemo(() => {
-    const list = data?.services || [];
     const q = search.trim().toLowerCase();
 
-    return list
+    return activeList
       .filter((s) => {
         if (
           q &&
@@ -62,7 +96,7 @@ export function Services() {
             : a.service_name.localeCompare(b.service_name);
         return sortDir === 'asc' ? cmp : -cmp;
       });
-  }, [data?.services, search, category, statusFilter, sortField, sortDir]);
+  }, [activeList, search, category, statusFilter, sortField, sortDir]);
 
   const toggleSort = (field: SortField) => {
     if (sortField === field) {
@@ -74,6 +108,10 @@ export function Services() {
   };
 
   const handleRefreshFromSheets = async () => {
+    if (isDemoMode) {
+      openSheetsSyncSimulation('Google Sheets Rate Card Sync Preview');
+      return;
+    }
     if (syncing) return;
     setSyncing(true);
     try {
@@ -96,6 +134,30 @@ export function Services() {
     }
   };
 
+  const handleAddService = (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = addService({
+      service_name: serviceForm.service_name,
+      category: serviceForm.category,
+      unit: serviceForm.unit,
+      base_rate_usd: Number(serviceForm.base_rate_usd),
+      min_units: Number(serviceForm.min_units),
+      tax_rate_pct: Number(serviceForm.tax_rate_pct),
+      default_duration_hrs: Number(serviceForm.default_duration_hrs),
+      active: serviceForm.active,
+    });
+    if (!res.ok) {
+      toast('error', 'Validation error', res.error);
+      return;
+    }
+    toast('success', 'Service added (demo session)', `${res.service.service_name} (${res.service.service_id}) added to rate card.`);
+    setServiceForm(EMPTY_SERVICE_FORM);
+    setAddModalOpen(false);
+  };
+
+  const showError = !isDemoMode && isError;
+  const showLoading = isDemoMode ? !isDemoReady : isLoading;
+
   return (
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -108,15 +170,30 @@ export function Services() {
             <span className="font-mono text-xs">Rate_Card</span>.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={handleRefreshFromSheets}
-          disabled={syncing || isFetching}
-          className="inline-flex items-center gap-2 rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] px-3.5 py-2 text-xs font-medium text-[#0F172A] dark:text-[#F8FAFC] hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors whitespace-nowrap self-start sm:self-auto disabled:opacity-60"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${syncing || isFetching ? 'animate-spin' : ''}`} />
-          {syncing ? 'Syncing...' : 'Refresh Rate Card'}
-        </button>
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={handleRefreshFromSheets}
+            disabled={syncing || (!isDemoMode && isFetching)}
+            className="inline-flex items-center gap-2 rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] px-3.5 py-2 text-xs font-medium text-[#0F172A] dark:text-[#F8FAFC] hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors whitespace-nowrap disabled:opacity-60"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${syncing || (!isDemoMode && isFetching) ? 'animate-spin' : ''}`} />
+            {syncing ? 'Syncing...' : 'Refresh Rate Card'}
+          </button>
+          {isDemoMode && (
+            <button
+              type="button"
+              onClick={() => {
+                setServiceForm(EMPTY_SERVICE_FORM);
+                setAddModalOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#172554] dark:bg-[#3B82F6] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#1e3a8a] dark:hover:bg-[#2563EB] transition-colors whitespace-nowrap"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Add Service
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] p-3">
@@ -139,7 +216,7 @@ export function Services() {
             className="rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] px-3 py-2 text-xs font-medium text-[#0F172A] dark:text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/30"
           >
             <option value="all">All Categories</option>
-            {(data?.categories || []).map((cat) => (
+            {categories.map((cat) => (
               <option key={cat} value={cat}>
                 {cat}
               </option>
@@ -165,9 +242,9 @@ export function Services() {
         </div>
       </div>
 
-      {isError ? (
+      {showError ? (
         <ErrorPanel message={extractApiError(error)} onRetry={() => refetch()} />
-      ) : isLoading ? (
+      ) : showLoading ? (
         <div className="rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033]">
           <TableSkeleton rows={5} cols={7} />
         </div>
@@ -273,6 +350,143 @@ export function Services() {
                 ))}
               </tbody>
             </table>
+          </div>
+        </div>
+      )}
+
+      {addModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
+          <div className="w-full max-w-lg rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] shadow-xl">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] dark:border-[#273449] px-5 py-4">
+              <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+                Add Service (Demo Session)
+              </h3>
+              <button
+                type="button"
+                onClick={() => setAddModalOpen(false)}
+                className="p-1 text-[#64748B] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleAddService} className="p-5 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-medium text-[#64748B] dark:text-[#94A3B8] mb-1">
+                    Service Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={serviceForm.service_name}
+                    onChange={(e) => setServiceForm({ ...serviceForm, service_name: e.target.value })}
+                    placeholder="e.g. Custom CRM Automation"
+                    className="w-full rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] px-3 py-2 text-sm text-[#0F172A] dark:text-[#F8FAFC]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#64748B] dark:text-[#94A3B8] mb-1">
+                    Category
+                  </label>
+                  <input
+                    type="text"
+                    value={serviceForm.category}
+                    onChange={(e) => setServiceForm({ ...serviceForm, category: e.target.value })}
+                    className="w-full rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] px-3 py-2 text-sm text-[#0F172A] dark:text-[#F8FAFC]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#64748B] dark:text-[#94A3B8] mb-1">
+                    Unit
+                  </label>
+                  <input
+                    type="text"
+                    value={serviceForm.unit}
+                    onChange={(e) => setServiceForm({ ...serviceForm, unit: e.target.value })}
+                    placeholder="project, hour, sprint"
+                    className="w-full rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] px-3 py-2 text-sm text-[#0F172A] dark:text-[#F8FAFC]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#64748B] dark:text-[#94A3B8] mb-1">
+                    Base Rate (USD) *
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    step="0.01"
+                    required
+                    value={serviceForm.base_rate_usd}
+                    onChange={(e) => setServiceForm({ ...serviceForm, base_rate_usd: e.target.value })}
+                    className="w-full rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] px-3 py-2 text-sm font-mono text-[#0F172A] dark:text-[#F8FAFC]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#64748B] dark:text-[#94A3B8] mb-1">
+                    Tax Rate (%)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.1"
+                    value={serviceForm.tax_rate_pct}
+                    onChange={(e) => setServiceForm({ ...serviceForm, tax_rate_pct: e.target.value })}
+                    className="w-full rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] px-3 py-2 text-sm font-mono text-[#0F172A] dark:text-[#F8FAFC]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#64748B] dark:text-[#94A3B8] mb-1">
+                    Min Units
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={serviceForm.min_units}
+                    onChange={(e) => setServiceForm({ ...serviceForm, min_units: e.target.value })}
+                    className="w-full rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] px-3 py-2 text-sm font-mono text-[#0F172A] dark:text-[#F8FAFC]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#64748B] dark:text-[#94A3B8] mb-1">
+                    Est. Duration (hrs)
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={serviceForm.default_duration_hrs}
+                    onChange={(e) =>
+                      setServiceForm({ ...serviceForm, default_duration_hrs: e.target.value })
+                    }
+                    className="w-full rounded-md border border-[#E2E8F0] dark:border-[#273449] bg-[#F8FAFC] dark:bg-[#0B1120] px-3 py-2 text-sm font-mono text-[#0F172A] dark:text-[#F8FAFC]"
+                  />
+                </div>
+              </div>
+              <label className="inline-flex items-center gap-2 text-xs text-[#0F172A] dark:text-[#F8FAFC]">
+                <input
+                  type="checkbox"
+                  checked={serviceForm.active}
+                  onChange={(e) => setServiceForm({ ...serviceForm, active: e.target.checked })}
+                  className="rounded border-[#E2E8F0]"
+                />
+                Active in Quote Builder
+              </label>
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E2E8F0] dark:border-[#273449]">
+                <button
+                  type="button"
+                  onClick={() => setAddModalOpen(false)}
+                  className="rounded-md border border-[#E2E8F0] dark:border-[#273449] px-4 py-2 text-xs font-medium text-[#0F172A] dark:text-[#F8FAFC]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-md bg-[#172554] dark:bg-[#3B82F6] px-4 py-2 text-xs font-medium text-white hover:bg-[#1e3a8a] dark:hover:bg-[#2563EB]"
+                >
+                  Save Service
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

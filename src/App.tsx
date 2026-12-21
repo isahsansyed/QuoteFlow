@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
+import { DemoProvider } from './context/DemoContext';
 import { AssistantProvider } from './context/AssistantContext';
 import { AppShell } from './components/layout/AppShell';
 import { Dashboard } from './pages/Dashboard';
@@ -28,24 +29,26 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <ToastProvider>
-          <AssistantProvider>
-            <BrowserRouter>
-              <Routes>
-                <Route element={<AppShell />}>
-                  <Route path="/" element={<Dashboard />} />
-                  <Route path="/services" element={<Services />} />
-                  <Route path="/quote-builder" element={<QuoteBuilder />} />
-                  <Route path="/clients" element={<Clients />} />
-                  <Route path="/quotes" element={<Quotes />} />
-                  <Route path="/bookings" element={<Bookings />} />
-                  <Route path="/assistant" element={<Assistant />} />
-                  <Route path="/integrations" element={<Integrations />} />
-                  <Route path="/settings" element={<Settings />} />
-                  <Route path="*" element={<Navigate to="/" replace />} />
-                </Route>
-              </Routes>
-            </BrowserRouter>
-          </AssistantProvider>
+          <DemoProvider>
+            <AssistantProvider>
+              <BrowserRouter>
+                <Routes>
+                  <Route element={<AppShell />}>
+                    <Route path="/" element={<Dashboard />} />
+                    <Route path="/services" element={<Services />} />
+                    <Route path="/quote-builder" element={<QuoteBuilder />} />
+                    <Route path="/clients" element={<Clients />} />
+                    <Route path="/quotes" element={<Quotes />} />
+                    <Route path="/bookings" element={<Bookings />} />
+                    <Route path="/assistant" element={<Assistant />} />
+                    <Route path="/integrations" element={<Integrations />} />
+                    <Route path="/settings" element={<Settings />} />
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                  </Route>
+                </Routes>
+              </BrowserRouter>
+            </AssistantProvider>
+          </DemoProvider>
         </ToastProvider>
       </ThemeProvider>
     </QueryClientProvider>
