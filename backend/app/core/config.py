@@ -46,6 +46,7 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr | None = Field(default=None, alias="GEMINI_API_KEY")
     sheets_cache_ttl_ms: str | None = Field(default=None, alias="SHEETS_CACHE_TTL_MS")
     app_env: str | None = Field(default=None, alias="APP_ENV")
+    n8n_timeout_seconds: str | None = Field(default=None, alias="N8N_TIMEOUT_SECONDS")
 
     @property
     def live_mode_enabled_by_env(self) -> bool:
@@ -117,6 +118,26 @@ class Settings(BaseSettings):
         return bool((self.google_proposal_template_id or "").strip()) and (
             self._service_account_configured
         )
+
+    @property
+    def proposal_docs_configured(self) -> bool:
+        """Proposal route's own check: template + FILE only (Node).
+
+        Unlike docs_configured, a JSON service account does not count
+        here — replicated exactly and flagged post-parity.
+        """
+        return bool((self.google_proposal_template_id or "").strip()) and bool(
+            (self.google_service_account_file or "").strip()
+        )
+
+    @property
+    def n8n_timeout_ms(self) -> float:
+        """Node callN8nAgent default timeout: env seconds, else 60s."""
+        try:
+            seconds = float((self.n8n_timeout_seconds or "").strip())
+        except ValueError:
+            return 60_000
+        return seconds * 1000 if seconds > 0 else 60_000
 
     @property
     def tavily_direct_configured(self) -> bool:

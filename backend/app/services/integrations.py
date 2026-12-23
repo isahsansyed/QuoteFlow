@@ -577,7 +577,14 @@ class IntegrationsService:
                 "environment variables.",
             )
         try:
-            latency = await self._call_n8n(settings)
+            _reply, _session, latency = await self._call_n8n(
+                settings,
+                f"qf-health-{now_ms()}",
+                "Health check ping from QuoteFlow portal. "
+                "Please reply with a brief status confirmation "
+                "only; do not execute any write tools.",
+                N8N_PROBE_TIMEOUT_S,
+            )
         except _ProbeError as err:
             return ProbeResult(err.status, self.clock(), str(err), self._n8n.latency_ms)
         return ProbeResult(
@@ -587,8 +594,47 @@ class IntegrationsService:
             latency,
         )
 
-    async def _call_n8n(self, settings: Settings) -> int:
-        """Node callN8nAgent probe path; updates state, returns latency."""
+    async def call_agent(
+        self, settings: Settings, session_id: str, message: str
+    ) -> dict[str, Any]:
+        """Node callN8nAgent for /agent; raises N8nAgentError on failure.
+
+        Shares the probe's last-check state, as Node's module state
+        does. Unconfigured answers 503, timeout 504, anything else
+        502 — the route maps N8nAgentError.http_status verbatim.
+        """
+        if not settings.n8n_configured:
+            self._n8n = ProbeState(
+                IntegrationStatus.NOT_CONFIGURED,
+                self.clock(),
+                error="N8N_WEBHOOK_URL is not configured.",
+            )
+            raise N8nAgentError(
+                "n8n is not configured. Set N8N_WEBHOOK_URL in your "
+                "server environment variables.",
+                503,
+            )
+        try:
+            reply, response_session, latency = await self._call_n8n(
+                settings,
+                session_id,
+                message,
+                settings.n8n_timeout_ms / 1000,
+            )
+        except _ProbeError as err:
+            raise N8nAgentError(str(err), err.http_status) from None
+        return {
+            "ok": True,
+            "session_id": response_session,
+            "reply": reply,
+            "source": "n8n_live",
+            "latency_ms": latency,
+        }
+
+    async def _call_n8n(
+        self, settings: Settings, session_id: str, message: str, timeout_s: float
+    ) -> tuple[str, str, int]:
+        """Node callN8nAgent; updates state, returns reply/session/latency."""
         raw = (
             settings.n8n_webhook_url.get_secret_value().strip()
             if settings.n8n_webhook_url
@@ -605,33 +651,28 @@ class IntegrationsService:
         try:
             async with httpx.AsyncClient(
                 transport=self.transport,
-                timeout=N8N_PROBE_TIMEOUT_S,
+                timeout=timeout_s,
                 trust_env=False,
             ) as client:
                 res = await client.post(
                     raw,
                     headers=headers,
-                    json={
-                        "session_id": f"qf-health-{now_ms()}",
-                        "message": (
-                            "Health check ping from QuoteFlow portal. "
-                            "Please reply with a brief status confirmation "
-                            "only; do not execute any write tools."
-                        ),
-                    },
+                    json={"session_id": session_id, "message": message},
                 )
         except httpx.TimeoutException:
             latency = int((time.monotonic() - start) * 1000)
+            timeout_sec = round(timeout_s)
             self._n8n = ProbeState(
                 IntegrationStatus.CONNECTION_ERROR,
                 self.clock(),
                 latency,
-                "Timed out after 15s",
+                f"Timed out after {timeout_sec}s",
             )
             raise _ProbeError(
                 IntegrationStatus.CONNECTION_ERROR,
-                "n8n webhook timed out after 15 seconds. Please retry "
-                "or check workflow status.",
+                f"n8n webhook timed out after {timeout_sec} seconds. "
+                "Please retry or check workflow status.",
+                http_status=504,
             ) from None
         except httpx.HTTPError:
             latency = int((time.monotonic() - start) * 1000)
@@ -650,25 +691,46 @@ class IntegrationsService:
                 "Check that the workflow is active."
             )
             self._n8n = ProbeState(
-                IntegrationStatus.CONNECTION_ERROR, self.clock(), latency, msg
+                IntegrationStatus.CONNECTION_ERROR,
+                self.clock(),
+                latency,
+                f"Webhook returned HTTP {res.status_code}",
             )
             raise _ProbeError(IntegrationStatus.CONNECTION_ERROR, msg)
-        if not _extract_reply(res):
+        reply = _extract_reply(res)
+        if not reply:
             msg = "n8n webhook responded without a valid reply payload."
             self._n8n = ProbeState(
-                IntegrationStatus.CONNECTION_ERROR, self.clock(), latency, msg
+                IntegrationStatus.CONNECTION_ERROR,
+                self.clock(),
+                latency,
+                "Webhook returned an empty or unexpected payload format.",
             )
             raise _ProbeError(IntegrationStatus.CONNECTION_ERROR, msg)
         self._n8n = ProbeState(IntegrationStatus.CONNECTED, self.clock(), latency)
-        return latency
+        return reply, _response_session(res, session_id), latency
 
 
 class _ProbeError(Exception):
-    """Probe failure carrying its truthful status."""
+    """Probe failure carrying its truthful status and HTTP mapping."""
 
-    def __init__(self, status: IntegrationStatus, message: str) -> None:
+    def __init__(
+        self,
+        status: IntegrationStatus,
+        message: str,
+        http_status: int = 502,
+    ) -> None:
         super().__init__(message)
         self.status = status
+        self.http_status = http_status
+
+
+class N8nAgentError(Exception):
+    """Live agent failure; http_status is Node's 503/504/502 mapping."""
+
+    def __init__(self, message: str, http_status: int) -> None:
+        super().__init__(message)
+        self.http_status = http_status
 
 
 _BLOCKED_172 = re.compile(r"^172\.(1[6-9]|2\d|3[0-1])\.")
@@ -694,23 +756,47 @@ def _validate_webhook_url(raw: str, settings: Settings) -> str | None:
 
 def _extract_reply(res: httpx.Response) -> str:
     """Node extractReplyFromN8nPayload (probe success criterion)."""
+    return _reply_from(_parsed_body(res))
+
+
+def _parsed_body(res: httpx.Response) -> Any:
+    """Node: JSON.parse the text, falling back to the raw text."""
     try:
-        data: Any = res.json() if res.text else {}
+        return res.json() if res.text else {}
     except ValueError:
-        data = res.text
-    return _reply_from(data)
+        return res.text
+
+
+def _response_session(res: httpx.Response, fallback: str) -> str:
+    """Node: payload session_id wins when it is a string."""
+    data = _parsed_body(res)
+    if isinstance(data, dict) and isinstance(data.get("session_id"), str):
+        return str(data["session_id"])
+    return fallback
 
 
 def _reply_from(data: Any) -> str:
+    """Node extractReplyFromN8nPayload, candidate semantics exact.
+
+    The candidate is the first non-nullish of reply/output/response/
+    text/message/answer; a non-string non-object candidate (number,
+    boolean, array) yields '' rather than trying the next key.
+    """
     if isinstance(data, str):
         return data.strip()
     if isinstance(data, list) and data:
         return _reply_from(data[0])
     if isinstance(data, dict):
-        for key in ("reply", "output", "response", "text", "message", "answer"):
-            candidate = data.get(key)
-            if isinstance(candidate, str) and candidate.strip():
-                return candidate.strip()
-            if isinstance(candidate, dict):
-                return json.dumps(candidate, indent=2)
+        candidate = next(
+            (
+                data[key]
+                for key in ("reply", "output", "response", "text", "message", "answer")
+                if data.get(key) is not None
+            ),
+            None,
+        )
+        if isinstance(candidate, str) and candidate.strip():
+            return candidate.strip()
+        if isinstance(candidate, dict):
+            return json.dumps(candidate, indent=2, ensure_ascii=False)
     return ""

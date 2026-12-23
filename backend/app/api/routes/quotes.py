@@ -1,8 +1,8 @@
 """Quotes endpoints — thin routes over QuoteService (Node parity).
 
-Reads and calculate are demo-readable; create/status require live
-access. Sync endpoints: they do work and wait on nothing (doc §2).
-Proposal/send/research routes are separate components, not here.
+Reads and calculate are demo-readable; create/status/proposal
+require live access. Sync endpoints: they do work and wait on
+nothing (doc §2). Send/research routes are a separate component.
 """
 
 from typing import Annotated, Any
@@ -30,6 +30,7 @@ from app.schemas.quotes import (
 )
 from app.services.audit import AuditLog
 from app.services.idempotency import IdempotencyStore
+from app.services.proposal import ProposalService
 from app.services.quotes import CreateQuoteInput, QuoteService
 
 router = APIRouter(tags=["quotes"])
@@ -183,3 +184,22 @@ def update_quote_status(
     if notice is not None:  # Node omits notice when sync is ok/skipped
         body["notice"] = notice
     return body
+
+
+@router.post("/quotes/{quote_id}/proposal")
+def generate_proposal(
+    quote_id: str,
+    store: Annotated[FileStore, Depends(get_store)],
+    owner_id: Annotated[OwnerId, Depends(require_live_access)],
+    settings: Annotated[Settings, Depends(get_settings)],
+    audit: Annotated[AuditLog, Depends(get_audit)],
+) -> dict[str, Any]:
+    """Proposal stub (live only): always 503/501, never a fake URL.
+
+    The service raises with Node's exact body; the return annotation
+    only satisfies FastAPI — no success path exists in Node either.
+    """
+    service = ProposalService(
+        store.quotes, store.clients, store.services, store.bookings, audit
+    )
+    return service.generate(owner_id, quote_id, settings.proposal_docs_configured)

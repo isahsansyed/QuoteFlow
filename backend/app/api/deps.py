@@ -11,6 +11,7 @@ from app.domain.models import OwnerId
 from app.repositories.file_store import FileStore
 from app.services.audit import AuditLog
 from app.services.confirmations import ConfirmationService
+from app.services.demo_assistant import DemoAssistant
 from app.services.idempotency import IdempotencyStore
 from app.services.integrations import IntegrationsService
 
@@ -66,4 +67,10 @@ def body_or_empty(request: Request, payload: Any) -> Any:
 def get_integrations(request: Request) -> IntegrationsService:
     """App-wide integration probe state (in-memory, Node parity)."""
     service: IntegrationsService = request.app.state.integrations
+    return service
+
+
+def get_demo_assistant(request: Request) -> DemoAssistant:
+    """App-wide demo assistant (clock injectable for parity tests)."""
+    service: DemoAssistant = request.app.state.demo_assistant
     return service
