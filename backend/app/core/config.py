@@ -21,6 +21,13 @@ class Settings(BaseSettings):
 
     demo_mode: str = Field(default="true", alias="DEMO_MODE")
     store_path: Path = Field(default=Path("data/store.json"), alias="STORE_PATH")
+    # Built frontend (vite build output). Default: <repo>/dist, since
+    # this file lives at backend/app/core/config.py. Override when the
+    # backend is deployed without the repo layout around it.
+    frontend_dist_path: Path = Field(
+        default=Path(__file__).resolve().parents[3] / "dist",
+        alias="FRONTEND_DIST_PATH",
+    )
     admin_api_key: SecretStr | None = Field(default=None, alias="ADMIN_API_KEY")
     google_spreadsheet_id: str | None = Field(
         default=None, alias="GOOGLE_SPREADSHEET_ID"

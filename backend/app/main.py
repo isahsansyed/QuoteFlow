@@ -1,5 +1,6 @@
-"""App factory: wire routers and the central exception handler only."""
+"""App factory: wire routers, SPA serving, and the exception handler."""
 
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Request
@@ -20,6 +21,7 @@ from app.api.routes import (
     services,
     settings,
 )
+from app.api.spa import register_frontend
 from app.core.config import get_settings
 from app.core.constants import API_PREFIX, SERVICE_NAME
 from app.core.exceptions import QuoteFlowError
@@ -54,8 +56,10 @@ async def request_validation_handler(
     return JSONResponse(status_code=400, content={"ok": False, "error": message})
 
 
-def create_app(store: FileStore | None = None) -> FastAPI:
-    """Build the app; tests inject a temp file store."""
+def create_app(
+    store: FileStore | None = None, frontend_dist: Path | None = None
+) -> FastAPI:
+    """Build the app; tests inject a temp store and/or frontend build."""
     app = FastAPI(title=SERVICE_NAME)
     app.state.store = store or FileStore(get_settings().store_path)
     app.state.confirmations = ConfirmationService()
@@ -75,6 +79,13 @@ def create_app(store: FileStore | None = None) -> FastAPI:
     app.include_router(integrations.router, prefix=API_PREFIX)
     app.include_router(agent.router, prefix=API_PREFIX)
     app.include_router(research.router, prefix=API_PREFIX)
+    # Last, so API routers win; the catch-all only sees what they did not.
+    register_frontend(
+        app,
+        frontend_dist
+        if frontend_dist is not None
+        else get_settings().frontend_dist_path,
+    )
     app.add_exception_handler(QuoteFlowError, quoteflow_error_handler)  # type: ignore[arg-type]
     app.add_exception_handler(
         RequestValidationError,
