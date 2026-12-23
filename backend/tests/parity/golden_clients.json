@@ -1,0 +1,1319 @@
+{
+  "_recorded_from": "Node backend (server.ts clients routes), captured live 2026-12-22: demo DEMO_MODE=true; live DEMO_MODE=false with throwaway ADMIN_API_KEY, Sheets unconfigured. created_at of newly created clients normalised to <timestamp> (shape asserted).",
+  "demo": [
+    {
+      "name": "demo_list",
+      "request": {
+        "method": "GET",
+        "path": "/api/clients",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "clients": [
+          {
+            "client_id": "CLI-001",
+            "full_name": "Elena Rostova",
+            "company": "Northstar Logistics",
+            "email": "elena@northstarlogistics.example",
+            "phone": "+1 (415) 555-0142",
+            "timezone": "America/Los_Angeles",
+            "preferred_currency": "USD",
+            "status": "Active",
+            "notes": "Priority Q4 workflow automation partner. Prefers weekly async summaries.",
+            "created_at": "2026-09-14T15:30:00.000Z",
+            "quotes_count": 1,
+            "bookings_count": 1
+          },
+          {
+            "client_id": "CLI-002",
+            "full_name": "Marcus Chen",
+            "company": "Veridian Health Systems",
+            "email": "m.chen@veridianhealth.example",
+            "phone": "+1 (212) 555-0198",
+            "timezone": "America/New_York",
+            "preferred_currency": "USD",
+            "status": "Active",
+            "notes": "Requires SOC-2 aligned architecture review before milestone sign-off.",
+            "created_at": "2026-10-03T11:15:00.000Z",
+            "quotes_count": 2,
+            "bookings_count": 0
+          },
+          {
+            "client_id": "CLI-003",
+            "full_name": "Hannah Lindqvist",
+            "company": "Klara Studio AB",
+            "email": "hannah@klarastudio.example",
+            "phone": "+46 8 555 0134",
+            "timezone": "Europe/Stockholm",
+            "preferred_currency": "EUR",
+            "status": "Lead",
+            "notes": "Requested UI/UX Design System scope for B2B client portal redesign.",
+            "created_at": "2026-11-11T09:05:00.000Z",
+            "quotes_count": 1,
+            "bookings_count": 0
+          },
+          {
+            "client_id": "CLI-004",
+            "full_name": "Devon Brooks",
+            "company": "Cinder Analytics",
+            "email": "devon@cinderanalytics.example",
+            "phone": "+1 (512) 555-0171",
+            "timezone": "America/Chicago",
+            "preferred_currency": "USD",
+            "status": "Active",
+            "notes": "Monthly retainer account for API monitoring and n8n maintenance.",
+            "created_at": "2026-11-24T17:40:00.000Z",
+            "quotes_count": 1,
+            "bookings_count": 1
+          },
+          {
+            "client_id": "CLI-005",
+            "full_name": "Priya Nair",
+            "company": "Solstice Commerce",
+            "email": "priya@solsticecommerce.example",
+            "phone": "+44 20 7946 0182",
+            "timezone": "Europe/London",
+            "preferred_currency": "GBP",
+            "status": "Lead",
+            "notes": "Exploring Full-Stack Web MVP for vendor onboarding portal.",
+            "created_at": "2026-12-08T13:20:00.000Z",
+            "quotes_count": 1,
+            "bookings_count": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_list_search",
+      "request": {
+        "method": "GET",
+        "path": "/api/clients?search=ELENA",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "clients": [
+          {
+            "client_id": "CLI-001",
+            "full_name": "Elena Rostova",
+            "company": "Northstar Logistics",
+            "email": "elena@northstarlogistics.example",
+            "phone": "+1 (415) 555-0142",
+            "timezone": "America/Los_Angeles",
+            "preferred_currency": "USD",
+            "status": "Active",
+            "notes": "Priority Q4 workflow automation partner. Prefers weekly async summaries.",
+            "created_at": "2026-09-14T15:30:00.000Z",
+            "quotes_count": 1,
+            "bookings_count": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_list_status_lead",
+      "request": {
+        "method": "GET",
+        "path": "/api/clients?status=Lead",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "clients": [
+          {
+            "client_id": "CLI-003",
+            "full_name": "Hannah Lindqvist",
+            "company": "Klara Studio AB",
+            "email": "hannah@klarastudio.example",
+            "phone": "+46 8 555 0134",
+            "timezone": "Europe/Stockholm",
+            "preferred_currency": "EUR",
+            "status": "Lead",
+            "notes": "Requested UI/UX Design System scope for B2B client portal redesign.",
+            "created_at": "2026-11-11T09:05:00.000Z",
+            "quotes_count": 1,
+            "bookings_count": 0
+          },
+          {
+            "client_id": "CLI-005",
+            "full_name": "Priya Nair",
+            "company": "Solstice Commerce",
+            "email": "priya@solsticecommerce.example",
+            "phone": "+44 20 7946 0182",
+            "timezone": "Europe/London",
+            "preferred_currency": "GBP",
+            "status": "Lead",
+            "notes": "Exploring Full-Stack Web MVP for vendor onboarding portal.",
+            "created_at": "2026-12-08T13:20:00.000Z",
+            "quotes_count": 1,
+            "bookings_count": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_list_status_bogus",
+      "request": {
+        "method": "GET",
+        "path": "/api/clients?status=Bogus",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "clients": [
+          {
+            "client_id": "CLI-001",
+            "full_name": "Elena Rostova",
+            "company": "Northstar Logistics",
+            "email": "elena@northstarlogistics.example",
+            "phone": "+1 (415) 555-0142",
+            "timezone": "America/Los_Angeles",
+            "preferred_currency": "USD",
+            "status": "Active",
+            "notes": "Priority Q4 workflow automation partner. Prefers weekly async summaries.",
+            "created_at": "2026-09-14T15:30:00.000Z",
+            "quotes_count": 1,
+            "bookings_count": 1
+          },
+          {
+            "client_id": "CLI-002",
+            "full_name": "Marcus Chen",
+            "company": "Veridian Health Systems",
+            "email": "m.chen@veridianhealth.example",
+            "phone": "+1 (212) 555-0198",
+            "timezone": "America/New_York",
+            "preferred_currency": "USD",
+            "status": "Active",
+            "notes": "Requires SOC-2 aligned architecture review before milestone sign-off.",
+            "created_at": "2026-10-03T11:15:00.000Z",
+            "quotes_count": 2,
+            "bookings_count": 0
+          },
+          {
+            "client_id": "CLI-003",
+            "full_name": "Hannah Lindqvist",
+            "company": "Klara Studio AB",
+            "email": "hannah@klarastudio.example",
+            "phone": "+46 8 555 0134",
+            "timezone": "Europe/Stockholm",
+            "preferred_currency": "EUR",
+            "status": "Lead",
+            "notes": "Requested UI/UX Design System scope for B2B client portal redesign.",
+            "created_at": "2026-11-11T09:05:00.000Z",
+            "quotes_count": 1,
+            "bookings_count": 0
+          },
+          {
+            "client_id": "CLI-004",
+            "full_name": "Devon Brooks",
+            "company": "Cinder Analytics",
+            "email": "devon@cinderanalytics.example",
+            "phone": "+1 (512) 555-0171",
+            "timezone": "America/Chicago",
+            "preferred_currency": "USD",
+            "status": "Active",
+            "notes": "Monthly retainer account for API monitoring and n8n maintenance.",
+            "created_at": "2026-11-24T17:40:00.000Z",
+            "quotes_count": 1,
+            "bookings_count": 1
+          },
+          {
+            "client_id": "CLI-005",
+            "full_name": "Priya Nair",
+            "company": "Solstice Commerce",
+            "email": "priya@solsticecommerce.example",
+            "phone": "+44 20 7946 0182",
+            "timezone": "Europe/London",
+            "preferred_currency": "GBP",
+            "status": "Lead",
+            "notes": "Exploring Full-Stack Web MVP for vendor onboarding portal.",
+            "created_at": "2026-12-08T13:20:00.000Z",
+            "quotes_count": 1,
+            "bookings_count": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_get",
+      "request": {
+        "method": "GET",
+        "path": "/api/clients/CLI-001",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "client": {
+          "client_id": "CLI-001",
+          "full_name": "Elena Rostova",
+          "company": "Northstar Logistics",
+          "email": "elena@northstarlogistics.example",
+          "phone": "+1 (415) 555-0142",
+          "timezone": "America/Los_Angeles",
+          "preferred_currency": "USD",
+          "status": "Active",
+          "notes": "Priority Q4 workflow automation partner. Prefers weekly async summaries.",
+          "created_at": "2026-09-14T15:30:00.000Z"
+        },
+        "quotes": [
+          {
+            "quote_id": "QT-2026-001",
+            "created_at": "2026-09-18T14:00:00.000Z",
+            "client_id": "CLI-001",
+            "service_id": "SRV-02",
+            "units": 2,
+            "discount_pct": 5,
+            "market_adj_usd": 150,
+            "subtotal_usd": 2422.5,
+            "tax_usd": 242.25,
+            "total_usd": 2664.75,
+            "status": "Approved",
+            "valid_until": "2026-10-18",
+            "doc_url": "",
+            "notes": "Two end-to-end n8n intake workflows with Sheets sync.",
+            "sent_at": "2026-09-19T10:00:00.000Z",
+            "approved_at": "2026-09-22T16:45:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
+            "service_name": "AI Automation Workflow (n8n)",
+            "service_unit": "project",
+            "base_rate_usd": 1200,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": "BK-2026-001"
+          }
+        ],
+        "bookings": [
+          {
+            "booking_id": "BK-2026-001",
+            "quote_id": "QT-2026-001",
+            "client_id": "CLI-001",
+            "calendar_event_id": "demo-event-901a4f",
+            "start_iso": "2026-12-22T17:00:00.000Z",
+            "end_iso": "2026-12-22T18:00:00.000Z",
+            "timezone": "America/Los_Angeles",
+            "meeting_type": "Northstar Logistics \u2014 Project Kickoff",
+            "status": "Confirmed",
+            "deposit_paid": true,
+            "notes": "Review n8n credentials and Sheets schema mapping.",
+            "created_at": "2026-12-14T16:10:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
+            "quote_total_usd": 2664.75,
+            "quote_status": "Approved"
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_get_lowercase",
+      "request": {
+        "method": "GET",
+        "path": "/api/clients/cli-001",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "client": {
+          "client_id": "CLI-001",
+          "full_name": "Elena Rostova",
+          "company": "Northstar Logistics",
+          "email": "elena@northstarlogistics.example",
+          "phone": "+1 (415) 555-0142",
+          "timezone": "America/Los_Angeles",
+          "preferred_currency": "USD",
+          "status": "Active",
+          "notes": "Priority Q4 workflow automation partner. Prefers weekly async summaries.",
+          "created_at": "2026-09-14T15:30:00.000Z"
+        },
+        "quotes": [
+          {
+            "quote_id": "QT-2026-001",
+            "created_at": "2026-09-18T14:00:00.000Z",
+            "client_id": "CLI-001",
+            "service_id": "SRV-02",
+            "units": 2,
+            "discount_pct": 5,
+            "market_adj_usd": 150,
+            "subtotal_usd": 2422.5,
+            "tax_usd": 242.25,
+            "total_usd": 2664.75,
+            "status": "Approved",
+            "valid_until": "2026-10-18",
+            "doc_url": "",
+            "notes": "Two end-to-end n8n intake workflows with Sheets sync.",
+            "sent_at": "2026-09-19T10:00:00.000Z",
+            "approved_at": "2026-09-22T16:45:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
+            "service_name": "AI Automation Workflow (n8n)",
+            "service_unit": "project",
+            "base_rate_usd": 1200,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": "BK-2026-001"
+          }
+        ],
+        "bookings": [
+          {
+            "booking_id": "BK-2026-001",
+            "quote_id": "QT-2026-001",
+            "client_id": "CLI-001",
+            "calendar_event_id": "demo-event-901a4f",
+            "start_iso": "2026-12-22T17:00:00.000Z",
+            "end_iso": "2026-12-22T18:00:00.000Z",
+            "timezone": "America/Los_Angeles",
+            "meeting_type": "Northstar Logistics \u2014 Project Kickoff",
+            "status": "Confirmed",
+            "deposit_paid": true,
+            "notes": "Review n8n credentials and Sheets schema mapping.",
+            "created_at": "2026-12-14T16:10:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
+            "quote_total_usd": 2664.75,
+            "quote_status": "Approved"
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_get_missing",
+      "request": {
+        "method": "GET",
+        "path": "/api/clients/CLI-999",
+        "body": null
+      },
+      "status": 404,
+      "body": {
+        "ok": false,
+        "error": "Client \"CLI-999\" not found."
+      }
+    },
+    {
+      "name": "demo_post_403",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": "  Test Person ",
+          "company": "Acme",
+          "email": "Test@Acme.example",
+          "phone": "+1 555",
+          "timezone": "Asia/Karachi",
+          "preferred_currency": "USD",
+          "status": "Lead",
+          "notes": " hi "
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "DEMO_MODE_READ_ONLY",
+        "error": "Demo mode is active: server writes and external actions (Sheets, Gmail, Calendar, n8n) are disabled. Use the interactive browser demo instead."
+      }
+    },
+    {
+      "name": "demo_patch_403",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/clients/CLI-001",
+        "body": {
+          "notes": "x"
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "DEMO_MODE_READ_ONLY",
+        "error": "Demo mode is active: server writes and external actions (Sheets, Gmail, Calendar, n8n) are disabled. Use the interactive browser demo instead."
+      }
+    }
+  ],
+  "live_no_key_configured": [
+    {
+      "name": "live_nokey_configured_post",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": "  Test Person ",
+          "company": "Acme",
+          "email": "Test@Acme.example",
+          "phone": "+1 555",
+          "timezone": "Asia/Karachi",
+          "preferred_currency": "USD",
+          "status": "Lead",
+          "notes": " hi "
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "ADMIN_KEY_NOT_CONFIGURED",
+        "error": "Live mode requires ADMIN_API_KEY to be configured on the server. Rejecting request to protect live data."
+      }
+    }
+  ],
+  "live": [
+    {
+      "name": "live_post_missing_key",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": "  Test Person ",
+          "company": "Acme",
+          "email": "Test@Acme.example",
+          "phone": "+1 555",
+          "timezone": "Asia/Karachi",
+          "preferred_currency": "USD",
+          "status": "Lead",
+          "notes": " hi "
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "DEMO_MODE_READ_ONLY",
+        "error": "Demo mode is active: a valid X-Admin-Key is required for live writes and external actions."
+      },
+      "auth": "none"
+    },
+    {
+      "name": "live_post_wrong_key",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": "  Test Person ",
+          "company": "Acme",
+          "email": "Test@Acme.example",
+          "phone": "+1 555",
+          "timezone": "Asia/Karachi",
+          "preferred_currency": "USD",
+          "status": "Lead",
+          "notes": " hi "
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "ADMIN_AUTH_FORBIDDEN",
+        "error": "Invalid administrative access key."
+      },
+      "auth": "wrong"
+    },
+    {
+      "name": "live_create",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": "  Test Person ",
+          "company": "Acme",
+          "email": "Test@Acme.example",
+          "phone": "+1 555",
+          "timezone": "Asia/Karachi",
+          "preferred_currency": "USD",
+          "status": "Lead",
+          "notes": " hi "
+        }
+      },
+      "status": 201,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "client": {
+          "client_id": "CLI-006",
+          "full_name": "Test Person",
+          "company": "Acme",
+          "email": "Test@Acme.example",
+          "phone": "+1 555",
+          "timezone": "Asia/Karachi",
+          "preferred_currency": "USD",
+          "status": "Lead",
+          "notes": "hi",
+          "created_at": "<timestamp>"
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        },
+        "last_sheets_synced_at": null,
+        "notice": "Saved to local store. Configure Google Sheets credentials for live persistence."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_create_dup_email",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": "  Test Person ",
+          "company": "Acme",
+          "email": "test@acme.EXAMPLE",
+          "phone": "+1 555",
+          "timezone": "Asia/Karachi",
+          "preferred_currency": "USD",
+          "status": "Lead",
+          "notes": " hi "
+        }
+      },
+      "status": 409,
+      "body": {
+        "ok": false,
+        "error": "A client with email \"test@acme.EXAMPLE\" already exists (CLI-006).",
+        "existing_client": {
+          "client_id": "CLI-006",
+          "full_name": "Test Person",
+          "company": "Acme",
+          "email": "Test@Acme.example",
+          "phone": "+1 555",
+          "timezone": "Asia/Karachi",
+          "preferred_currency": "USD",
+          "status": "Lead",
+          "notes": "hi",
+          "created_at": "<timestamp>"
+        }
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_create_minimal",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": "Min Person",
+          "email": "min@acme.example",
+          "timezone": "UTC"
+        }
+      },
+      "status": 201,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "client": {
+          "client_id": "CLI-007",
+          "full_name": "Min Person",
+          "company": "",
+          "email": "min@acme.example",
+          "phone": "",
+          "timezone": "UTC",
+          "preferred_currency": "USD",
+          "status": "Lead",
+          "notes": "",
+          "created_at": "<timestamp>"
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        },
+        "last_sheets_synced_at": null,
+        "notice": "Saved to local store. Configure Google Sheets credentials for live persistence."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_create_short_name",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": "A",
+          "company": "Acme",
+          "email": "a@b.example",
+          "phone": "+1 555",
+          "timezone": "Asia/Karachi",
+          "preferred_currency": "USD",
+          "status": "Lead",
+          "notes": " hi "
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Full name must be at least 2 characters"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_create_bad_email",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": "  Test Person ",
+          "company": "Acme",
+          "email": "not-an-email",
+          "phone": "+1 555",
+          "timezone": "Asia/Karachi",
+          "preferred_currency": "USD",
+          "status": "Lead",
+          "notes": " hi "
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Please provide a valid email address"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_create_missing_tz",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": "No Tz",
+          "email": "notz@acme.example"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected string, received undefined"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_create_bad_status",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": "  Test Person ",
+          "company": "Acme",
+          "email": "s@acme.example",
+          "phone": "+1 555",
+          "timezone": "Asia/Karachi",
+          "preferred_currency": "USD",
+          "status": "VIP",
+          "notes": " hi "
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid option: expected one of \"Active\"|\"Lead\""
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_create_unknown_field",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": "  Test Person ",
+          "company": "Acme",
+          "email": "u@acme.example",
+          "phone": "+1 555",
+          "timezone": "Asia/Karachi",
+          "preferred_currency": "USD",
+          "status": "Lead",
+          "notes": " hi ",
+          "hacker": true
+        }
+      },
+      "status": 201,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "client": {
+          "client_id": "CLI-008",
+          "full_name": "Test Person",
+          "company": "Acme",
+          "email": "u@acme.example",
+          "phone": "+1 555",
+          "timezone": "Asia/Karachi",
+          "preferred_currency": "USD",
+          "status": "Lead",
+          "notes": "hi",
+          "created_at": "<timestamp>"
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        },
+        "last_sheets_synced_at": null,
+        "notice": "Saved to local store. Configure Google Sheets credentials for live persistence."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_create_wrong_type",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": 42,
+          "company": "Acme",
+          "email": "t@acme.example",
+          "phone": "+1 555",
+          "timezone": "Asia/Karachi",
+          "preferred_currency": "USD",
+          "status": "Lead",
+          "notes": " hi "
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected string, received number"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_list_after_create",
+      "request": {
+        "method": "GET",
+        "path": "/api/clients",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "clients": [
+          {
+            "client_id": "CLI-008",
+            "full_name": "Test Person",
+            "company": "Acme",
+            "email": "u@acme.example",
+            "phone": "+1 555",
+            "timezone": "Asia/Karachi",
+            "preferred_currency": "USD",
+            "status": "Lead",
+            "notes": "hi",
+            "created_at": "<timestamp>",
+            "quotes_count": 0,
+            "bookings_count": 0
+          },
+          {
+            "client_id": "CLI-007",
+            "full_name": "Min Person",
+            "company": "",
+            "email": "min@acme.example",
+            "phone": "",
+            "timezone": "UTC",
+            "preferred_currency": "USD",
+            "status": "Lead",
+            "notes": "",
+            "created_at": "<timestamp>",
+            "quotes_count": 0,
+            "bookings_count": 0
+          },
+          {
+            "client_id": "CLI-006",
+            "full_name": "Test Person",
+            "company": "Acme",
+            "email": "Test@Acme.example",
+            "phone": "+1 555",
+            "timezone": "Asia/Karachi",
+            "preferred_currency": "USD",
+            "status": "Lead",
+            "notes": "hi",
+            "created_at": "<timestamp>",
+            "quotes_count": 0,
+            "bookings_count": 0
+          },
+          {
+            "client_id": "CLI-001",
+            "full_name": "Elena Rostova",
+            "company": "Northstar Logistics",
+            "email": "elena@northstarlogistics.example",
+            "phone": "+1 (415) 555-0142",
+            "timezone": "America/Los_Angeles",
+            "preferred_currency": "USD",
+            "status": "Active",
+            "notes": "Priority Q4 workflow automation partner. Prefers weekly async summaries.",
+            "created_at": "2026-09-14T15:30:00.000Z",
+            "quotes_count": 1,
+            "bookings_count": 1
+          },
+          {
+            "client_id": "CLI-002",
+            "full_name": "Marcus Chen",
+            "company": "Veridian Health Systems",
+            "email": "m.chen@veridianhealth.example",
+            "phone": "+1 (212) 555-0198",
+            "timezone": "America/New_York",
+            "preferred_currency": "USD",
+            "status": "Active",
+            "notes": "Requires SOC-2 aligned architecture review before milestone sign-off.",
+            "created_at": "2026-10-03T11:15:00.000Z",
+            "quotes_count": 2,
+            "bookings_count": 0
+          },
+          {
+            "client_id": "CLI-003",
+            "full_name": "Hannah Lindqvist",
+            "company": "Klara Studio AB",
+            "email": "hannah@klarastudio.example",
+            "phone": "+46 8 555 0134",
+            "timezone": "Europe/Stockholm",
+            "preferred_currency": "EUR",
+            "status": "Lead",
+            "notes": "Requested UI/UX Design System scope for B2B client portal redesign.",
+            "created_at": "2026-11-11T09:05:00.000Z",
+            "quotes_count": 1,
+            "bookings_count": 0
+          },
+          {
+            "client_id": "CLI-004",
+            "full_name": "Devon Brooks",
+            "company": "Cinder Analytics",
+            "email": "devon@cinderanalytics.example",
+            "phone": "+1 (512) 555-0171",
+            "timezone": "America/Chicago",
+            "preferred_currency": "USD",
+            "status": "Active",
+            "notes": "Monthly retainer account for API monitoring and n8n maintenance.",
+            "created_at": "2026-11-24T17:40:00.000Z",
+            "quotes_count": 1,
+            "bookings_count": 1
+          },
+          {
+            "client_id": "CLI-005",
+            "full_name": "Priya Nair",
+            "company": "Solstice Commerce",
+            "email": "priya@solsticecommerce.example",
+            "phone": "+44 20 7946 0182",
+            "timezone": "Europe/London",
+            "preferred_currency": "GBP",
+            "status": "Lead",
+            "notes": "Exploring Full-Stack Web MVP for vendor onboarding portal.",
+            "created_at": "2026-12-08T13:20:00.000Z",
+            "quotes_count": 1,
+            "bookings_count": 1
+          }
+        ]
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_get_created",
+      "request": {
+        "method": "GET",
+        "path": "/api/clients/CLI-006",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "client": {
+          "client_id": "CLI-006",
+          "full_name": "Test Person",
+          "company": "Acme",
+          "email": "Test@Acme.example",
+          "phone": "+1 555",
+          "timezone": "Asia/Karachi",
+          "preferred_currency": "USD",
+          "status": "Lead",
+          "notes": "hi",
+          "created_at": "<timestamp>"
+        },
+        "quotes": [],
+        "bookings": []
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_patch",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/clients/CLI-006",
+        "body": {
+          "status": "Active",
+          "notes": " updated "
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "client": {
+          "client_id": "CLI-006",
+          "full_name": "Test Person",
+          "company": "",
+          "email": "Test@Acme.example",
+          "phone": "",
+          "timezone": "Asia/Karachi",
+          "preferred_currency": "USD",
+          "status": "Active",
+          "notes": "updated",
+          "created_at": "<timestamp>"
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        }
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_patch_dup_email",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/clients/CLI-006",
+        "body": {
+          "email": "elena@northstarlogistics.example"
+        }
+      },
+      "status": 409,
+      "body": {
+        "ok": false,
+        "error": "Another client (CLI-001) already uses email \"elena@northstarlogistics.example\"."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_patch_missing",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/clients/CLI-999",
+        "body": {
+          "notes": "x"
+        }
+      },
+      "status": 404,
+      "body": {
+        "ok": false,
+        "error": "Client \"CLI-999\" not found."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_patch_invalid",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/clients/CLI-006",
+        "body": {
+          "email": "bad"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Please provide a valid email address"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_patch_empty",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/clients/CLI-006",
+        "body": {}
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "client": {
+          "client_id": "CLI-006",
+          "full_name": "Test Person",
+          "company": "",
+          "email": "Test@Acme.example",
+          "phone": "",
+          "timezone": "Asia/Karachi",
+          "preferred_currency": "USD",
+          "status": "Lead",
+          "notes": "",
+          "created_at": "<timestamp>"
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        }
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_patch_unknown_field",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/clients/CLI-006",
+        "body": {
+          "hacker": 1
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "client": {
+          "client_id": "CLI-006",
+          "full_name": "Test Person",
+          "company": "",
+          "email": "Test@Acme.example",
+          "phone": "",
+          "timezone": "Asia/Karachi",
+          "preferred_currency": "USD",
+          "status": "Lead",
+          "notes": "",
+          "created_at": "<timestamp>"
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        }
+      },
+      "auth": "key"
+    }
+  ],
+  "live_validation": [
+    {
+      "name": "name_trim_short",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": " A ",
+          "email": "x@acme.example",
+          "timezone": "UTC"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Full name must be at least 2 characters"
+      }
+    },
+    {
+      "name": "name_too_long",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "email": "x@acme.example",
+          "timezone": "UTC"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too big: expected string to have <=120 characters"
+      }
+    },
+    {
+      "name": "email_no_dot",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": "Test Person",
+          "email": "a@b",
+          "timezone": "UTC"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Please provide a valid email address"
+      }
+    },
+    {
+      "name": "currency_short",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": "Test Person",
+          "email": "x@acme.example",
+          "timezone": "UTC",
+          "preferred_currency": "US"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too small: expected string to have >=3 characters"
+      }
+    },
+    {
+      "name": "currency_long",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": "Test Person",
+          "email": "x@acme.example",
+          "timezone": "UTC",
+          "preferred_currency": "USDDDDDDD"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too big: expected string to have <=8 characters"
+      }
+    },
+    {
+      "name": "tz_short",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": "Test Person",
+          "email": "x@acme.example",
+          "timezone": "U"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Timezone is required"
+      }
+    },
+    {
+      "name": "notes_long",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": "Test Person",
+          "email": "x@acme.example",
+          "timezone": "UTC",
+          "notes": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too big: expected string to have <=2000 characters"
+      }
+    },
+    {
+      "name": "null_name",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": null,
+          "email": "x@acme.example",
+          "timezone": "UTC"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected string, received null"
+      }
+    },
+    {
+      "name": "bool_name",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": true,
+          "email": "x@acme.example",
+          "timezone": "UTC"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected string, received boolean"
+      }
+    },
+    {
+      "name": "array_body",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": [
+          1,
+          2
+        ]
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected object, received array"
+      }
+    },
+    {
+      "name": "empty_body",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {}
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected string, received undefined"
+      }
+    },
+    {
+      "name": "status_lower",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": "Test Person",
+          "email": "x@acme.example",
+          "timezone": "UTC",
+          "status": "active"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid option: expected one of \"Active\"|\"Lead\""
+      }
+    },
+    {
+      "name": "company_wrong_type",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": "Test Person",
+          "email": "x@acme.example",
+          "timezone": "UTC",
+          "company": 5
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected string, received number"
+      }
+    }
+  ]
+}

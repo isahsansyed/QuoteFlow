@@ -21,13 +21,22 @@ class QuoteFlowError(Exception):
         message: str,
         *,
         code: ErrorCode | None = None,
+        status_code: int | None = None,
+        include_code: bool = True,
         details: dict[str, Any] | None = None,
     ) -> None:
-        """Store a user-safe message, stable code, and optional details."""
+        """Store a user-safe message, stable code, and optional details.
+
+        ``status_code``/``include_code`` exist for Phase 1 parity:
+        some Node routes answer 400 with no ``code`` field at all.
+        """
         super().__init__(message)
         self.message = message
         if code is not None:
             self.code = code
+        if status_code is not None:
+            self.status_code = status_code
+        self.include_code = include_code
         self.details = details or {}
 
 

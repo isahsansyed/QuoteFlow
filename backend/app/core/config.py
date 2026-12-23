@@ -6,6 +6,7 @@ is explicitly "false", "0", or "off".
 """
 
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -19,6 +20,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     demo_mode: str = Field(default="true", alias="DEMO_MODE")
+    store_path: Path = Field(default=Path("data/store.json"), alias="STORE_PATH")
     admin_api_key: SecretStr | None = Field(default=None, alias="ADMIN_API_KEY")
     google_spreadsheet_id: str | None = Field(
         default=None, alias="GOOGLE_SPREADSHEET_ID"

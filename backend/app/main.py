@@ -1,28 +1,52 @@
 """App factory: wire routers and the central exception handler only."""
 
+from typing import Any
+
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.api.routes import health
+from app.api.routes import clients, health
+from app.core.config import get_settings
 from app.core.constants import API_PREFIX, SERVICE_NAME
 from app.core.exceptions import QuoteFlowError
+from app.repositories.file_store import FileStore
 
 
 async def quoteflow_error_handler(
     _request: Request, exc: QuoteFlowError
 ) -> JSONResponse:
     """Map a domain exception to Node's Phase 1 error body shape."""
-    return JSONResponse(
-        status_code=exc.status_code,
-        content={"ok": False, "code": exc.code, "error": exc.message},
-    )
+    body: dict[str, Any] = {"ok": False}
+    if exc.include_code:
+        body["code"] = exc.code.value
+    body["error"] = exc.message
+    body.update(exc.details)
+    return JSONResponse(status_code=exc.status_code, content=body)
 
 
-def create_app() -> FastAPI:
-    """Build the FastAPI application."""
+async def request_validation_handler(
+    _request: Request, exc: RequestValidationError
+) -> JSONResponse:
+    """Malformed JSON answers as Node does; other 422s stay Node-shaped."""
+    if any(error["type"] == "json_invalid" for error in exc.errors()):
+        message = "Malformed JSON request body."
+    else:
+        message = "Invalid request payload."
+    return JSONResponse(status_code=400, content={"ok": False, "error": message})
+
+
+def create_app(store: FileStore | None = None) -> FastAPI:
+    """Build the app; tests inject a temp file store."""
     app = FastAPI(title=SERVICE_NAME)
+    app.state.store = store or FileStore(get_settings().store_path)
     app.include_router(health.router, prefix=API_PREFIX)
+    app.include_router(clients.router, prefix=API_PREFIX)
     app.add_exception_handler(QuoteFlowError, quoteflow_error_handler)  # type: ignore[arg-type]
+    app.add_exception_handler(
+        RequestValidationError,
+        request_validation_handler,  # type: ignore[arg-type]
+    )
     return app
 
 

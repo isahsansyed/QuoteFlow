@@ -9,7 +9,7 @@ percentages are Decimal; timestamps stay ISO strings, as in Node.
 from dataclasses import dataclass, field
 from decimal import Decimal
 from enum import StrEnum
-from typing import NewType
+from typing import Any, NewType
 
 OwnerId = NewType("OwnerId", str)
 """Whose workspace a record belongs to; in every repository signature."""
@@ -192,3 +192,19 @@ class PortalSettings:
     quotes: QuoteSettings = field(default_factory=QuoteSettings)
     ai: AiSettings = field(default_factory=AiSettings)
     security: SecuritySettings = field(default_factory=SecuritySettings)
+
+
+def client_record(client: Client) -> dict[str, Any]:
+    """Client as Node's ClientRecord JSON: same keys, same order."""
+    return {
+        "client_id": client.client_id,
+        "full_name": client.full_name,
+        "company": client.company,
+        "email": client.email,
+        "phone": client.phone,
+        "timezone": client.timezone,
+        "preferred_currency": client.preferred_currency,
+        "status": client.status.value,
+        "notes": client.notes,
+        "created_at": client.created_at,
+    }

@@ -124,8 +124,10 @@ class FileStore:
         self._workspaces: dict[str, _Workspace] = {}
         self._load()
         self.services = _CollectionRepo(self, "services", "service_id", RateCardService)
-        self.clients = _CollectionRepo(self, "clients", "client_id", Client)
-        self.quotes = _CollectionRepo(self, "quotes", "quote_id", Quote)
+        self.clients = _CollectionRepo(
+            self, "clients", "client_id", Client, prepend=True
+        )
+        self.quotes = _CollectionRepo(self, "quotes", "quote_id", Quote, prepend=True)
         self.bookings = _CollectionRepo(self, "bookings", "booking_id", Booking)
         self.settings = _SettingsRepo(self)
         self.activity = _ActivityRepo(self)
@@ -222,12 +224,20 @@ class _CollectionRepo[T]:
     """CRUD for one aggregate collection inside the file store."""
 
     def __init__(
-        self, store: FileStore, aggregate: str, id_field: str, cls: type[T]
+        self,
+        store: FileStore,
+        aggregate: str,
+        id_field: str,
+        cls: type[T],
+        *,
+        prepend: bool = False,
     ) -> None:
         self._store = store
         self._aggregate = aggregate
         self._id_field = id_field
         self._cls = cls
+        # Node unshifts new clients/quotes (newest first), pushes bookings.
+        self._prepend = prepend
 
     def _records(self, owner_id: OwnerId) -> list[T]:
         workspace = self._store._workspace(owner_id)
@@ -272,7 +282,7 @@ class _CollectionRepo[T]:
                     self._aggregate,
                     _ids_of(workspace, self._aggregate) + [record_id],
                 )
-            records.append(record)
+            records.insert(0, record) if self._prepend else records.append(record)
             self._store._persist()
             return record
 

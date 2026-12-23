@@ -1,0 +1,97 @@
+"""Demo/live guard — exact parity with Node server/security.ts.
+
+A request is live ONLY when DEMO_MODE is explicitly disabled in the
+environment AND ADMIN_API_KEY is configured and matches X-Admin-Key.
+Write routes depend on require_live_access; reads resolve an owner.
+"""
+
+import secrets
+from typing import Annotated
+
+from fastapi import Depends, Request
+
+from app.core.config import Settings, get_settings
+from app.core.constants import (
+    ADMIN_KEY_HEADER,
+    DEMO_OWNER_ID,
+    SINGLE_OWNER_ID,
+    DataMode,
+    ErrorCode,
+)
+from app.core.exceptions import ForbiddenError
+from app.domain.models import OwnerId
+
+DEMO_WRITE_MESSAGE = (
+    "Demo mode is active: server writes and external actions "
+    "(Sheets, Gmail, Calendar, n8n) are disabled. "
+    "Use the interactive browser demo instead."
+)
+ADMIN_NOT_CONFIGURED_MESSAGE = (
+    "Live mode requires ADMIN_API_KEY to be configured on the server. "
+    "Rejecting request to protect live data."
+)
+ADMIN_MISSING_KEY_MESSAGE = (
+    "Demo mode is active: a valid X-Admin-Key is required for "
+    "live writes and external actions."
+)
+ADMIN_INVALID_KEY_MESSAGE = "Invalid administrative access key."
+
+
+def _provided_key(request: Request) -> str:
+    """The caller's X-Admin-Key header, trimmed (Node parity)."""
+    return request.headers.get(ADMIN_KEY_HEADER, "").strip()
+
+
+def is_valid_admin_key(request: Request, settings: Settings) -> bool:
+    """Timing-safe admin-key comparison; unconfigured never matches."""
+    configured = settings.admin_api_key
+    provided = _provided_key(request)
+    if configured is None or not provided:
+        return False
+    return secrets.compare_digest(configured.get_secret_value().strip(), provided)
+
+
+def is_live_request(request: Request, settings: Settings) -> bool:
+    """True only when demo is off by env AND the admin key matches."""
+    return (
+        settings.live_mode_enabled_by_env
+        and settings.admin_key_configured
+        and is_valid_admin_key(request, settings)
+    )
+
+
+def resolve_owner(request: Request, settings: Settings) -> OwnerId:
+    """Live requests see the single owner's workspace; others demo."""
+    if is_live_request(request, settings):
+        return OwnerId(SINGLE_OWNER_ID)
+    return OwnerId(DEMO_OWNER_ID)
+
+
+def read_data_mode(request: Request, settings: Settings) -> DataMode:
+    """Node dataset.mode: live requests report getDataMode(), else demo."""
+    if is_live_request(request, settings):
+        return settings.data_mode
+    return DataMode.DEMO
+
+
+def require_live_access(
+    request: Request,
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> OwnerId:
+    """Guard write routes exactly as Node requireLiveAccess (403s)."""
+    if not settings.live_mode_enabled_by_env:
+        raise ForbiddenError(DEMO_WRITE_MESSAGE, code=ErrorCode.DEMO_MODE_READ_ONLY)
+    if not settings.admin_key_configured:
+        raise ForbiddenError(
+            ADMIN_NOT_CONFIGURED_MESSAGE,
+            code=ErrorCode.ADMIN_KEY_NOT_CONFIGURED,
+        )
+    if not is_valid_admin_key(request, settings):
+        if _provided_key(request):
+            raise ForbiddenError(
+                ADMIN_INVALID_KEY_MESSAGE, code=ErrorCode.ADMIN_AUTH_FORBIDDEN
+            )
+        raise ForbiddenError(
+            ADMIN_MISSING_KEY_MESSAGE, code=ErrorCode.DEMO_MODE_READ_ONLY
+        )
+    return OwnerId(SINGLE_OWNER_ID)
