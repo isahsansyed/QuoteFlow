@@ -1,18 +1,21 @@
 """Quotes endpoints — thin routes over QuoteService (Node parity).
 
-Reads and calculate are demo-readable; create/status/proposal
-require live access. Sync endpoints: they do work and wait on
-nothing (doc §2). Send/research routes are a separate component.
+Reads and calculate are demo-readable; create/status/proposal/send
+require live access. Send is async because it waits on the n8n
+Gmail workflow (decision #5); the rest do work and wait on nothing.
 """
 
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Body, Depends, Header
+from fastapi import APIRouter, Body, Depends, Header, Request
 from fastapi.responses import JSONResponse
 
 from app.api.deps import (
+    body_or_empty,
     get_audit,
+    get_confirmations,
     get_idempotency,
+    get_integrations,
     get_owner,
     get_read_mode,
     get_store,
@@ -23,14 +26,18 @@ from app.core.security import require_live_access
 from app.domain.models import OwnerId, QuoteStatus, service_record
 from app.repositories.file_store import FileStore
 from app.schemas.clients import client_from_create
+from app.schemas.quote_send import parse_send_quote
 from app.schemas.quotes import (
     parse_calculate_quote,
     parse_create_quote,
     parse_update_quote_status,
 )
 from app.services.audit import AuditLog
+from app.services.confirmations import ConfirmationService
 from app.services.idempotency import IdempotencyStore
+from app.services.integrations import IntegrationsService
 from app.services.proposal import ProposalService
+from app.services.quote_send import QuoteSendService, SendQuoteInput
 from app.services.quotes import CreateQuoteInput, QuoteService
 
 router = APIRouter(tags=["quotes"])
@@ -203,3 +210,61 @@ def generate_proposal(
         store.quotes, store.clients, store.services, store.bookings, audit
     )
     return service.generate(owner_id, quote_id, settings.proposal_docs_configured)
+
+
+@router.post("/quotes/{quote_id}/send")
+async def send_quote(
+    quote_id: str,
+    request: Request,
+    store: Annotated[FileStore, Depends(get_store)],
+    owner_id: Annotated[OwnerId, Depends(require_live_access)],
+    settings: Annotated[Settings, Depends(get_settings)],
+    audit: Annotated[AuditLog, Depends(get_audit)],
+    idempotency: Annotated[IdempotencyStore, Depends(get_idempotency)],
+    confirmations: Annotated[ConfirmationService, Depends(get_confirmations)],
+    integrations: Annotated[IntegrationsService, Depends(get_integrations)],
+    payload: Annotated[Any, Body()] = None,
+    idempotency_key: Annotated[str | None, Header()] = None,
+) -> JSONResponse:
+    """Send a quote email via n8n (live only); Node order exactly.
+
+    Guard, then idempotency replay/lock, then quote 404, then schema,
+    then token consumption inside the service. Only a confirmed
+    success is cached for replay; failures may retry with a new token.
+    """
+    cached = idempotency.begin(
+        "send_quote_email",
+        idempotency_key,
+        "A duplicate send-email request with this "
+        "Idempotency-Key is already in progress.",
+    )
+    if cached is not None:
+        return JSONResponse(status_code=cached.status_code, content=cached.body)
+    try:
+        service = QuoteSendService(
+            _service(store, audit),
+            store.quotes,
+            store.bookings,
+            confirmations,
+            integrations,
+            audit,
+        )
+        quote = service.find(owner_id, quote_id)  # Node 404s before parsing
+        parsed = parse_send_quote(body_or_empty(request, payload))
+        body = await service.send(
+            owner_id,
+            quote,
+            SendQuoteInput(
+                confirmation_token=parsed.confirmation_token,
+                verification_code=parsed.verification_code,
+                recipient_email=parsed.recipient_email,
+                subject=parsed.subject,
+                custom_message=parsed.custom_message,
+                dispatch_to_n8n=parsed.dispatch_to_n8n,
+            ),
+            settings,
+        )
+        idempotency.save("send_quote_email", idempotency_key, 200, body)
+        return JSONResponse(status_code=200, content=body)
+    finally:
+        idempotency.release("send_quote_email", idempotency_key)

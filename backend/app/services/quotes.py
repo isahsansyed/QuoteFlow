@@ -146,6 +146,10 @@ class QuoteService:
         """One enriched quote (Node shape)."""
         return self._enrich(owner_id, self.find(owner_id, quote_id))
 
+    def enrich_quote(self, owner_id: OwnerId, quote: Quote) -> dict[str, Any]:
+        """Enriched record for an already-resolved quote (send flow)."""
+        return self._enrich(owner_id, quote)
+
     def _enrich(self, owner_id: OwnerId, quote: Quote) -> dict[str, Any]:
         """Node enrichQuoteFrom fields, appended in Node's order."""
         client = self._clients.get(owner_id, quote.client_id)

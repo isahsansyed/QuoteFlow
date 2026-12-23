@@ -1,0 +1,2011 @@
+{
+ "captured_at_ms": 1798025530783,
+ "demo": [
+  {
+   "name": "send_guard",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:a",
+     "verification_code": "$code:a",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "DEMO_MODE_READ_ONLY",
+    "error": "Demo mode is active: server writes and external actions (Sheets, Gmail, Calendar, n8n) are disabled. Use the interactive browser demo instead."
+   }
+  },
+  {
+   "name": "send_guard_key",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:a",
+     "verification_code": "$code:a",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "DEMO_MODE_READ_ONLY",
+    "error": "Demo mode is active: server writes and external actions (Sheets, Gmail, Calendar, n8n) are disabled. Use the interactive browser demo instead."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "send_guard_wrong",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:a",
+     "verification_code": "$code:a",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "DEMO_MODE_READ_ONLY",
+    "error": "Demo mode is active: server writes and external actions (Sheets, Gmail, Calendar, n8n) are disabled. Use the interactive browser demo instead."
+   },
+   "auth": "wrong"
+  },
+  {
+   "name": "send_malformed_before_guard",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "raw": "{"
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Malformed JSON request body."
+   }
+  }
+ ],
+ "live_no_key_configured": [
+  {
+   "name": "send_guard",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:a",
+     "verification_code": "$code:a",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "ADMIN_KEY_NOT_CONFIGURED",
+    "error": "Live mode requires ADMIN_API_KEY to be configured on the server. Rejecting request to protect live data."
+   }
+  },
+  {
+   "name": "send_guard_any_key",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:a",
+     "verification_code": "$code:a",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "ADMIN_KEY_NOT_CONFIGURED",
+    "error": "Live mode requires ADMIN_API_KEY to be configured on the server. Rejecting request to protect live data."
+   },
+   "auth": "key"
+  }
+ ],
+ "live": [
+  {
+   "name": "send_none",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:a",
+     "verification_code": "$code:a",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "DEMO_MODE_READ_ONLY",
+    "error": "Demo mode is active: a valid X-Admin-Key is required for live writes and external actions."
+   }
+  },
+  {
+   "name": "send_wrong",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:a",
+     "verification_code": "$code:a",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "ADMIN_AUTH_FORBIDDEN",
+    "error": "Invalid administrative access key."
+   },
+   "auth": "wrong"
+  },
+  {
+   "name": "not_found",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-9999-999/send",
+    "body": {
+     "confirmation_token": "$token:a",
+     "verification_code": "$code:a",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 404,
+   "body": {
+    "ok": false,
+    "error": "Quote \"QT-9999-999\" not found."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "not_found_before_schema",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-9999-999/send",
+    "body": {}
+   },
+   "status": 404,
+   "body": {
+    "ok": false,
+    "error": "Quote \"QT-9999-999\" not found."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_missing_token",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "verification_code": "123456",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Invalid input: expected string, received undefined"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_blank_token",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "  ",
+     "verification_code": "123456",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Too small: expected string to have >=1 characters"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_token_number",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": 42,
+     "verification_code": "123456",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Invalid input: expected string, received number"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_code_too_long",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "cfm_000000000000000000000000000000000000000000000000",
+     "verification_code": "11111111111111111",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Too big: expected string to have <=16 characters"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_code_number",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "cfm_000000000000000000000000000000000000000000000000",
+     "verification_code": 123456,
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Invalid input: expected string, received number"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_recipient_missing",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "cfm_000000000000000000000000000000000000000000000000",
+     "verification_code": "123456",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Invalid input: expected string, received undefined"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_recipient_invalid",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "cfm_000000000000000000000000000000000000000000000000",
+     "verification_code": "123456",
+     "recipient_email": "not-an-email",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Invalid email address"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_recipient_number",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "cfm_000000000000000000000000000000000000000000000000",
+     "verification_code": "123456",
+     "recipient_email": 7,
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Invalid input: expected string, received number"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_subject_short",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "cfm_000000000000000000000000000000000000000000000000",
+     "verification_code": "123456",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "ab"
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Too small: expected string to have >=3 characters"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_subject_long",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "cfm_000000000000000000000000000000000000000000000000",
+     "verification_code": "123456",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Too big: expected string to have <=200 characters"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_subject_missing",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "cfm_000000000000000000000000000000000000000000000000",
+     "verification_code": "123456",
+     "recipient_email": "m.chen@veridianhealth.example"
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Invalid input: expected string, received undefined"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_custom_long",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "cfm_000000000000000000000000000000000000000000000000",
+     "verification_code": "123456",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal",
+     "custom_message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Too big: expected string to have <=2000 characters"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_custom_null",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "cfm_000000000000000000000000000000000000000000000000",
+     "verification_code": "123456",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal",
+     "custom_message": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Invalid input: expected string, received null"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_dispatch_string",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "cfm_000000000000000000000000000000000000000000000000",
+     "verification_code": "123456",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal",
+     "dispatch_to_n8n": "yes"
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Invalid input: expected boolean, received string"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_dispatch_null",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "cfm_000000000000000000000000000000000000000000000000",
+     "verification_code": "123456",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal",
+     "dispatch_to_n8n": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Invalid input: expected boolean, received null"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_first_issue_order",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "cfm_000000000000000000000000000000000000000000000000",
+     "verification_code": "123456",
+     "recipient_email": "bad",
+     "subject": "ab"
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Invalid email address"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "unknown_field_stripped_then_token",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "cfm_000000000000000000000000000000000000000000000000",
+     "verification_code": "123456",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal",
+     "surprise": true
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "CONFIRMATION_REQUIRED",
+    "error": "Confirmation token is invalid or has expired. Please re-confirm."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_array",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": []
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Invalid input: expected object, received array"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_null",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "raw": "null"
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Malformed JSON request body."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_string",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "raw": "\"hello\""
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Malformed JSON request body."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_malformed",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "raw": "{"
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Malformed JSON request body."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_no_body",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send"
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Invalid input: expected string, received undefined"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "token_invalid",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "cfm_000000000000000000000000000000000000000000000000",
+     "verification_code": "123456",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "CONFIRMATION_REQUIRED",
+    "error": "Confirmation token is invalid or has expired. Please re-confirm."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "issue_a",
+   "request": {
+    "method": "POST",
+    "path": "/api/confirmations",
+    "body": {
+     "action": "send_quote_email",
+     "payload": {
+      "quote_id": "QT-2026-006",
+      "recipient_email": "m.chen@veridianhealth.example",
+      "total_usd": 627,
+      "subject": "Your QuoteFlow proposal"
+     }
+    }
+   },
+   "status": 201,
+   "body": {
+    "ok": true,
+    "confirmation_token": "<confirmation-token>",
+    "verification_code": "<verification-code>",
+    "expires_at": "<expires-at>",
+    "action": "send_quote_email",
+    "bound_summary": {
+     "quote_id": "QT-2026-006",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "total_usd": 627,
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "auth": "key",
+   "save_token": "a"
+  },
+  {
+   "name": "payload_mismatch_subject",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:a",
+     "verification_code": "$code:a",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Changed subject"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "CONFIRMATION_REQUIRED",
+    "error": "Action parameters changed after confirmation. Please confirm the updated details."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "code_missing",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:a",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "VERIFICATION_CODE_REQUIRED",
+    "error": "Please enter the 6-digit approval code before sending this quote email."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "code_wrong_1",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:a",
+     "verification_code": "000000",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "VERIFICATION_CODE_INVALID",
+    "error": "Incorrect approval code. 4 attempt(s) remaining."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "code_wrong_2",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:a",
+     "verification_code": "000000",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "VERIFICATION_CODE_INVALID",
+    "error": "Incorrect approval code. 3 attempt(s) remaining."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "dispatch_false_400",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:a",
+     "verification_code": "$code:a",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Live Gmail delivery requires n8n dispatch or Gmail OAuth credentials. Quote status was not changed."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "token_reuse_after_consume",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:a",
+     "verification_code": "$code:a",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "CONFIRMATION_REQUIRED",
+    "error": "Confirmation token is invalid or has expired. Please re-confirm."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "issue_b",
+   "request": {
+    "method": "POST",
+    "path": "/api/confirmations",
+    "body": {
+     "action": "send_quote_email",
+     "payload": {
+      "quote_id": "QT-2026-006",
+      "recipient_email": "m.chen@veridianhealth.example",
+      "total_usd": 627,
+      "subject": "Your QuoteFlow proposal"
+     }
+    }
+   },
+   "status": 201,
+   "body": {
+    "ok": true,
+    "confirmation_token": "<confirmation-token>",
+    "verification_code": "<verification-code>",
+    "expires_at": "<expires-at>",
+    "action": "send_quote_email",
+    "bound_summary": {
+     "quote_id": "QT-2026-006",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "total_usd": 627,
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "auth": "key",
+   "save_token": "b"
+  },
+  {
+   "name": "lockout_wrong_1",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:b",
+     "verification_code": "000000",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "VERIFICATION_CODE_INVALID",
+    "error": "Incorrect approval code. 4 attempt(s) remaining."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "lockout_wrong_2",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:b",
+     "verification_code": "000000",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "VERIFICATION_CODE_INVALID",
+    "error": "Incorrect approval code. 3 attempt(s) remaining."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "lockout_wrong_3",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:b",
+     "verification_code": "000000",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "VERIFICATION_CODE_INVALID",
+    "error": "Incorrect approval code. 2 attempt(s) remaining."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "lockout_wrong_4",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:b",
+     "verification_code": "000000",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "VERIFICATION_CODE_INVALID",
+    "error": "Incorrect approval code. 1 attempt(s) remaining."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "lockout_wrong_5",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:b",
+     "verification_code": "000000",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "VERIFICATION_CODE_LOCKED",
+    "error": "Too many incorrect approval codes. Please request a new confirmation code."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "lockout_correct_after",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:b",
+     "verification_code": "$code:b",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "CONFIRMATION_REQUIRED",
+    "error": "Confirmation token is invalid or has expired. Please re-confirm."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "issue_c",
+   "request": {
+    "method": "POST",
+    "path": "/api/confirmations",
+    "body": {
+     "action": "send_quote_email",
+     "payload": {
+      "quote_id": "QT-2026-006",
+      "recipient_email": "m.chen@veridianhealth.example",
+      "total_usd": 999,
+      "subject": "Your QuoteFlow proposal"
+     }
+    }
+   },
+   "status": 201,
+   "body": {
+    "ok": true,
+    "confirmation_token": "<confirmation-token>",
+    "verification_code": "<verification-code>",
+    "expires_at": "<expires-at>",
+    "action": "send_quote_email",
+    "bound_summary": {
+     "quote_id": "QT-2026-006",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "total_usd": 999,
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "auth": "key",
+   "save_token": "c"
+  },
+  {
+   "name": "payload_mismatch_total",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:c",
+     "verification_code": "$code:c",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "CONFIRMATION_REQUIRED",
+    "error": "Action parameters changed after confirmation. Please confirm the updated details."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "issue_d",
+   "request": {
+    "method": "POST",
+    "path": "/api/confirmations",
+    "body": {
+     "action": "book_calendar_slot",
+     "payload": {
+      "quote_id": "QT-2026-006",
+      "recipient_email": "m.chen@veridianhealth.example",
+      "total_usd": 627,
+      "subject": "Your QuoteFlow proposal"
+     }
+    }
+   },
+   "status": 201,
+   "body": {
+    "ok": true,
+    "confirmation_token": "<confirmation-token>",
+    "expires_at": "<expires-at>",
+    "action": "book_calendar_slot",
+    "bound_summary": {
+     "quote_id": "QT-2026-006",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "total_usd": 627,
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "auth": "key",
+   "save_token": "d"
+  },
+  {
+   "name": "action_mismatch",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:d",
+     "verification_code": "$code:a",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "CONFIRMATION_REQUIRED",
+    "error": "Confirmation token does not match the requested action type."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "issue_e",
+   "request": {
+    "method": "POST",
+    "path": "/api/confirmations",
+    "body": {
+     "action": "send_quote_email",
+     "payload": {
+      "quote_id": "QT-2026-006",
+      "recipient_email": "m.chen@veridianhealth.example",
+      "total_usd": 627,
+      "subject": "Your QuoteFlow proposal"
+     }
+    }
+   },
+   "status": 201,
+   "body": {
+    "ok": true,
+    "confirmation_token": "<confirmation-token>",
+    "verification_code": "<verification-code>",
+    "expires_at": "<expires-at>",
+    "action": "send_quote_email",
+    "bound_summary": {
+     "quote_id": "QT-2026-006",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "total_usd": 627,
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "auth": "key",
+   "save_token": "e"
+  },
+  {
+   "name": "dispatch_true_unconfigured",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:e",
+     "verification_code": "$code:e",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal",
+     "dispatch_to_n8n": true
+    }
+   },
+   "status": 502,
+   "body": {
+    "ok": false,
+    "code": "EMAIL_DELIVERY_FAILED",
+    "error": "Email was NOT sent because the n8n Gmail workflow returned an error: n8n is not configured. Set N8N_WEBHOOK_URL in your server environment variables.. Quote status remains \"Draft\"."
+   },
+   "auth": "key",
+   "idempotency_key": "send-retry-1"
+  },
+  {
+   "name": "issue_f",
+   "request": {
+    "method": "POST",
+    "path": "/api/confirmations",
+    "body": {
+     "action": "send_quote_email",
+     "payload": {
+      "quote_id": "QT-2026-006",
+      "recipient_email": "m.chen@veridianhealth.example",
+      "total_usd": 627,
+      "subject": "Your QuoteFlow proposal"
+     }
+    }
+   },
+   "status": 201,
+   "body": {
+    "ok": true,
+    "confirmation_token": "<confirmation-token>",
+    "verification_code": "<verification-code>",
+    "expires_at": "<expires-at>",
+    "action": "send_quote_email",
+    "bound_summary": {
+     "quote_id": "QT-2026-006",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "total_usd": 627,
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "auth": "key",
+   "save_token": "f"
+  },
+  {
+   "name": "failure_not_cached_retry",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:f",
+     "verification_code": "$code:f",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Live Gmail delivery requires n8n dispatch or Gmail OAuth credentials. Quote status was not changed."
+   },
+   "auth": "key",
+   "idempotency_key": "send-retry-1"
+  },
+  {
+   "name": "quote_unchanged",
+   "request": {
+    "method": "GET",
+    "path": "/api/quotes/QT-2026-006"
+   },
+   "status": 200,
+   "body": {
+    "ok": true,
+    "data_mode": "demo",
+    "quote": {
+     "quote_id": "QT-2026-006",
+     "created_at": "2026-12-17T09:45:00.000Z",
+     "client_id": "CLI-002",
+     "service_id": "SRV-04",
+     "units": 6,
+     "discount_pct": 0,
+     "market_adj_usd": 0,
+     "subtotal_usd": 570,
+     "tax_usd": 57,
+     "total_usd": 627,
+     "status": "Draft",
+     "valid_until": "2027-01-16",
+     "doc_url": "",
+     "notes": "6-hour PostgreSQL query indexing and REST API latency audit.",
+     "execution_mode": "demo",
+     "client_name": "Marcus Chen",
+     "client_company": "Veridian Health Systems",
+     "client_email": "m.chen@veridianhealth.example",
+     "service_name": "API & Database Audit",
+     "service_unit": "hour",
+     "base_rate_usd": 95,
+     "tax_rate_pct": 10,
+     "is_expired": false,
+     "booking_id": null
+    }
+   },
+   "auth": "key"
+  },
+  {
+   "name": "issue_g",
+   "request": {
+    "method": "POST",
+    "path": "/api/confirmations",
+    "body": {
+     "action": "send_quote_email",
+     "payload": {
+      "quote_id": "QT-2026-006",
+      "recipient_email": "m.chen@veridianhealth.example",
+      "total_usd": 627,
+      "subject": "Your QuoteFlow proposal"
+     }
+    }
+   },
+   "status": 201,
+   "body": {
+    "ok": true,
+    "confirmation_token": "<confirmation-token>",
+    "verification_code": "<verification-code>",
+    "expires_at": "<expires-at>",
+    "action": "send_quote_email",
+    "bound_summary": {
+     "quote_id": "QT-2026-006",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "total_usd": 627,
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "auth": "key",
+   "save_token": "g"
+  },
+  {
+   "name": "lowercase_quote_id",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/qt-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:g",
+     "verification_code": "$code:g",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Live Gmail delivery requires n8n dispatch or Gmail OAuth credentials. Quote status was not changed."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "audit_logs",
+   "request": {
+    "method": "GET",
+    "path": "/api/audit-logs"
+   },
+   "status": 200,
+   "body": {
+    "ok": true,
+    "logs": [
+     {
+      "id": "AUD-047D64FD",
+      "timestamp": "2026-12-23T11:32:20.084Z",
+      "action": "send_quote_email",
+      "resource_type": "quote",
+      "resource_id": "QT-2026-006",
+      "status": "error",
+      "mode": "live",
+      "summary": "Failed to send email via n8n: n8n is not configured. Set N8N_WEBHOOK_URL in your server environment variables."
+     },
+     {
+      "id": "AUD-A7191C2A",
+      "timestamp": "2026-12-23T11:32:20.072Z",
+      "action": "send_quote_email",
+      "resource_type": "quote",
+      "resource_id": "QT-2026-006",
+      "status": "rejected",
+      "mode": "demo",
+      "summary": "Confirmation token does not match the requested action type."
+     },
+     {
+      "id": "AUD-3A700FBB",
+      "timestamp": "2026-12-23T11:32:20.042Z",
+      "action": "send_quote_email",
+      "resource_type": "quote",
+      "resource_id": "QT-2026-006",
+      "status": "rejected",
+      "mode": "demo",
+      "summary": "Action parameters changed after confirmation. Please confirm the updated details."
+     },
+     {
+      "id": "AUD-28829918",
+      "timestamp": "2026-12-23T11:32:19.986Z",
+      "action": "send_quote_email",
+      "resource_type": "quote",
+      "resource_id": "QT-2026-006",
+      "status": "rejected",
+      "mode": "demo",
+      "summary": "Confirmation token is invalid or has expired. Please re-confirm."
+     },
+     {
+      "id": "AUD-C70AB239",
+      "timestamp": "2026-12-23T11:32:19.915Z",
+      "action": "send_quote_email",
+      "resource_type": "quote",
+      "resource_id": "QT-2026-006",
+      "status": "rejected",
+      "mode": "demo",
+      "summary": "Too many incorrect approval codes. Please request a new confirmation code."
+     },
+     {
+      "id": "AUD-7D6F647D",
+      "timestamp": "2026-12-23T11:32:19.870Z",
+      "action": "send_quote_email",
+      "resource_type": "quote",
+      "resource_id": "QT-2026-006",
+      "status": "rejected",
+      "mode": "demo",
+      "summary": "Incorrect approval code. 1 attempt(s) remaining."
+     },
+     {
+      "id": "AUD-D3DC0D13",
+      "timestamp": "2026-12-23T11:32:19.823Z",
+      "action": "send_quote_email",
+      "resource_type": "quote",
+      "resource_id": "QT-2026-006",
+      "status": "rejected",
+      "mode": "demo",
+      "summary": "Incorrect approval code. 2 attempt(s) remaining."
+     },
+     {
+      "id": "AUD-99864C16",
+      "timestamp": "2026-12-23T11:32:19.682Z",
+      "action": "send_quote_email",
+      "resource_type": "quote",
+      "resource_id": "QT-2026-006",
+      "status": "rejected",
+      "mode": "demo",
+      "summary": "Incorrect approval code. 3 attempt(s) remaining."
+     },
+     {
+      "id": "AUD-1CFC4CA1",
+      "timestamp": "2026-12-23T11:32:19.273Z",
+      "action": "send_quote_email",
+      "resource_type": "quote",
+      "resource_id": "QT-2026-006",
+      "status": "rejected",
+      "mode": "demo",
+      "summary": "Incorrect approval code. 4 attempt(s) remaining."
+     },
+     {
+      "id": "AUD-EF835AE1",
+      "timestamp": "2026-12-23T11:32:19.101Z",
+      "action": "send_quote_email",
+      "resource_type": "quote",
+      "resource_id": "QT-2026-006",
+      "status": "rejected",
+      "mode": "demo",
+      "summary": "Confirmation token is invalid or has expired. Please re-confirm."
+     },
+     {
+      "id": "AUD-D7F8103B",
+      "timestamp": "2026-12-23T11:32:19.066Z",
+      "action": "send_quote_email",
+      "resource_type": "quote",
+      "resource_id": "QT-2026-006",
+      "status": "rejected",
+      "mode": "demo",
+      "summary": "Incorrect approval code. 3 attempt(s) remaining."
+     },
+     {
+      "id": "AUD-87009AAB",
+      "timestamp": "2026-12-23T11:32:19.002Z",
+      "action": "send_quote_email",
+      "resource_type": "quote",
+      "resource_id": "QT-2026-006",
+      "status": "rejected",
+      "mode": "demo",
+      "summary": "Incorrect approval code. 4 attempt(s) remaining."
+     },
+     {
+      "id": "AUD-9A873A28",
+      "timestamp": "2026-12-23T11:32:18.808Z",
+      "action": "send_quote_email",
+      "resource_type": "quote",
+      "resource_id": "QT-2026-006",
+      "status": "rejected",
+      "mode": "demo",
+      "summary": "Please enter the 6-digit approval code before sending this quote email."
+     },
+     {
+      "id": "AUD-C9FF0B8C",
+      "timestamp": "2026-12-23T11:32:18.789Z",
+      "action": "send_quote_email",
+      "resource_type": "quote",
+      "resource_id": "QT-2026-006",
+      "status": "rejected",
+      "mode": "demo",
+      "summary": "Action parameters changed after confirmation. Please confirm the updated details."
+     },
+     {
+      "id": "AUD-1337D2DB",
+      "timestamp": "2026-12-23T11:32:18.780Z",
+      "action": "send_quote_email",
+      "resource_type": "quote",
+      "resource_id": "QT-2026-006",
+      "status": "rejected",
+      "mode": "demo",
+      "summary": "Confirmation token is invalid or has expired. Please re-confirm."
+     },
+     {
+      "id": "AUD-CFD9AA28",
+      "timestamp": "2026-12-23T11:32:18.713Z",
+      "action": "send_quote_email",
+      "resource_type": "quote",
+      "resource_id": "QT-2026-006",
+      "status": "rejected",
+      "mode": "demo",
+      "summary": "Confirmation token is invalid or has expired. Please re-confirm."
+     },
+     {
+      "id": "AUD-3AFB6FCE",
+      "timestamp": "2026-12-23T11:32:18.500Z",
+      "action": "POST /quotes/QT-2026-006/send",
+      "resource_type": "auth",
+      "resource_id": "admin_guard",
+      "status": "rejected",
+      "mode": "demo",
+      "summary": "Blocked write/action request with invalid X-Admin-Key"
+     },
+     {
+      "id": "AUD-4BA17340",
+      "timestamp": "2026-12-23T11:32:18.495Z",
+      "action": "POST /quotes/QT-2026-006/send",
+      "resource_type": "auth",
+      "resource_id": "admin_guard",
+      "status": "rejected",
+      "mode": "demo",
+      "summary": "Blocked write/action request missing X-Admin-Key header"
+     }
+    ]
+   },
+   "auth": "key"
+  }
+ ],
+ "live_dummy_unreachable": [
+  {
+   "name": "issue_a",
+   "request": {
+    "method": "POST",
+    "path": "/api/confirmations",
+    "body": {
+     "action": "send_quote_email",
+     "payload": {
+      "quote_id": "QT-2026-006",
+      "recipient_email": "m.chen@veridianhealth.example",
+      "total_usd": 627,
+      "subject": "Your QuoteFlow proposal"
+     }
+    }
+   },
+   "status": 201,
+   "body": {
+    "ok": true,
+    "confirmation_token": "<confirmation-token>",
+    "verification_code": "<verification-code>",
+    "expires_at": "<expires-at>",
+    "action": "send_quote_email",
+    "bound_summary": {
+     "quote_id": "QT-2026-006",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "total_usd": 627,
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "auth": "key",
+   "save_token": "a"
+  },
+  {
+   "name": "dispatch_true_unreachable",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:a",
+     "verification_code": "$code:a",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal",
+     "dispatch_to_n8n": true
+    }
+   },
+   "status": 502,
+   "body": {
+    "ok": false,
+    "code": "EMAIL_DELIVERY_FAILED",
+    "error": "Email was NOT sent because the n8n Gmail workflow returned an error: Network error reaching n8n webhook. Verify the workflow URL is reachable and active.. Quote status remains \"Draft\"."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "quote_unchanged",
+   "request": {
+    "method": "GET",
+    "path": "/api/quotes/QT-2026-006"
+   },
+   "status": 200,
+   "body": {
+    "ok": true,
+    "data_mode": "demo",
+    "quote": {
+     "quote_id": "QT-2026-006",
+     "created_at": "2026-12-17T09:45:00.000Z",
+     "client_id": "CLI-002",
+     "service_id": "SRV-04",
+     "units": 6,
+     "discount_pct": 0,
+     "market_adj_usd": 0,
+     "subtotal_usd": 570,
+     "tax_usd": 57,
+     "total_usd": 627,
+     "status": "Draft",
+     "valid_until": "2027-01-16",
+     "doc_url": "",
+     "notes": "6-hour PostgreSQL query indexing and REST API latency audit.",
+     "execution_mode": "demo",
+     "client_name": "Marcus Chen",
+     "client_company": "Veridian Health Systems",
+     "client_email": "m.chen@veridianhealth.example",
+     "service_name": "API & Database Audit",
+     "service_unit": "hour",
+     "base_rate_usd": 95,
+     "tax_rate_pct": 10,
+     "is_expired": false,
+     "booking_id": null
+    }
+   },
+   "auth": "key"
+  },
+  {
+   "name": "audit_logs",
+   "request": {
+    "method": "GET",
+    "path": "/api/audit-logs"
+   },
+   "status": 200,
+   "body": {
+    "ok": true,
+    "logs": [
+     {
+      "id": "AUD-DFA712D6",
+      "timestamp": "2026-12-23T11:32:23.069Z",
+      "action": "send_quote_email",
+      "resource_type": "quote",
+      "resource_id": "QT-2026-006",
+      "status": "error",
+      "mode": "live",
+      "summary": "Failed to send email via n8n: Network error reaching n8n webhook. Verify the workflow URL is reachable and active."
+     }
+    ]
+   },
+   "auth": "key"
+  }
+ ],
+ "live_invalid_url": [
+  {
+   "name": "issue_a",
+   "request": {
+    "method": "POST",
+    "path": "/api/confirmations",
+    "body": {
+     "action": "send_quote_email",
+     "payload": {
+      "quote_id": "QT-2026-006",
+      "recipient_email": "m.chen@veridianhealth.example",
+      "total_usd": 627,
+      "subject": "Your QuoteFlow proposal"
+     }
+    }
+   },
+   "status": 201,
+   "body": {
+    "ok": true,
+    "confirmation_token": "<confirmation-token>",
+    "verification_code": "<verification-code>",
+    "expires_at": "<expires-at>",
+    "action": "send_quote_email",
+    "bound_summary": {
+     "quote_id": "QT-2026-006",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "total_usd": 627,
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "auth": "key",
+   "save_token": "a"
+  },
+  {
+   "name": "dispatch_true_invalid_url",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:a",
+     "verification_code": "$code:a",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal",
+     "dispatch_to_n8n": true
+    }
+   },
+   "status": 502,
+   "body": {
+    "ok": false,
+    "code": "EMAIL_DELIVERY_FAILED",
+    "error": "Email was NOT sent because the n8n Gmail workflow returned an error: Configured N8N_WEBHOOK_URL is not a valid URL.. Quote status remains \"Draft\"."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "audit_logs",
+   "request": {
+    "method": "GET",
+    "path": "/api/audit-logs"
+   },
+   "status": 200,
+   "body": {
+    "ok": true,
+    "logs": [
+     {
+      "id": "AUD-9AE5B66E",
+      "timestamp": "2026-12-23T11:32:25.136Z",
+      "action": "send_quote_email",
+      "resource_type": "quote",
+      "resource_id": "QT-2026-006",
+      "status": "error",
+      "mode": "live",
+      "summary": "Failed to send email via n8n: Configured N8N_WEBHOOK_URL is not a valid URL."
+     }
+    ]
+   },
+   "auth": "key"
+  }
+ ],
+ "live_n8n_replies": [
+  {
+   "name": "issue_a",
+   "request": {
+    "method": "POST",
+    "path": "/api/confirmations",
+    "body": {
+     "action": "send_quote_email",
+     "payload": {
+      "quote_id": "QT-2026-006",
+      "recipient_email": "m.chen@veridianhealth.example",
+      "total_usd": 627,
+      "subject": "Your QuoteFlow proposal"
+     }
+    }
+   },
+   "status": 201,
+   "body": {
+    "ok": true,
+    "confirmation_token": "<confirmation-token>",
+    "verification_code": "<verification-code>",
+    "expires_at": "<expires-at>",
+    "action": "send_quote_email",
+    "bound_summary": {
+     "quote_id": "QT-2026-006",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "total_usd": 627,
+     "subject": "Your QuoteFlow proposal"
+    }
+   },
+   "auth": "key",
+   "save_token": "a"
+  },
+  {
+   "name": "send_success_draft",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {
+     "confirmation_token": "$token:a",
+     "verification_code": "$code:a",
+     "recipient_email": "m.chen@veridianhealth.example",
+     "subject": "Your QuoteFlow proposal",
+     "dispatch_to_n8n": true,
+     "custom_message": "Looking forward to it."
+    }
+   },
+   "status": 200,
+   "body": {
+    "ok": true,
+    "execution_mode": "n8n_live",
+    "quote": {
+     "quote_id": "QT-2026-006",
+     "created_at": "2026-12-17T09:45:00.000Z",
+     "client_id": "CLI-002",
+     "service_id": "SRV-04",
+     "units": 6,
+     "discount_pct": 0,
+     "market_adj_usd": 0,
+     "subtotal_usd": 570,
+     "tax_usd": 57,
+     "total_usd": 627,
+     "status": "Sent",
+     "valid_until": "2027-01-16",
+     "doc_url": "",
+     "notes": "6-hour PostgreSQL query indexing and REST API latency audit.",
+     "execution_mode": "n8n_live",
+     "sent_at": "2026-12-23T11:32:27.570Z",
+     "client_name": "Marcus Chen",
+     "client_company": "Veridian Health Systems",
+     "client_email": "m.chen@veridianhealth.example",
+     "service_name": "API & Database Audit",
+     "service_unit": "hour",
+     "base_rate_usd": 95,
+     "tax_rate_pct": 10,
+     "is_expired": false,
+     "booking_id": null
+    },
+    "sheets_sync": {
+     "ok": true,
+     "synced": false,
+     "skipped": true
+    },
+    "n8n_reply": "Email sent.\nRESULT: SUCCESS",
+    "message": "Email confirmed and sent to m.chen@veridianhealth.example."
+   },
+   "auth": "key",
+   "idempotency_key": "send-ok-1"
+  },
+  {
+   "name": "idempotent_replay",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {}
+   },
+   "status": 200,
+   "body": {
+    "ok": true,
+    "execution_mode": "n8n_live",
+    "quote": {
+     "quote_id": "QT-2026-006",
+     "created_at": "2026-12-17T09:45:00.000Z",
+     "client_id": "CLI-002",
+     "service_id": "SRV-04",
+     "units": 6,
+     "discount_pct": 0,
+     "market_adj_usd": 0,
+     "subtotal_usd": 570,
+     "tax_usd": 57,
+     "total_usd": 627,
+     "status": "Sent",
+     "valid_until": "2027-01-16",
+     "doc_url": "",
+     "notes": "6-hour PostgreSQL query indexing and REST API latency audit.",
+     "execution_mode": "n8n_live",
+     "sent_at": "2026-12-23T11:32:27.570Z",
+     "client_name": "Marcus Chen",
+     "client_company": "Veridian Health Systems",
+     "client_email": "m.chen@veridianhealth.example",
+     "service_name": "API & Database Audit",
+     "service_unit": "hour",
+     "base_rate_usd": 95,
+     "tax_rate_pct": 10,
+     "is_expired": false,
+     "booking_id": null
+    },
+    "sheets_sync": {
+     "ok": true,
+     "synced": false,
+     "skipped": true
+    },
+    "n8n_reply": "Email sent.\nRESULT: SUCCESS",
+    "message": "Email confirmed and sent to m.chen@veridianhealth.example."
+   },
+   "auth": "key",
+   "idempotency_key": "send-ok-1"
+  },
+  {
+   "name": "idempotent_replay_wrong_key_guard",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-006/send",
+    "body": {}
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "ADMIN_AUTH_FORBIDDEN",
+    "error": "Invalid administrative access key."
+   },
+   "auth": "wrong",
+   "idempotency_key": "send-ok-1"
+  },
+  {
+   "name": "issue_b",
+   "request": {
+    "method": "POST",
+    "path": "/api/confirmations",
+    "body": {
+     "action": "send_quote_email",
+     "payload": {
+      "quote_id": "QT-2026-005",
+      "recipient_email": "priya@solsticecommerce.example",
+      "total_usd": 2717,
+      "subject": "Your proposal"
+     }
+    }
+   },
+   "status": 201,
+   "body": {
+    "ok": true,
+    "confirmation_token": "<confirmation-token>",
+    "verification_code": "<verification-code>",
+    "expires_at": "<expires-at>",
+    "action": "send_quote_email",
+    "bound_summary": {
+     "quote_id": "QT-2026-005",
+     "recipient_email": "priya@solsticecommerce.example",
+     "total_usd": 2717,
+     "subject": "Your proposal"
+    }
+   },
+   "auth": "key",
+   "save_token": "b"
+  },
+  {
+   "name": "send_failed_marker",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-005/send",
+    "body": {
+     "confirmation_token": "$token:b",
+     "verification_code": "$code:b",
+     "recipient_email": "priya@solsticecommerce.example",
+     "subject": "Your proposal",
+     "dispatch_to_n8n": true
+    }
+   },
+   "status": 502,
+   "body": {
+    "ok": false,
+    "code": "EMAIL_DELIVERY_FAILED",
+    "error": "Email was NOT sent: mailbox full Quote status remains \"Sent\"."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "issue_c",
+   "request": {
+    "method": "POST",
+    "path": "/api/confirmations",
+    "body": {
+     "action": "send_quote_email",
+     "payload": {
+      "quote_id": "QT-2026-004",
+      "recipient_email": "hannah@klarastudio.example",
+      "total_usd": 1540,
+      "subject": "Your proposal"
+     }
+    }
+   },
+   "status": 201,
+   "body": {
+    "ok": true,
+    "confirmation_token": "<confirmation-token>",
+    "verification_code": "<verification-code>",
+    "expires_at": "<expires-at>",
+    "action": "send_quote_email",
+    "bound_summary": {
+     "quote_id": "QT-2026-004",
+     "recipient_email": "hannah@klarastudio.example",
+     "total_usd": 1540,
+     "subject": "Your proposal"
+    }
+   },
+   "auth": "key",
+   "save_token": "c"
+  },
+  {
+   "name": "send_no_marker",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-004/send",
+    "body": {
+     "confirmation_token": "$token:c",
+     "verification_code": "$code:c",
+     "recipient_email": "hannah@klarastudio.example",
+     "subject": "Your proposal",
+     "dispatch_to_n8n": true
+    }
+   },
+   "status": 502,
+   "body": {
+    "ok": false,
+    "code": "EMAIL_DELIVERY_FAILED",
+    "error": "Email was NOT sent: The workflow did not confirm the action completed. Quote status remains \"Sent\"."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "issue_d",
+   "request": {
+    "method": "POST",
+    "path": "/api/confirmations",
+    "body": {
+     "action": "send_quote_email",
+     "payload": {
+      "quote_id": "QT-2026-001",
+      "recipient_email": "elena@northstarlogistics.example",
+      "total_usd": 2664.75,
+      "subject": "Your proposal"
+     }
+    }
+   },
+   "status": 201,
+   "body": {
+    "ok": true,
+    "confirmation_token": "<confirmation-token>",
+    "verification_code": "<verification-code>",
+    "expires_at": "<expires-at>",
+    "action": "send_quote_email",
+    "bound_summary": {
+     "quote_id": "QT-2026-001",
+     "recipient_email": "elena@northstarlogistics.example",
+     "total_usd": 2664.75,
+     "subject": "Your proposal"
+    }
+   },
+   "auth": "key",
+   "save_token": "d"
+  },
+  {
+   "name": "send_success_approved_stays",
+   "request": {
+    "method": "POST",
+    "path": "/api/quotes/QT-2026-001/send",
+    "body": {
+     "confirmation_token": "$token:d",
+     "verification_code": "$code:d",
+     "recipient_email": "elena@northstarlogistics.example",
+     "subject": "Your proposal",
+     "dispatch_to_n8n": true
+    }
+   },
+   "status": 200,
+   "body": {
+    "ok": true,
+    "execution_mode": "n8n_live",
+    "quote": {
+     "quote_id": "QT-2026-001",
+     "created_at": "2026-09-18T14:00:00.000Z",
+     "client_id": "CLI-001",
+     "service_id": "SRV-02",
+     "units": 2,
+     "discount_pct": 5,
+     "market_adj_usd": 150,
+     "subtotal_usd": 2422.5,
+     "tax_usd": 242.25,
+     "total_usd": 2664.75,
+     "status": "Approved",
+     "valid_until": "2026-10-18",
+     "doc_url": "",
+     "notes": "Two end-to-end n8n intake workflows with Sheets sync.",
+     "sent_at": "2026-12-23T11:32:29.203Z",
+     "approved_at": "2026-09-22T16:45:00.000Z",
+     "execution_mode": "n8n_live",
+     "client_name": "Elena Rostova",
+     "client_company": "Northstar Logistics",
+     "client_email": "elena@northstarlogistics.example",
+     "service_name": "AI Automation Workflow (n8n)",
+     "service_unit": "project",
+     "base_rate_usd": 1200,
+     "tax_rate_pct": 10,
+     "is_expired": false,
+     "booking_id": "BK-2026-001"
+    },
+    "sheets_sync": {
+     "ok": true,
+     "synced": false,
+     "skipped": true
+    },
+    "n8n_reply": "**RESULT: SUCCESS**",
+    "message": "Email confirmed and sent to elena@northstarlogistics.example."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "audit_logs",
+   "request": {
+    "method": "GET",
+    "path": "/api/audit-logs"
+   },
+   "status": 200,
+   "body": {
+    "ok": true,
+    "logs": [
+     {
+      "id": "AUD-9E864BDD",
+      "timestamp": "2026-12-23T11:32:29.204Z",
+      "action": "send_quote_email",
+      "resource_type": "quote",
+      "resource_id": "QT-2026-001",
+      "status": "success",
+      "mode": "live",
+      "summary": "Confirmed send_quote_email via n8n to elena@northstarlogistics.example"
+     },
+     {
+      "id": "AUD-B51B3CBF",
+      "timestamp": "2026-12-23T11:32:28.902Z",
+      "action": "send_quote_email",
+      "resource_type": "quote",
+      "resource_id": "QT-2026-004",
+      "status": "error",
+      "mode": "live",
+      "summary": "Email send not confirmed by n8n: The workflow did not confirm the action completed."
+     },
+     {
+      "id": "AUD-556B8B45",
+      "timestamp": "2026-12-23T11:32:28.387Z",
+      "action": "send_quote_email",
+      "resource_type": "quote",
+      "resource_id": "QT-2026-005",
+      "status": "error",
+      "mode": "live",
+      "summary": "Email send not confirmed by n8n: mailbox full"
+     },
+     {
+      "id": "AUD-BD4263C2",
+      "timestamp": "2026-12-23T11:32:27.674Z",
+      "action": "POST /quotes/QT-2026-006/send",
+      "resource_type": "auth",
+      "resource_id": "admin_guard",
+      "status": "rejected",
+      "mode": "demo",
+      "summary": "Blocked write/action request with invalid X-Admin-Key"
+     },
+     {
+      "id": "AUD-FE2864DB",
+      "timestamp": "2026-12-23T11:32:27.571Z",
+      "action": "send_quote_email",
+      "resource_type": "quote",
+      "resource_id": "QT-2026-006",
+      "status": "success",
+      "mode": "live",
+      "summary": "Confirmed send_quote_email via n8n to m.chen@veridianhealth.example"
+     }
+    ]
+   },
+   "auth": "key"
+  }
+ ]
+}
