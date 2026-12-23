@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.api.routes import clients, health
+from app.api.routes import clients, health, services
 from app.core.config import get_settings
 from app.core.constants import API_PREFIX, SERVICE_NAME
 from app.core.exceptions import QuoteFlowError
@@ -42,6 +42,7 @@ def create_app(store: FileStore | None = None) -> FastAPI:
     app.state.store = store or FileStore(get_settings().store_path)
     app.include_router(health.router, prefix=API_PREFIX)
     app.include_router(clients.router, prefix=API_PREFIX)
+    app.include_router(services.router, prefix=API_PREFIX)
     app.add_exception_handler(QuoteFlowError, quoteflow_error_handler)  # type: ignore[arg-type]
     app.add_exception_handler(
         RequestValidationError,

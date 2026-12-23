@@ -208,3 +208,23 @@ def client_record(client: Client) -> dict[str, Any]:
         "notes": client.notes,
         "created_at": client.created_at,
     }
+
+
+def json_number(value: Decimal) -> int | float:
+    """Decimal -> JSON number as Node serialises it (2, not 2.0)."""
+    return int(value) if value == value.to_integral_value() else float(value)
+
+
+def service_record(service: RateCardService) -> dict[str, Any]:
+    """Service as Node's RateCardService JSON: same keys, same order."""
+    return {
+        "service_id": service.service_id,
+        "service_name": service.service_name,
+        "category": service.category,
+        "unit": service.unit,
+        "base_rate_usd": json_number(service.base_rate_usd),
+        "min_units": json_number(service.min_units),
+        "tax_rate_pct": json_number(service.tax_rate_pct),
+        "default_duration_hrs": json_number(service.default_duration_hrs),
+        "active": service.active,
+    }

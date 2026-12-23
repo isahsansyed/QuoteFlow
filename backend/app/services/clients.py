@@ -7,7 +7,6 @@ Sheets-sync reporting. Errors carry Node's exact messages and shapes.
 
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
-from decimal import Decimal
 from typing import Any
 
 from app.core.clock import now_iso
@@ -21,6 +20,7 @@ from app.domain.models import (
     QuoteStatus,
     RateCardService,
     client_record,
+    json_number,
 )
 from app.repositories.base import (
     BookingRepository,
@@ -35,11 +35,6 @@ SHEETS_SKIPPED_NOTICE = (
 SHEETS_UNAVAILABLE_ERROR = (
     "Google Sheets sync is not available in the Python backend yet."
 )
-
-
-def _json_number(value: Decimal) -> int | float:
-    """Decimal -> JSON number as Node serialises it (2, not 2.0)."""
-    return int(value) if value == value.to_integral_value() else float(value)
 
 
 def _is_expired(valid_until: str) -> bool:
@@ -176,12 +171,12 @@ class ClientService:
             "created_at": quote.created_at,
             "client_id": quote.client_id,
             "service_id": quote.service_id,
-            "units": _json_number(quote.units),
-            "discount_pct": _json_number(quote.discount_pct),
-            "market_adj_usd": _json_number(quote.market_adj_usd),
-            "subtotal_usd": _json_number(quote.subtotal_usd),
-            "tax_usd": _json_number(quote.tax_usd),
-            "total_usd": _json_number(quote.total_usd),
+            "units": json_number(quote.units),
+            "discount_pct": json_number(quote.discount_pct),
+            "market_adj_usd": json_number(quote.market_adj_usd),
+            "subtotal_usd": json_number(quote.subtotal_usd),
+            "tax_usd": json_number(quote.tax_usd),
+            "total_usd": json_number(quote.total_usd),
             "status": quote.status.value,
             "valid_until": quote.valid_until,
             "doc_url": quote.doc_url,
@@ -195,8 +190,8 @@ class ClientService:
             "client_email": client.email,
             "service_name": service.service_name if service else quote.service_id,
             "service_unit": service.unit if service else "unit",
-            "base_rate_usd": _json_number(service.base_rate_usd) if service else 0,
-            "tax_rate_pct": _json_number(service.tax_rate_pct) if service else 10,
+            "base_rate_usd": json_number(service.base_rate_usd) if service else 0,
+            "tax_rate_pct": json_number(service.tax_rate_pct) if service else 10,
             "is_expired": quote.status != QuoteStatus.APPROVED
             and _is_expired(quote.valid_until),
             "booking_id": linked.booking_id if linked else None,
@@ -224,7 +219,7 @@ class ClientService:
             "client_name": client.full_name,
             "client_company": client.company,
             "client_email": client.email,
-            "quote_total_usd": _json_number(quote.total_usd) if quote else None,
+            "quote_total_usd": json_number(quote.total_usd) if quote else None,
             "quote_status": quote.status.value if quote else None,
         }
 

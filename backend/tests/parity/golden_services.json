@@ -1,0 +1,1222 @@
+{
+  "_recorded_from": "Node backend (server.ts services routes), captured live 2026-12-22: demo DEMO_MODE=true; live DEMO_MODE=false with throwaway ADMIN_API_KEY, Sheets unconfigured. Services are read-only in Node (no POST/PATCH/DELETE routes).",
+  "demo": [
+    {
+      "name": "demo_list",
+      "request": {
+        "method": "GET",
+        "path": "/api/services",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "categories": [
+          "Automation",
+          "Consulting",
+          "Design",
+          "Development",
+          "Support"
+        ],
+        "services": [
+          {
+            "service_id": "SRV-01",
+            "service_name": "Full-Stack Web MVP",
+            "category": "Development",
+            "unit": "project",
+            "base_rate_usd": 2400,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 40,
+            "active": true
+          },
+          {
+            "service_id": "SRV-02",
+            "service_name": "AI Automation Workflow (n8n)",
+            "category": "Automation",
+            "unit": "project",
+            "base_rate_usd": 1200,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 16,
+            "active": true
+          },
+          {
+            "service_id": "SRV-03",
+            "service_name": "UI/UX Design System",
+            "category": "Design",
+            "unit": "screen_pack",
+            "base_rate_usd": 650,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 12,
+            "active": true
+          },
+          {
+            "service_id": "SRV-04",
+            "service_name": "API & Database Audit",
+            "category": "Consulting",
+            "unit": "hour",
+            "base_rate_usd": 95,
+            "min_units": 2,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 4,
+            "active": true
+          },
+          {
+            "service_id": "SRV-05",
+            "service_name": "Monthly Retainer Support",
+            "category": "Support",
+            "unit": "month",
+            "base_rate_usd": 800,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 10,
+            "active": true
+          },
+          {
+            "service_id": "SRV-06",
+            "service_name": "Legacy Monolith Migration Plan",
+            "category": "Consulting",
+            "unit": "project",
+            "base_rate_usd": 1850,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 24,
+            "active": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_search_name",
+      "request": {
+        "method": "GET",
+        "path": "/api/services?search=automation",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "categories": [
+          "Automation",
+          "Consulting",
+          "Design",
+          "Development",
+          "Support"
+        ],
+        "services": [
+          {
+            "service_id": "SRV-02",
+            "service_name": "AI Automation Workflow (n8n)",
+            "category": "Automation",
+            "unit": "project",
+            "base_rate_usd": 1200,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 16,
+            "active": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_search_id_upper",
+      "request": {
+        "method": "GET",
+        "path": "/api/services?search=SRV-0",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "categories": [
+          "Automation",
+          "Consulting",
+          "Design",
+          "Development",
+          "Support"
+        ],
+        "services": [
+          {
+            "service_id": "SRV-01",
+            "service_name": "Full-Stack Web MVP",
+            "category": "Development",
+            "unit": "project",
+            "base_rate_usd": 2400,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 40,
+            "active": true
+          },
+          {
+            "service_id": "SRV-02",
+            "service_name": "AI Automation Workflow (n8n)",
+            "category": "Automation",
+            "unit": "project",
+            "base_rate_usd": 1200,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 16,
+            "active": true
+          },
+          {
+            "service_id": "SRV-03",
+            "service_name": "UI/UX Design System",
+            "category": "Design",
+            "unit": "screen_pack",
+            "base_rate_usd": 650,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 12,
+            "active": true
+          },
+          {
+            "service_id": "SRV-04",
+            "service_name": "API & Database Audit",
+            "category": "Consulting",
+            "unit": "hour",
+            "base_rate_usd": 95,
+            "min_units": 2,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 4,
+            "active": true
+          },
+          {
+            "service_id": "SRV-05",
+            "service_name": "Monthly Retainer Support",
+            "category": "Support",
+            "unit": "month",
+            "base_rate_usd": 800,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 10,
+            "active": true
+          },
+          {
+            "service_id": "SRV-06",
+            "service_name": "Legacy Monolith Migration Plan",
+            "category": "Consulting",
+            "unit": "project",
+            "base_rate_usd": 1850,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 24,
+            "active": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_search_category_text",
+      "request": {
+        "method": "GET",
+        "path": "/api/services?search=consulting",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "categories": [
+          "Automation",
+          "Consulting",
+          "Design",
+          "Development",
+          "Support"
+        ],
+        "services": [
+          {
+            "service_id": "SRV-04",
+            "service_name": "API & Database Audit",
+            "category": "Consulting",
+            "unit": "hour",
+            "base_rate_usd": 95,
+            "min_units": 2,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 4,
+            "active": true
+          },
+          {
+            "service_id": "SRV-06",
+            "service_name": "Legacy Monolith Migration Plan",
+            "category": "Consulting",
+            "unit": "project",
+            "base_rate_usd": 1850,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 24,
+            "active": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_search_trim_case",
+      "request": {
+        "method": "GET",
+        "path": "/api/services?search=%20RETAINER%20",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "categories": [
+          "Automation",
+          "Consulting",
+          "Design",
+          "Development",
+          "Support"
+        ],
+        "services": [
+          {
+            "service_id": "SRV-05",
+            "service_name": "Monthly Retainer Support",
+            "category": "Support",
+            "unit": "month",
+            "base_rate_usd": 800,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 10,
+            "active": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_search_no_match",
+      "request": {
+        "method": "GET",
+        "path": "/api/services?search=zzzz",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "categories": [
+          "Automation",
+          "Consulting",
+          "Design",
+          "Development",
+          "Support"
+        ],
+        "services": []
+      }
+    },
+    {
+      "name": "demo_category_exact",
+      "request": {
+        "method": "GET",
+        "path": "/api/services?category=Automation",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "categories": [
+          "Automation",
+          "Consulting",
+          "Design",
+          "Development",
+          "Support"
+        ],
+        "services": [
+          {
+            "service_id": "SRV-02",
+            "service_name": "AI Automation Workflow (n8n)",
+            "category": "Automation",
+            "unit": "project",
+            "base_rate_usd": 1200,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 16,
+            "active": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_category_lower",
+      "request": {
+        "method": "GET",
+        "path": "/api/services?category=automation",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "categories": [
+          "Automation",
+          "Consulting",
+          "Design",
+          "Development",
+          "Support"
+        ],
+        "services": [
+          {
+            "service_id": "SRV-02",
+            "service_name": "AI Automation Workflow (n8n)",
+            "category": "Automation",
+            "unit": "project",
+            "base_rate_usd": 1200,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 16,
+            "active": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_category_all",
+      "request": {
+        "method": "GET",
+        "path": "/api/services?category=all",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "categories": [
+          "Automation",
+          "Consulting",
+          "Design",
+          "Development",
+          "Support"
+        ],
+        "services": [
+          {
+            "service_id": "SRV-01",
+            "service_name": "Full-Stack Web MVP",
+            "category": "Development",
+            "unit": "project",
+            "base_rate_usd": 2400,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 40,
+            "active": true
+          },
+          {
+            "service_id": "SRV-02",
+            "service_name": "AI Automation Workflow (n8n)",
+            "category": "Automation",
+            "unit": "project",
+            "base_rate_usd": 1200,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 16,
+            "active": true
+          },
+          {
+            "service_id": "SRV-03",
+            "service_name": "UI/UX Design System",
+            "category": "Design",
+            "unit": "screen_pack",
+            "base_rate_usd": 650,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 12,
+            "active": true
+          },
+          {
+            "service_id": "SRV-04",
+            "service_name": "API & Database Audit",
+            "category": "Consulting",
+            "unit": "hour",
+            "base_rate_usd": 95,
+            "min_units": 2,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 4,
+            "active": true
+          },
+          {
+            "service_id": "SRV-05",
+            "service_name": "Monthly Retainer Support",
+            "category": "Support",
+            "unit": "month",
+            "base_rate_usd": 800,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 10,
+            "active": true
+          },
+          {
+            "service_id": "SRV-06",
+            "service_name": "Legacy Monolith Migration Plan",
+            "category": "Consulting",
+            "unit": "project",
+            "base_rate_usd": 1850,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 24,
+            "active": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_category_all_upper",
+      "request": {
+        "method": "GET",
+        "path": "/api/services?category=ALL",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "categories": [
+          "Automation",
+          "Consulting",
+          "Design",
+          "Development",
+          "Support"
+        ],
+        "services": []
+      }
+    },
+    {
+      "name": "demo_category_missing",
+      "request": {
+        "method": "GET",
+        "path": "/api/services?category=Nope",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "categories": [
+          "Automation",
+          "Consulting",
+          "Design",
+          "Development",
+          "Support"
+        ],
+        "services": []
+      }
+    },
+    {
+      "name": "demo_status_active",
+      "request": {
+        "method": "GET",
+        "path": "/api/services?status=active",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "categories": [
+          "Automation",
+          "Consulting",
+          "Design",
+          "Development",
+          "Support"
+        ],
+        "services": [
+          {
+            "service_id": "SRV-01",
+            "service_name": "Full-Stack Web MVP",
+            "category": "Development",
+            "unit": "project",
+            "base_rate_usd": 2400,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 40,
+            "active": true
+          },
+          {
+            "service_id": "SRV-02",
+            "service_name": "AI Automation Workflow (n8n)",
+            "category": "Automation",
+            "unit": "project",
+            "base_rate_usd": 1200,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 16,
+            "active": true
+          },
+          {
+            "service_id": "SRV-03",
+            "service_name": "UI/UX Design System",
+            "category": "Design",
+            "unit": "screen_pack",
+            "base_rate_usd": 650,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 12,
+            "active": true
+          },
+          {
+            "service_id": "SRV-04",
+            "service_name": "API & Database Audit",
+            "category": "Consulting",
+            "unit": "hour",
+            "base_rate_usd": 95,
+            "min_units": 2,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 4,
+            "active": true
+          },
+          {
+            "service_id": "SRV-05",
+            "service_name": "Monthly Retainer Support",
+            "category": "Support",
+            "unit": "month",
+            "base_rate_usd": 800,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 10,
+            "active": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_status_inactive",
+      "request": {
+        "method": "GET",
+        "path": "/api/services?status=inactive",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "categories": [
+          "Automation",
+          "Consulting",
+          "Design",
+          "Development",
+          "Support"
+        ],
+        "services": [
+          {
+            "service_id": "SRV-06",
+            "service_name": "Legacy Monolith Migration Plan",
+            "category": "Consulting",
+            "unit": "project",
+            "base_rate_usd": 1850,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 24,
+            "active": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_status_bogus",
+      "request": {
+        "method": "GET",
+        "path": "/api/services?status=bogus",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "categories": [
+          "Automation",
+          "Consulting",
+          "Design",
+          "Development",
+          "Support"
+        ],
+        "services": [
+          {
+            "service_id": "SRV-01",
+            "service_name": "Full-Stack Web MVP",
+            "category": "Development",
+            "unit": "project",
+            "base_rate_usd": 2400,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 40,
+            "active": true
+          },
+          {
+            "service_id": "SRV-02",
+            "service_name": "AI Automation Workflow (n8n)",
+            "category": "Automation",
+            "unit": "project",
+            "base_rate_usd": 1200,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 16,
+            "active": true
+          },
+          {
+            "service_id": "SRV-03",
+            "service_name": "UI/UX Design System",
+            "category": "Design",
+            "unit": "screen_pack",
+            "base_rate_usd": 650,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 12,
+            "active": true
+          },
+          {
+            "service_id": "SRV-04",
+            "service_name": "API & Database Audit",
+            "category": "Consulting",
+            "unit": "hour",
+            "base_rate_usd": 95,
+            "min_units": 2,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 4,
+            "active": true
+          },
+          {
+            "service_id": "SRV-05",
+            "service_name": "Monthly Retainer Support",
+            "category": "Support",
+            "unit": "month",
+            "base_rate_usd": 800,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 10,
+            "active": true
+          },
+          {
+            "service_id": "SRV-06",
+            "service_name": "Legacy Monolith Migration Plan",
+            "category": "Consulting",
+            "unit": "project",
+            "base_rate_usd": 1850,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 24,
+            "active": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_status_upper",
+      "request": {
+        "method": "GET",
+        "path": "/api/services?status=ACTIVE",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "categories": [
+          "Automation",
+          "Consulting",
+          "Design",
+          "Development",
+          "Support"
+        ],
+        "services": [
+          {
+            "service_id": "SRV-01",
+            "service_name": "Full-Stack Web MVP",
+            "category": "Development",
+            "unit": "project",
+            "base_rate_usd": 2400,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 40,
+            "active": true
+          },
+          {
+            "service_id": "SRV-02",
+            "service_name": "AI Automation Workflow (n8n)",
+            "category": "Automation",
+            "unit": "project",
+            "base_rate_usd": 1200,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 16,
+            "active": true
+          },
+          {
+            "service_id": "SRV-03",
+            "service_name": "UI/UX Design System",
+            "category": "Design",
+            "unit": "screen_pack",
+            "base_rate_usd": 650,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 12,
+            "active": true
+          },
+          {
+            "service_id": "SRV-04",
+            "service_name": "API & Database Audit",
+            "category": "Consulting",
+            "unit": "hour",
+            "base_rate_usd": 95,
+            "min_units": 2,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 4,
+            "active": true
+          },
+          {
+            "service_id": "SRV-05",
+            "service_name": "Monthly Retainer Support",
+            "category": "Support",
+            "unit": "month",
+            "base_rate_usd": 800,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 10,
+            "active": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_combined_filters",
+      "request": {
+        "method": "GET",
+        "path": "/api/services?search=ai&category=Automation&status=active",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "categories": [
+          "Automation",
+          "Consulting",
+          "Design",
+          "Development",
+          "Support"
+        ],
+        "services": [
+          {
+            "service_id": "SRV-02",
+            "service_name": "AI Automation Workflow (n8n)",
+            "category": "Automation",
+            "unit": "project",
+            "base_rate_usd": 1200,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 16,
+            "active": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_get_one",
+      "request": {
+        "method": "GET",
+        "path": "/api/services/SRV-02",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "service": {
+          "service_id": "SRV-02",
+          "service_name": "AI Automation Workflow (n8n)",
+          "category": "Automation",
+          "unit": "project",
+          "base_rate_usd": 1200,
+          "min_units": 1,
+          "tax_rate_pct": 10,
+          "default_duration_hrs": 16,
+          "active": true
+        }
+      }
+    },
+    {
+      "name": "demo_get_lowercase_id",
+      "request": {
+        "method": "GET",
+        "path": "/api/services/srv-02",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "service": {
+          "service_id": "SRV-02",
+          "service_name": "AI Automation Workflow (n8n)",
+          "category": "Automation",
+          "unit": "project",
+          "base_rate_usd": 1200,
+          "min_units": 1,
+          "tax_rate_pct": 10,
+          "default_duration_hrs": 16,
+          "active": true
+        }
+      }
+    },
+    {
+      "name": "demo_get_inactive",
+      "request": {
+        "method": "GET",
+        "path": "/api/services/SRV-06",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "service": {
+          "service_id": "SRV-06",
+          "service_name": "Legacy Monolith Migration Plan",
+          "category": "Consulting",
+          "unit": "project",
+          "base_rate_usd": 1850,
+          "min_units": 1,
+          "tax_rate_pct": 10,
+          "default_duration_hrs": 24,
+          "active": false
+        }
+      }
+    },
+    {
+      "name": "demo_get_missing",
+      "request": {
+        "method": "GET",
+        "path": "/api/services/SRV-99",
+        "body": null
+      },
+      "status": 404,
+      "body": {
+        "ok": false,
+        "error": "Service \"SRV-99\" not found."
+      }
+    },
+    {
+      "name": "demo_get_missing_text",
+      "request": {
+        "method": "GET",
+        "path": "/api/services/nope",
+        "body": null
+      },
+      "status": 404,
+      "body": {
+        "ok": false,
+        "error": "Service \"nope\" not found."
+      }
+    }
+  ],
+  "live": [
+    {
+      "name": "live_list_with_key",
+      "request": {
+        "method": "GET",
+        "path": "/api/services",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "categories": [
+          "Automation",
+          "Consulting",
+          "Design",
+          "Development",
+          "Support"
+        ],
+        "services": [
+          {
+            "service_id": "SRV-01",
+            "service_name": "Full-Stack Web MVP",
+            "category": "Development",
+            "unit": "project",
+            "base_rate_usd": 2400,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 40,
+            "active": true
+          },
+          {
+            "service_id": "SRV-02",
+            "service_name": "AI Automation Workflow (n8n)",
+            "category": "Automation",
+            "unit": "project",
+            "base_rate_usd": 1200,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 16,
+            "active": true
+          },
+          {
+            "service_id": "SRV-03",
+            "service_name": "UI/UX Design System",
+            "category": "Design",
+            "unit": "screen_pack",
+            "base_rate_usd": 650,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 12,
+            "active": true
+          },
+          {
+            "service_id": "SRV-04",
+            "service_name": "API & Database Audit",
+            "category": "Consulting",
+            "unit": "hour",
+            "base_rate_usd": 95,
+            "min_units": 2,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 4,
+            "active": true
+          },
+          {
+            "service_id": "SRV-05",
+            "service_name": "Monthly Retainer Support",
+            "category": "Support",
+            "unit": "month",
+            "base_rate_usd": 800,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 10,
+            "active": true
+          },
+          {
+            "service_id": "SRV-06",
+            "service_name": "Legacy Monolith Migration Plan",
+            "category": "Consulting",
+            "unit": "project",
+            "base_rate_usd": 1850,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 24,
+            "active": false
+          }
+        ]
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_get_with_key",
+      "request": {
+        "method": "GET",
+        "path": "/api/services/SRV-01",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "service": {
+          "service_id": "SRV-01",
+          "service_name": "Full-Stack Web MVP",
+          "category": "Development",
+          "unit": "project",
+          "base_rate_usd": 2400,
+          "min_units": 1,
+          "tax_rate_pct": 10,
+          "default_duration_hrs": 40,
+          "active": true
+        }
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_get_missing_with_key",
+      "request": {
+        "method": "GET",
+        "path": "/api/services/SRV-99",
+        "body": null
+      },
+      "status": 404,
+      "body": {
+        "ok": false,
+        "error": "Service \"SRV-99\" not found."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_list_no_key",
+      "request": {
+        "method": "GET",
+        "path": "/api/services",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "categories": [
+          "Automation",
+          "Consulting",
+          "Design",
+          "Development",
+          "Support"
+        ],
+        "services": [
+          {
+            "service_id": "SRV-01",
+            "service_name": "Full-Stack Web MVP",
+            "category": "Development",
+            "unit": "project",
+            "base_rate_usd": 2400,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 40,
+            "active": true
+          },
+          {
+            "service_id": "SRV-02",
+            "service_name": "AI Automation Workflow (n8n)",
+            "category": "Automation",
+            "unit": "project",
+            "base_rate_usd": 1200,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 16,
+            "active": true
+          },
+          {
+            "service_id": "SRV-03",
+            "service_name": "UI/UX Design System",
+            "category": "Design",
+            "unit": "screen_pack",
+            "base_rate_usd": 650,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 12,
+            "active": true
+          },
+          {
+            "service_id": "SRV-04",
+            "service_name": "API & Database Audit",
+            "category": "Consulting",
+            "unit": "hour",
+            "base_rate_usd": 95,
+            "min_units": 2,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 4,
+            "active": true
+          },
+          {
+            "service_id": "SRV-05",
+            "service_name": "Monthly Retainer Support",
+            "category": "Support",
+            "unit": "month",
+            "base_rate_usd": 800,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 10,
+            "active": true
+          },
+          {
+            "service_id": "SRV-06",
+            "service_name": "Legacy Monolith Migration Plan",
+            "category": "Consulting",
+            "unit": "project",
+            "base_rate_usd": 1850,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 24,
+            "active": false
+          }
+        ]
+      },
+      "auth": "none"
+    },
+    {
+      "name": "live_list_wrong_key",
+      "request": {
+        "method": "GET",
+        "path": "/api/services",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "categories": [
+          "Automation",
+          "Consulting",
+          "Design",
+          "Development",
+          "Support"
+        ],
+        "services": [
+          {
+            "service_id": "SRV-01",
+            "service_name": "Full-Stack Web MVP",
+            "category": "Development",
+            "unit": "project",
+            "base_rate_usd": 2400,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 40,
+            "active": true
+          },
+          {
+            "service_id": "SRV-02",
+            "service_name": "AI Automation Workflow (n8n)",
+            "category": "Automation",
+            "unit": "project",
+            "base_rate_usd": 1200,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 16,
+            "active": true
+          },
+          {
+            "service_id": "SRV-03",
+            "service_name": "UI/UX Design System",
+            "category": "Design",
+            "unit": "screen_pack",
+            "base_rate_usd": 650,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 12,
+            "active": true
+          },
+          {
+            "service_id": "SRV-04",
+            "service_name": "API & Database Audit",
+            "category": "Consulting",
+            "unit": "hour",
+            "base_rate_usd": 95,
+            "min_units": 2,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 4,
+            "active": true
+          },
+          {
+            "service_id": "SRV-05",
+            "service_name": "Monthly Retainer Support",
+            "category": "Support",
+            "unit": "month",
+            "base_rate_usd": 800,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 10,
+            "active": true
+          },
+          {
+            "service_id": "SRV-06",
+            "service_name": "Legacy Monolith Migration Plan",
+            "category": "Consulting",
+            "unit": "project",
+            "base_rate_usd": 1850,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 24,
+            "active": false
+          }
+        ]
+      },
+      "auth": "wrong"
+    }
+  ]
+}
