@@ -6,10 +6,9 @@ Sheets-sync reporting. Errors carry Node's exact messages and shapes.
 """
 
 from dataclasses import dataclass, replace
-from datetime import UTC, datetime
 from typing import Any
 
-from app.core.clock import now_iso
+from app.core.clock import is_expired, now_iso
 from app.core.exceptions import ConflictError, NotFoundError
 from app.domain.models import (
     Booking,
@@ -21,6 +20,7 @@ from app.domain.models import (
     RateCardService,
     client_record,
     json_number,
+    quote_record,
 )
 from app.repositories.base import (
     BookingRepository,
@@ -28,26 +28,11 @@ from app.repositories.base import (
     QuoteRepository,
     ServiceRepository,
 )
+from app.services.sheets import SHEETS_UNAVAILABLE_ERROR, sheets_sync_body
 
 SHEETS_SKIPPED_NOTICE = (
     "Saved to local store. Configure Google Sheets credentials for live persistence."
 )
-SHEETS_UNAVAILABLE_ERROR = (
-    "Google Sheets sync is not available in the Python backend yet."
-)
-
-
-def _is_expired(valid_until: str) -> bool:
-    """Node isDateExpired: date-only values expire at end of day UTC."""
-    try:
-        parsed = datetime.fromisoformat(valid_until.replace("Z", "+00:00"))
-    except ValueError:
-        return False
-    if len(valid_until) == 10:
-        parsed = parsed.replace(hour=23, minute=59, second=59, tzinfo=UTC)
-    elif parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=UTC)
-    return parsed < datetime.now(UTC)
 
 
 @dataclass(frozen=True)
@@ -67,12 +52,12 @@ def _sheets_sync(sheets_configured: bool, *, created: bool) -> SheetsSync:
     """
     if not sheets_configured:
         return SheetsSync(
-            body={"ok": True, "synced": False, "skipped": True},
+            body=sheets_sync_body(False),
             notice=SHEETS_SKIPPED_NOTICE if created else None,
         )
     verb = "write" if created else "update"
     return SheetsSync(
-        body={"ok": False, "synced": False, "error": SHEETS_UNAVAILABLE_ERROR},
+        body=sheets_sync_body(True),
         notice=f"Saved locally, but Google Sheets {verb} FAILED: "
         f"{SHEETS_UNAVAILABLE_ERROR}",
     )
@@ -167,24 +152,7 @@ class ClientService:
         service = services.get(quote.service_id)
         linked = next((b for b in bookings if b.quote_id == quote.quote_id), None)
         return {
-            "quote_id": quote.quote_id,
-            "created_at": quote.created_at,
-            "client_id": quote.client_id,
-            "service_id": quote.service_id,
-            "units": json_number(quote.units),
-            "discount_pct": json_number(quote.discount_pct),
-            "market_adj_usd": json_number(quote.market_adj_usd),
-            "subtotal_usd": json_number(quote.subtotal_usd),
-            "tax_usd": json_number(quote.tax_usd),
-            "total_usd": json_number(quote.total_usd),
-            "status": quote.status.value,
-            "valid_until": quote.valid_until,
-            "doc_url": quote.doc_url,
-            "notes": quote.notes,
-            **({"market_notes": quote.market_notes} if quote.market_notes else {}),
-            **({"sent_at": quote.sent_at} if quote.sent_at else {}),
-            **({"approved_at": quote.approved_at} if quote.approved_at else {}),
-            "execution_mode": quote.execution_mode.value,
+            **quote_record(quote),
             "client_name": client.full_name,
             "client_company": client.company,
             "client_email": client.email,
@@ -193,7 +161,7 @@ class ClientService:
             "base_rate_usd": json_number(service.base_rate_usd) if service else 0,
             "tax_rate_pct": json_number(service.tax_rate_pct) if service else 10,
             "is_expired": quote.status != QuoteStatus.APPROVED
-            and _is_expired(quote.valid_until),
+            and is_expired(quote.valid_until),
             "booking_id": linked.booking_id if linked else None,
         }
 

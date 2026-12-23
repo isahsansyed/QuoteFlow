@@ -1,0 +1,2296 @@
+{
+  "_recorded_from": "Node backend (server.ts quotes routes), captured live 2026-12-22: demo DEMO_MODE=true; live DEMO_MODE=false with throwaway ADMIN_API_KEY, Sheets/n8n unconfigured. Generated created_at/sent_at/approved_at of new quotes normalised to <timestamp> (shape asserted).",
+  "demo": [
+    {
+      "name": "demo_list",
+      "request": {
+        "method": "GET",
+        "path": "/api/quotes",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "quotes": [
+          {
+            "quote_id": "QT-2026-001",
+            "created_at": "2026-09-18T14:00:00.000Z",
+            "client_id": "CLI-001",
+            "service_id": "SRV-02",
+            "units": 2,
+            "discount_pct": 5,
+            "market_adj_usd": 150,
+            "subtotal_usd": 2422.5,
+            "tax_usd": 242.25,
+            "total_usd": 2664.75,
+            "status": "Approved",
+            "valid_until": "2026-10-18",
+            "doc_url": "",
+            "notes": "Two end-to-end n8n intake workflows with Sheets sync.",
+            "sent_at": "2026-09-19T10:00:00.000Z",
+            "approved_at": "2026-09-22T16:45:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
+            "service_name": "AI Automation Workflow (n8n)",
+            "service_unit": "project",
+            "base_rate_usd": 1200,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": "BK-2026-001"
+          },
+          {
+            "quote_id": "QT-2026-002",
+            "created_at": "2026-10-12T10:30:00.000Z",
+            "client_id": "CLI-002",
+            "service_id": "SRV-01",
+            "units": 1,
+            "discount_pct": 0,
+            "market_adj_usd": 350,
+            "subtotal_usd": 2750,
+            "tax_usd": 275,
+            "total_usd": 3025,
+            "status": "Approved",
+            "valid_until": "2026-11-12",
+            "doc_url": "",
+            "notes": "Full-Stack clinical scheduling MVP with FastAPI proxy and role audit logs.",
+            "sent_at": "2026-10-13T09:00:00.000Z",
+            "approved_at": "2026-10-16T18:20:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Marcus Chen",
+            "client_company": "Veridian Health Systems",
+            "client_email": "m.chen@veridianhealth.example",
+            "service_name": "Full-Stack Web MVP",
+            "service_unit": "project",
+            "base_rate_usd": 2400,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": null
+          },
+          {
+            "quote_id": "QT-2026-003",
+            "created_at": "2026-11-04T16:15:00.000Z",
+            "client_id": "CLI-004",
+            "service_id": "SRV-05",
+            "units": 3,
+            "discount_pct": 10,
+            "market_adj_usd": 0,
+            "subtotal_usd": 2160,
+            "tax_usd": 216,
+            "total_usd": 2376,
+            "status": "Approved",
+            "valid_until": "2026-12-04",
+            "doc_url": "",
+            "notes": "Quarterly retainer package (3 months) with 10% prepaid commitment discount.",
+            "sent_at": "2026-11-05T11:10:00.000Z",
+            "approved_at": "2026-11-07T14:30:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Devon Brooks",
+            "client_company": "Cinder Analytics",
+            "client_email": "devon@cinderanalytics.example",
+            "service_name": "Monthly Retainer Support",
+            "service_unit": "month",
+            "base_rate_usd": 800,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": "BK-2026-003"
+          },
+          {
+            "quote_id": "QT-2026-004",
+            "created_at": "2026-11-19T12:00:00.000Z",
+            "client_id": "CLI-003",
+            "service_id": "SRV-03",
+            "units": 2,
+            "discount_pct": 0,
+            "market_adj_usd": 100,
+            "subtotal_usd": 1400,
+            "tax_usd": 140,
+            "total_usd": 1540,
+            "status": "Sent",
+            "valid_until": "2026-12-10",
+            "doc_url": "",
+            "notes": "2 screen packs covering dark/light design tokens and component library.",
+            "sent_at": "2026-11-20T08:45:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Hannah Lindqvist",
+            "client_company": "Klara Studio AB",
+            "client_email": "hannah@klarastudio.example",
+            "service_name": "UI/UX Design System",
+            "service_unit": "screen_pack",
+            "base_rate_usd": 650,
+            "tax_rate_pct": 10,
+            "is_expired": true,
+            "booking_id": null
+          },
+          {
+            "quote_id": "QT-2026-005",
+            "created_at": "2026-12-09T15:20:00.000Z",
+            "client_id": "CLI-005",
+            "service_id": "SRV-01",
+            "units": 1,
+            "discount_pct": 5,
+            "market_adj_usd": 200,
+            "subtotal_usd": 2470,
+            "tax_usd": 247,
+            "total_usd": 2717,
+            "status": "Sent",
+            "valid_until": "2027-01-08",
+            "doc_url": "",
+            "notes": "Vendor onboarding MVP with quote calculator and automated email flow.",
+            "sent_at": "2026-12-10T11:00:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Priya Nair",
+            "client_company": "Solstice Commerce",
+            "client_email": "priya@solsticecommerce.example",
+            "service_name": "Full-Stack Web MVP",
+            "service_unit": "project",
+            "base_rate_usd": 2400,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": "BK-2026-002"
+          },
+          {
+            "quote_id": "QT-2026-006",
+            "created_at": "2026-12-17T09:45:00.000Z",
+            "client_id": "CLI-002",
+            "service_id": "SRV-04",
+            "units": 6,
+            "discount_pct": 0,
+            "market_adj_usd": 0,
+            "subtotal_usd": 570,
+            "tax_usd": 57,
+            "total_usd": 627,
+            "status": "Draft",
+            "valid_until": "2027-01-16",
+            "doc_url": "",
+            "notes": "6-hour PostgreSQL query indexing and REST API latency audit.",
+            "execution_mode": "demo",
+            "client_name": "Marcus Chen",
+            "client_company": "Veridian Health Systems",
+            "client_email": "m.chen@veridianhealth.example",
+            "service_name": "API & Database Audit",
+            "service_unit": "hour",
+            "base_rate_usd": 95,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_list_search_client",
+      "request": {
+        "method": "GET",
+        "path": "/api/quotes?search=elena",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "quotes": [
+          {
+            "quote_id": "QT-2026-001",
+            "created_at": "2026-09-18T14:00:00.000Z",
+            "client_id": "CLI-001",
+            "service_id": "SRV-02",
+            "units": 2,
+            "discount_pct": 5,
+            "market_adj_usd": 150,
+            "subtotal_usd": 2422.5,
+            "tax_usd": 242.25,
+            "total_usd": 2664.75,
+            "status": "Approved",
+            "valid_until": "2026-10-18",
+            "doc_url": "",
+            "notes": "Two end-to-end n8n intake workflows with Sheets sync.",
+            "sent_at": "2026-09-19T10:00:00.000Z",
+            "approved_at": "2026-09-22T16:45:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
+            "service_name": "AI Automation Workflow (n8n)",
+            "service_unit": "project",
+            "base_rate_usd": 1200,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": "BK-2026-001"
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_list_search_service",
+      "request": {
+        "method": "GET",
+        "path": "/api/quotes?search=automation",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "quotes": [
+          {
+            "quote_id": "QT-2026-001",
+            "created_at": "2026-09-18T14:00:00.000Z",
+            "client_id": "CLI-001",
+            "service_id": "SRV-02",
+            "units": 2,
+            "discount_pct": 5,
+            "market_adj_usd": 150,
+            "subtotal_usd": 2422.5,
+            "tax_usd": 242.25,
+            "total_usd": 2664.75,
+            "status": "Approved",
+            "valid_until": "2026-10-18",
+            "doc_url": "",
+            "notes": "Two end-to-end n8n intake workflows with Sheets sync.",
+            "sent_at": "2026-09-19T10:00:00.000Z",
+            "approved_at": "2026-09-22T16:45:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
+            "service_name": "AI Automation Workflow (n8n)",
+            "service_unit": "project",
+            "base_rate_usd": 1200,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": "BK-2026-001"
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_list_status_sent",
+      "request": {
+        "method": "GET",
+        "path": "/api/quotes?status=Sent",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "quotes": [
+          {
+            "quote_id": "QT-2026-004",
+            "created_at": "2026-11-19T12:00:00.000Z",
+            "client_id": "CLI-003",
+            "service_id": "SRV-03",
+            "units": 2,
+            "discount_pct": 0,
+            "market_adj_usd": 100,
+            "subtotal_usd": 1400,
+            "tax_usd": 140,
+            "total_usd": 1540,
+            "status": "Sent",
+            "valid_until": "2026-12-10",
+            "doc_url": "",
+            "notes": "2 screen packs covering dark/light design tokens and component library.",
+            "sent_at": "2026-11-20T08:45:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Hannah Lindqvist",
+            "client_company": "Klara Studio AB",
+            "client_email": "hannah@klarastudio.example",
+            "service_name": "UI/UX Design System",
+            "service_unit": "screen_pack",
+            "base_rate_usd": 650,
+            "tax_rate_pct": 10,
+            "is_expired": true,
+            "booking_id": null
+          },
+          {
+            "quote_id": "QT-2026-005",
+            "created_at": "2026-12-09T15:20:00.000Z",
+            "client_id": "CLI-005",
+            "service_id": "SRV-01",
+            "units": 1,
+            "discount_pct": 5,
+            "market_adj_usd": 200,
+            "subtotal_usd": 2470,
+            "tax_usd": 247,
+            "total_usd": 2717,
+            "status": "Sent",
+            "valid_until": "2027-01-08",
+            "doc_url": "",
+            "notes": "Vendor onboarding MVP with quote calculator and automated email flow.",
+            "sent_at": "2026-12-10T11:00:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Priya Nair",
+            "client_company": "Solstice Commerce",
+            "client_email": "priya@solsticecommerce.example",
+            "service_name": "Full-Stack Web MVP",
+            "service_unit": "project",
+            "base_rate_usd": 2400,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": "BK-2026-002"
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_list_status_bogus",
+      "request": {
+        "method": "GET",
+        "path": "/api/quotes?status=bogus",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "quotes": [
+          {
+            "quote_id": "QT-2026-001",
+            "created_at": "2026-09-18T14:00:00.000Z",
+            "client_id": "CLI-001",
+            "service_id": "SRV-02",
+            "units": 2,
+            "discount_pct": 5,
+            "market_adj_usd": 150,
+            "subtotal_usd": 2422.5,
+            "tax_usd": 242.25,
+            "total_usd": 2664.75,
+            "status": "Approved",
+            "valid_until": "2026-10-18",
+            "doc_url": "",
+            "notes": "Two end-to-end n8n intake workflows with Sheets sync.",
+            "sent_at": "2026-09-19T10:00:00.000Z",
+            "approved_at": "2026-09-22T16:45:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
+            "service_name": "AI Automation Workflow (n8n)",
+            "service_unit": "project",
+            "base_rate_usd": 1200,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": "BK-2026-001"
+          },
+          {
+            "quote_id": "QT-2026-002",
+            "created_at": "2026-10-12T10:30:00.000Z",
+            "client_id": "CLI-002",
+            "service_id": "SRV-01",
+            "units": 1,
+            "discount_pct": 0,
+            "market_adj_usd": 350,
+            "subtotal_usd": 2750,
+            "tax_usd": 275,
+            "total_usd": 3025,
+            "status": "Approved",
+            "valid_until": "2026-11-12",
+            "doc_url": "",
+            "notes": "Full-Stack clinical scheduling MVP with FastAPI proxy and role audit logs.",
+            "sent_at": "2026-10-13T09:00:00.000Z",
+            "approved_at": "2026-10-16T18:20:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Marcus Chen",
+            "client_company": "Veridian Health Systems",
+            "client_email": "m.chen@veridianhealth.example",
+            "service_name": "Full-Stack Web MVP",
+            "service_unit": "project",
+            "base_rate_usd": 2400,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": null
+          },
+          {
+            "quote_id": "QT-2026-003",
+            "created_at": "2026-11-04T16:15:00.000Z",
+            "client_id": "CLI-004",
+            "service_id": "SRV-05",
+            "units": 3,
+            "discount_pct": 10,
+            "market_adj_usd": 0,
+            "subtotal_usd": 2160,
+            "tax_usd": 216,
+            "total_usd": 2376,
+            "status": "Approved",
+            "valid_until": "2026-12-04",
+            "doc_url": "",
+            "notes": "Quarterly retainer package (3 months) with 10% prepaid commitment discount.",
+            "sent_at": "2026-11-05T11:10:00.000Z",
+            "approved_at": "2026-11-07T14:30:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Devon Brooks",
+            "client_company": "Cinder Analytics",
+            "client_email": "devon@cinderanalytics.example",
+            "service_name": "Monthly Retainer Support",
+            "service_unit": "month",
+            "base_rate_usd": 800,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": "BK-2026-003"
+          },
+          {
+            "quote_id": "QT-2026-004",
+            "created_at": "2026-11-19T12:00:00.000Z",
+            "client_id": "CLI-003",
+            "service_id": "SRV-03",
+            "units": 2,
+            "discount_pct": 0,
+            "market_adj_usd": 100,
+            "subtotal_usd": 1400,
+            "tax_usd": 140,
+            "total_usd": 1540,
+            "status": "Sent",
+            "valid_until": "2026-12-10",
+            "doc_url": "",
+            "notes": "2 screen packs covering dark/light design tokens and component library.",
+            "sent_at": "2026-11-20T08:45:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Hannah Lindqvist",
+            "client_company": "Klara Studio AB",
+            "client_email": "hannah@klarastudio.example",
+            "service_name": "UI/UX Design System",
+            "service_unit": "screen_pack",
+            "base_rate_usd": 650,
+            "tax_rate_pct": 10,
+            "is_expired": true,
+            "booking_id": null
+          },
+          {
+            "quote_id": "QT-2026-005",
+            "created_at": "2026-12-09T15:20:00.000Z",
+            "client_id": "CLI-005",
+            "service_id": "SRV-01",
+            "units": 1,
+            "discount_pct": 5,
+            "market_adj_usd": 200,
+            "subtotal_usd": 2470,
+            "tax_usd": 247,
+            "total_usd": 2717,
+            "status": "Sent",
+            "valid_until": "2027-01-08",
+            "doc_url": "",
+            "notes": "Vendor onboarding MVP with quote calculator and automated email flow.",
+            "sent_at": "2026-12-10T11:00:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Priya Nair",
+            "client_company": "Solstice Commerce",
+            "client_email": "priya@solsticecommerce.example",
+            "service_name": "Full-Stack Web MVP",
+            "service_unit": "project",
+            "base_rate_usd": 2400,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": "BK-2026-002"
+          },
+          {
+            "quote_id": "QT-2026-006",
+            "created_at": "2026-12-17T09:45:00.000Z",
+            "client_id": "CLI-002",
+            "service_id": "SRV-04",
+            "units": 6,
+            "discount_pct": 0,
+            "market_adj_usd": 0,
+            "subtotal_usd": 570,
+            "tax_usd": 57,
+            "total_usd": 627,
+            "status": "Draft",
+            "valid_until": "2027-01-16",
+            "doc_url": "",
+            "notes": "6-hour PostgreSQL query indexing and REST API latency audit.",
+            "execution_mode": "demo",
+            "client_name": "Marcus Chen",
+            "client_company": "Veridian Health Systems",
+            "client_email": "m.chen@veridianhealth.example",
+            "service_name": "API & Database Audit",
+            "service_unit": "hour",
+            "base_rate_usd": 95,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_list_status_lowercase",
+      "request": {
+        "method": "GET",
+        "path": "/api/quotes?status=draft",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "quotes": [
+          {
+            "quote_id": "QT-2026-001",
+            "created_at": "2026-09-18T14:00:00.000Z",
+            "client_id": "CLI-001",
+            "service_id": "SRV-02",
+            "units": 2,
+            "discount_pct": 5,
+            "market_adj_usd": 150,
+            "subtotal_usd": 2422.5,
+            "tax_usd": 242.25,
+            "total_usd": 2664.75,
+            "status": "Approved",
+            "valid_until": "2026-10-18",
+            "doc_url": "",
+            "notes": "Two end-to-end n8n intake workflows with Sheets sync.",
+            "sent_at": "2026-09-19T10:00:00.000Z",
+            "approved_at": "2026-09-22T16:45:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
+            "service_name": "AI Automation Workflow (n8n)",
+            "service_unit": "project",
+            "base_rate_usd": 1200,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": "BK-2026-001"
+          },
+          {
+            "quote_id": "QT-2026-002",
+            "created_at": "2026-10-12T10:30:00.000Z",
+            "client_id": "CLI-002",
+            "service_id": "SRV-01",
+            "units": 1,
+            "discount_pct": 0,
+            "market_adj_usd": 350,
+            "subtotal_usd": 2750,
+            "tax_usd": 275,
+            "total_usd": 3025,
+            "status": "Approved",
+            "valid_until": "2026-11-12",
+            "doc_url": "",
+            "notes": "Full-Stack clinical scheduling MVP with FastAPI proxy and role audit logs.",
+            "sent_at": "2026-10-13T09:00:00.000Z",
+            "approved_at": "2026-10-16T18:20:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Marcus Chen",
+            "client_company": "Veridian Health Systems",
+            "client_email": "m.chen@veridianhealth.example",
+            "service_name": "Full-Stack Web MVP",
+            "service_unit": "project",
+            "base_rate_usd": 2400,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": null
+          },
+          {
+            "quote_id": "QT-2026-003",
+            "created_at": "2026-11-04T16:15:00.000Z",
+            "client_id": "CLI-004",
+            "service_id": "SRV-05",
+            "units": 3,
+            "discount_pct": 10,
+            "market_adj_usd": 0,
+            "subtotal_usd": 2160,
+            "tax_usd": 216,
+            "total_usd": 2376,
+            "status": "Approved",
+            "valid_until": "2026-12-04",
+            "doc_url": "",
+            "notes": "Quarterly retainer package (3 months) with 10% prepaid commitment discount.",
+            "sent_at": "2026-11-05T11:10:00.000Z",
+            "approved_at": "2026-11-07T14:30:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Devon Brooks",
+            "client_company": "Cinder Analytics",
+            "client_email": "devon@cinderanalytics.example",
+            "service_name": "Monthly Retainer Support",
+            "service_unit": "month",
+            "base_rate_usd": 800,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": "BK-2026-003"
+          },
+          {
+            "quote_id": "QT-2026-004",
+            "created_at": "2026-11-19T12:00:00.000Z",
+            "client_id": "CLI-003",
+            "service_id": "SRV-03",
+            "units": 2,
+            "discount_pct": 0,
+            "market_adj_usd": 100,
+            "subtotal_usd": 1400,
+            "tax_usd": 140,
+            "total_usd": 1540,
+            "status": "Sent",
+            "valid_until": "2026-12-10",
+            "doc_url": "",
+            "notes": "2 screen packs covering dark/light design tokens and component library.",
+            "sent_at": "2026-11-20T08:45:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Hannah Lindqvist",
+            "client_company": "Klara Studio AB",
+            "client_email": "hannah@klarastudio.example",
+            "service_name": "UI/UX Design System",
+            "service_unit": "screen_pack",
+            "base_rate_usd": 650,
+            "tax_rate_pct": 10,
+            "is_expired": true,
+            "booking_id": null
+          },
+          {
+            "quote_id": "QT-2026-005",
+            "created_at": "2026-12-09T15:20:00.000Z",
+            "client_id": "CLI-005",
+            "service_id": "SRV-01",
+            "units": 1,
+            "discount_pct": 5,
+            "market_adj_usd": 200,
+            "subtotal_usd": 2470,
+            "tax_usd": 247,
+            "total_usd": 2717,
+            "status": "Sent",
+            "valid_until": "2027-01-08",
+            "doc_url": "",
+            "notes": "Vendor onboarding MVP with quote calculator and automated email flow.",
+            "sent_at": "2026-12-10T11:00:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Priya Nair",
+            "client_company": "Solstice Commerce",
+            "client_email": "priya@solsticecommerce.example",
+            "service_name": "Full-Stack Web MVP",
+            "service_unit": "project",
+            "base_rate_usd": 2400,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": "BK-2026-002"
+          },
+          {
+            "quote_id": "QT-2026-006",
+            "created_at": "2026-12-17T09:45:00.000Z",
+            "client_id": "CLI-002",
+            "service_id": "SRV-04",
+            "units": 6,
+            "discount_pct": 0,
+            "market_adj_usd": 0,
+            "subtotal_usd": 570,
+            "tax_usd": 57,
+            "total_usd": 627,
+            "status": "Draft",
+            "valid_until": "2027-01-16",
+            "doc_url": "",
+            "notes": "6-hour PostgreSQL query indexing and REST API latency audit.",
+            "execution_mode": "demo",
+            "client_name": "Marcus Chen",
+            "client_company": "Veridian Health Systems",
+            "client_email": "m.chen@veridianhealth.example",
+            "service_name": "API & Database Audit",
+            "service_unit": "hour",
+            "base_rate_usd": 95,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_get_lowercase_id",
+      "request": {
+        "method": "GET",
+        "path": "/api/quotes/qt-2026-004",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "quote": {
+          "quote_id": "QT-2026-004",
+          "created_at": "2026-11-19T12:00:00.000Z",
+          "client_id": "CLI-003",
+          "service_id": "SRV-03",
+          "units": 2,
+          "discount_pct": 0,
+          "market_adj_usd": 100,
+          "subtotal_usd": 1400,
+          "tax_usd": 140,
+          "total_usd": 1540,
+          "status": "Sent",
+          "valid_until": "2026-12-10",
+          "doc_url": "",
+          "notes": "2 screen packs covering dark/light design tokens and component library.",
+          "sent_at": "2026-11-20T08:45:00.000Z",
+          "execution_mode": "demo",
+          "client_name": "Hannah Lindqvist",
+          "client_company": "Klara Studio AB",
+          "client_email": "hannah@klarastudio.example",
+          "service_name": "UI/UX Design System",
+          "service_unit": "screen_pack",
+          "base_rate_usd": 650,
+          "tax_rate_pct": 10,
+          "is_expired": true,
+          "booking_id": null
+        }
+      }
+    },
+    {
+      "name": "demo_get_missing",
+      "request": {
+        "method": "GET",
+        "path": "/api/quotes/QT-2026-999",
+        "body": null
+      },
+      "status": 404,
+      "body": {
+        "ok": false,
+        "error": "Quote \"QT-2026-999\" not found."
+      }
+    },
+    {
+      "name": "demo_calculate_ok",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes/calculate",
+        "body": {
+          "service_id": "SRV-02",
+          "units": 2,
+          "discount_pct": 10,
+          "market_adj_usd": 150
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "service": {
+          "service_id": "SRV-02",
+          "service_name": "AI Automation Workflow (n8n)",
+          "category": "Automation",
+          "unit": "project",
+          "base_rate_usd": 1200,
+          "min_units": 1,
+          "tax_rate_pct": 10,
+          "default_duration_hrs": 16,
+          "active": true
+        },
+        "calculation": {
+          "base_rate_usd": 1200,
+          "units": 2,
+          "base_amount_usd": 2400,
+          "market_adj_usd": 150,
+          "gross_usd": 2550,
+          "discount_pct": 10,
+          "discount_amt_usd": 255,
+          "subtotal_usd": 2295,
+          "tax_rate_pct": 10,
+          "tax_usd": 229.5,
+          "total_usd": 2524.5
+        }
+      }
+    },
+    {
+      "name": "demo_calculate_defaults",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes/calculate",
+        "body": {
+          "service_id": "srv-01",
+          "units": 1
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "service": {
+          "service_id": "SRV-01",
+          "service_name": "Full-Stack Web MVP",
+          "category": "Development",
+          "unit": "project",
+          "base_rate_usd": 2400,
+          "min_units": 1,
+          "tax_rate_pct": 10,
+          "default_duration_hrs": 40,
+          "active": true
+        },
+        "calculation": {
+          "base_rate_usd": 2400,
+          "units": 1,
+          "base_amount_usd": 2400,
+          "market_adj_usd": 0,
+          "gross_usd": 2400,
+          "discount_pct": 0,
+          "discount_amt_usd": 0,
+          "subtotal_usd": 2400,
+          "tax_rate_pct": 10,
+          "tax_usd": 240,
+          "total_usd": 2640
+        }
+      }
+    },
+    {
+      "name": "demo_calculate_inactive_service",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes/calculate",
+        "body": {
+          "service_id": "SRV-06",
+          "units": 1
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "service": {
+          "service_id": "SRV-06",
+          "service_name": "Legacy Monolith Migration Plan",
+          "category": "Consulting",
+          "unit": "project",
+          "base_rate_usd": 1850,
+          "min_units": 1,
+          "tax_rate_pct": 10,
+          "default_duration_hrs": 24,
+          "active": false
+        },
+        "calculation": {
+          "base_rate_usd": 1850,
+          "units": 1,
+          "base_amount_usd": 1850,
+          "market_adj_usd": 0,
+          "gross_usd": 1850,
+          "discount_pct": 0,
+          "discount_amt_usd": 0,
+          "subtotal_usd": 1850,
+          "tax_rate_pct": 10,
+          "tax_usd": 185,
+          "total_usd": 2035
+        }
+      }
+    },
+    {
+      "name": "demo_calculate_missing_service",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes/calculate",
+        "body": {
+          "service_id": "SRV-99",
+          "units": 1
+        }
+      },
+      "status": 404,
+      "body": {
+        "ok": false,
+        "error": "Service \"SRV-99\" not found."
+      }
+    },
+    {
+      "name": "demo_calculate_below_min_units",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes/calculate",
+        "body": {
+          "service_id": "SRV-04",
+          "units": 1
+        }
+      },
+      "status": 422,
+      "body": {
+        "ok": false,
+        "error": "Units must be at least the service minimum of 2."
+      }
+    },
+    {
+      "name": "demo_calculate_adj_over_cap",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes/calculate",
+        "body": {
+          "service_id": "SRV-02",
+          "units": 1,
+          "market_adj_usd": 10001
+        }
+      },
+      "status": 422,
+      "body": {
+        "ok": false,
+        "error": "Market adjustment must be within configured business limits (-5000 to +10000 USD)."
+      }
+    },
+    {
+      "name": "demo_calculate_discount_over_100",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes/calculate",
+        "body": {
+          "service_id": "SRV-02",
+          "units": 1,
+          "discount_pct": 101
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too big: expected number to be <=100"
+      }
+    },
+    {
+      "name": "demo_calculate_missing_units",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes/calculate",
+        "body": {
+          "service_id": "SRV-02"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected number, received undefined"
+      }
+    },
+    {
+      "name": "demo_calculate_empty_service",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes/calculate",
+        "body": {
+          "service_id": "  ",
+          "units": 1
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too small: expected string to have >=1 characters"
+      }
+    },
+    {
+      "name": "demo_calculate_units_string",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes/calculate",
+        "body": {
+          "service_id": "SRV-02",
+          "units": "2"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected number, received string"
+      }
+    },
+    {
+      "name": "demo_create_blocked",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes",
+        "body": {
+          "client_id": "CLI-001",
+          "service_id": "SRV-02",
+          "units": 2,
+          "discount_pct": 10,
+          "market_adj_usd": 150,
+          "valid_until": "2027-01-31",
+          "notes": "Parity capture quote.",
+          "market_notes": "Range checked."
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "DEMO_MODE_READ_ONLY",
+        "error": "Demo mode is active: server writes and external actions (Sheets, Gmail, Calendar, n8n) are disabled. Use the interactive browser demo instead."
+      }
+    },
+    {
+      "name": "demo_status_blocked",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/quotes/QT-2026-006/status",
+        "body": {
+          "status": "Sent"
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "DEMO_MODE_READ_ONLY",
+        "error": "Demo mode is active: server writes and external actions (Sheets, Gmail, Calendar, n8n) are disabled. Use the interactive browser demo instead."
+      }
+    }
+  ],
+  "live_no_key_configured": [
+    {
+      "name": "live_no_key_create_blocked",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes",
+        "body": {
+          "client_id": "CLI-001",
+          "service_id": "SRV-02",
+          "units": 2,
+          "discount_pct": 10,
+          "market_adj_usd": 150,
+          "valid_until": "2027-01-31",
+          "notes": "Parity capture quote.",
+          "market_notes": "Range checked."
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "ADMIN_KEY_NOT_CONFIGURED",
+        "error": "Live mode requires ADMIN_API_KEY to be configured on the server. Rejecting request to protect live data."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_no_key_status_blocked",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/quotes/QT-2026-006/status",
+        "body": {
+          "status": "Sent"
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "ADMIN_KEY_NOT_CONFIGURED",
+        "error": "Live mode requires ADMIN_API_KEY to be configured on the server. Rejecting request to protect live data."
+      },
+      "auth": "key"
+    }
+  ],
+  "live": [
+    {
+      "name": "live_list",
+      "request": {
+        "method": "GET",
+        "path": "/api/quotes",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "quotes": [
+          {
+            "quote_id": "QT-2026-001",
+            "created_at": "2026-09-18T14:00:00.000Z",
+            "client_id": "CLI-001",
+            "service_id": "SRV-02",
+            "units": 2,
+            "discount_pct": 5,
+            "market_adj_usd": 150,
+            "subtotal_usd": 2422.5,
+            "tax_usd": 242.25,
+            "total_usd": 2664.75,
+            "status": "Approved",
+            "valid_until": "2026-10-18",
+            "doc_url": "",
+            "notes": "Two end-to-end n8n intake workflows with Sheets sync.",
+            "sent_at": "2026-09-19T10:00:00.000Z",
+            "approved_at": "2026-09-22T16:45:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
+            "service_name": "AI Automation Workflow (n8n)",
+            "service_unit": "project",
+            "base_rate_usd": 1200,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": "BK-2026-001"
+          },
+          {
+            "quote_id": "QT-2026-002",
+            "created_at": "2026-10-12T10:30:00.000Z",
+            "client_id": "CLI-002",
+            "service_id": "SRV-01",
+            "units": 1,
+            "discount_pct": 0,
+            "market_adj_usd": 350,
+            "subtotal_usd": 2750,
+            "tax_usd": 275,
+            "total_usd": 3025,
+            "status": "Approved",
+            "valid_until": "2026-11-12",
+            "doc_url": "",
+            "notes": "Full-Stack clinical scheduling MVP with FastAPI proxy and role audit logs.",
+            "sent_at": "2026-10-13T09:00:00.000Z",
+            "approved_at": "2026-10-16T18:20:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Marcus Chen",
+            "client_company": "Veridian Health Systems",
+            "client_email": "m.chen@veridianhealth.example",
+            "service_name": "Full-Stack Web MVP",
+            "service_unit": "project",
+            "base_rate_usd": 2400,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": null
+          },
+          {
+            "quote_id": "QT-2026-003",
+            "created_at": "2026-11-04T16:15:00.000Z",
+            "client_id": "CLI-004",
+            "service_id": "SRV-05",
+            "units": 3,
+            "discount_pct": 10,
+            "market_adj_usd": 0,
+            "subtotal_usd": 2160,
+            "tax_usd": 216,
+            "total_usd": 2376,
+            "status": "Approved",
+            "valid_until": "2026-12-04",
+            "doc_url": "",
+            "notes": "Quarterly retainer package (3 months) with 10% prepaid commitment discount.",
+            "sent_at": "2026-11-05T11:10:00.000Z",
+            "approved_at": "2026-11-07T14:30:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Devon Brooks",
+            "client_company": "Cinder Analytics",
+            "client_email": "devon@cinderanalytics.example",
+            "service_name": "Monthly Retainer Support",
+            "service_unit": "month",
+            "base_rate_usd": 800,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": "BK-2026-003"
+          },
+          {
+            "quote_id": "QT-2026-004",
+            "created_at": "2026-11-19T12:00:00.000Z",
+            "client_id": "CLI-003",
+            "service_id": "SRV-03",
+            "units": 2,
+            "discount_pct": 0,
+            "market_adj_usd": 100,
+            "subtotal_usd": 1400,
+            "tax_usd": 140,
+            "total_usd": 1540,
+            "status": "Sent",
+            "valid_until": "2026-12-10",
+            "doc_url": "",
+            "notes": "2 screen packs covering dark/light design tokens and component library.",
+            "sent_at": "2026-11-20T08:45:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Hannah Lindqvist",
+            "client_company": "Klara Studio AB",
+            "client_email": "hannah@klarastudio.example",
+            "service_name": "UI/UX Design System",
+            "service_unit": "screen_pack",
+            "base_rate_usd": 650,
+            "tax_rate_pct": 10,
+            "is_expired": true,
+            "booking_id": null
+          },
+          {
+            "quote_id": "QT-2026-005",
+            "created_at": "2026-12-09T15:20:00.000Z",
+            "client_id": "CLI-005",
+            "service_id": "SRV-01",
+            "units": 1,
+            "discount_pct": 5,
+            "market_adj_usd": 200,
+            "subtotal_usd": 2470,
+            "tax_usd": 247,
+            "total_usd": 2717,
+            "status": "Sent",
+            "valid_until": "2027-01-08",
+            "doc_url": "",
+            "notes": "Vendor onboarding MVP with quote calculator and automated email flow.",
+            "sent_at": "2026-12-10T11:00:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Priya Nair",
+            "client_company": "Solstice Commerce",
+            "client_email": "priya@solsticecommerce.example",
+            "service_name": "Full-Stack Web MVP",
+            "service_unit": "project",
+            "base_rate_usd": 2400,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": "BK-2026-002"
+          },
+          {
+            "quote_id": "QT-2026-006",
+            "created_at": "2026-12-17T09:45:00.000Z",
+            "client_id": "CLI-002",
+            "service_id": "SRV-04",
+            "units": 6,
+            "discount_pct": 0,
+            "market_adj_usd": 0,
+            "subtotal_usd": 570,
+            "tax_usd": 57,
+            "total_usd": 627,
+            "status": "Draft",
+            "valid_until": "2027-01-16",
+            "doc_url": "",
+            "notes": "6-hour PostgreSQL query indexing and REST API latency audit.",
+            "execution_mode": "demo",
+            "client_name": "Marcus Chen",
+            "client_company": "Veridian Health Systems",
+            "client_email": "m.chen@veridianhealth.example",
+            "service_name": "API & Database Audit",
+            "service_unit": "hour",
+            "base_rate_usd": 95,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": null
+          }
+        ]
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_create_missing_key",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes",
+        "body": {
+          "client_id": "CLI-001",
+          "service_id": "SRV-02",
+          "units": 2,
+          "discount_pct": 10,
+          "market_adj_usd": 150,
+          "valid_until": "2027-01-31",
+          "notes": "Parity capture quote.",
+          "market_notes": "Range checked."
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "DEMO_MODE_READ_ONLY",
+        "error": "Demo mode is active: a valid X-Admin-Key is required for live writes and external actions."
+      }
+    },
+    {
+      "name": "live_create_wrong_key",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes",
+        "body": {
+          "client_id": "CLI-001",
+          "service_id": "SRV-02",
+          "units": 2,
+          "discount_pct": 10,
+          "market_adj_usd": 150,
+          "valid_until": "2027-01-31",
+          "notes": "Parity capture quote.",
+          "market_notes": "Range checked."
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "ADMIN_AUTH_FORBIDDEN",
+        "error": "Invalid administrative access key."
+      },
+      "auth": "wrong"
+    },
+    {
+      "name": "live_create_ok",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes",
+        "body": {
+          "client_id": "CLI-001",
+          "service_id": "SRV-02",
+          "units": 2,
+          "discount_pct": 10,
+          "market_adj_usd": 150,
+          "valid_until": "2027-01-31",
+          "notes": "Parity capture quote.",
+          "market_notes": "Range checked."
+        }
+      },
+      "status": 201,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "execution_mode": "demo",
+        "quote": {
+          "quote_id": "QT-2026-007",
+          "created_at": "2026-12-22T13:20:04.576Z",
+          "client_id": "CLI-001",
+          "service_id": "SRV-02",
+          "units": 2,
+          "discount_pct": 10,
+          "market_adj_usd": 150,
+          "subtotal_usd": 2295,
+          "tax_usd": 229.5,
+          "total_usd": 2524.5,
+          "status": "Draft",
+          "valid_until": "2027-01-31",
+          "doc_url": "",
+          "notes": "Parity capture quote.",
+          "market_notes": "Range checked.",
+          "execution_mode": "demo",
+          "client_name": "Elena Rostova",
+          "client_company": "Northstar Logistics",
+          "client_email": "elena@northstarlogistics.example",
+          "service_name": "AI Automation Workflow (n8n)",
+          "service_unit": "project",
+          "base_rate_usd": 1200,
+          "tax_rate_pct": 10,
+          "is_expired": false,
+          "booking_id": null
+        },
+        "calculation": {
+          "base_rate_usd": 1200,
+          "units": 2,
+          "base_amount_usd": 2400,
+          "market_adj_usd": 150,
+          "gross_usd": 2550,
+          "discount_pct": 10,
+          "discount_amt_usd": 255,
+          "subtotal_usd": 2295,
+          "tax_rate_pct": 10,
+          "tax_usd": 229.5,
+          "total_usd": 2524.5
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        },
+        "notice": "Saved locally with server-verified deterministic calculation (n8n dispatch disabled)."
+      },
+      "auth": "key",
+      "headers": {
+        "Idempotency-Key": "capture-quote-1"
+      }
+    },
+    {
+      "name": "live_create_idempotent_replay",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes",
+        "body": {
+          "client_id": "CLI-001",
+          "service_id": "SRV-02",
+          "units": 2,
+          "discount_pct": 10,
+          "market_adj_usd": 150,
+          "valid_until": "2027-01-31",
+          "notes": "Parity capture quote.",
+          "market_notes": "Range checked."
+        }
+      },
+      "status": 201,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "execution_mode": "demo",
+        "quote": {
+          "quote_id": "QT-2026-007",
+          "created_at": "2026-12-22T13:20:04.576Z",
+          "client_id": "CLI-001",
+          "service_id": "SRV-02",
+          "units": 2,
+          "discount_pct": 10,
+          "market_adj_usd": 150,
+          "subtotal_usd": 2295,
+          "tax_usd": 229.5,
+          "total_usd": 2524.5,
+          "status": "Draft",
+          "valid_until": "2027-01-31",
+          "doc_url": "",
+          "notes": "Parity capture quote.",
+          "market_notes": "Range checked.",
+          "execution_mode": "demo",
+          "client_name": "Elena Rostova",
+          "client_company": "Northstar Logistics",
+          "client_email": "elena@northstarlogistics.example",
+          "service_name": "AI Automation Workflow (n8n)",
+          "service_unit": "project",
+          "base_rate_usd": 1200,
+          "tax_rate_pct": 10,
+          "is_expired": false,
+          "booking_id": null
+        },
+        "calculation": {
+          "base_rate_usd": 1200,
+          "units": 2,
+          "base_amount_usd": 2400,
+          "market_adj_usd": 150,
+          "gross_usd": 2550,
+          "discount_pct": 10,
+          "discount_amt_usd": 255,
+          "subtotal_usd": 2295,
+          "tax_rate_pct": 10,
+          "tax_usd": 229.5,
+          "total_usd": 2524.5
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        },
+        "notice": "Saved locally with server-verified deterministic calculation (n8n dispatch disabled)."
+      },
+      "auth": "key",
+      "headers": {
+        "Idempotency-Key": "capture-quote-1"
+      }
+    },
+    {
+      "name": "live_create_new_client",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes",
+        "body": {
+          "new_client": {
+            "full_name": "Capture Person",
+            "company": "Capture Co",
+            "email": "capture@captureco.example",
+            "phone": "",
+            "timezone": "Asia/Karachi",
+            "preferred_currency": "USD",
+            "status": "Lead",
+            "notes": ""
+          },
+          "service_id": "SRV-01",
+          "units": 1,
+          "valid_until": "2027-02-15",
+          "notes": ""
+        }
+      },
+      "status": 201,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "execution_mode": "demo",
+        "quote": {
+          "quote_id": "QT-2026-008",
+          "created_at": "2026-12-22T13:20:04.584Z",
+          "client_id": "CLI-006",
+          "service_id": "SRV-01",
+          "units": 1,
+          "discount_pct": 0,
+          "market_adj_usd": 0,
+          "subtotal_usd": 2400,
+          "tax_usd": 240,
+          "total_usd": 2640,
+          "status": "Draft",
+          "valid_until": "2027-02-15",
+          "doc_url": "",
+          "notes": "",
+          "execution_mode": "demo",
+          "client_name": "Capture Person",
+          "client_company": "Capture Co",
+          "client_email": "capture@captureco.example",
+          "service_name": "Full-Stack Web MVP",
+          "service_unit": "project",
+          "base_rate_usd": 2400,
+          "tax_rate_pct": 10,
+          "is_expired": false,
+          "booking_id": null
+        },
+        "calculation": {
+          "base_rate_usd": 2400,
+          "units": 1,
+          "base_amount_usd": 2400,
+          "market_adj_usd": 0,
+          "gross_usd": 2400,
+          "discount_pct": 0,
+          "discount_amt_usd": 0,
+          "subtotal_usd": 2400,
+          "tax_rate_pct": 10,
+          "tax_usd": 240,
+          "total_usd": 2640
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        },
+        "notice": "Saved locally with server-verified deterministic calculation (n8n dispatch disabled)."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_create_duplicate_new_client_email",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes",
+        "body": {
+          "new_client": {
+            "full_name": "Capture Person",
+            "company": "Capture Co",
+            "email": "capture@captureco.example",
+            "phone": "",
+            "timezone": "Asia/Karachi",
+            "preferred_currency": "USD",
+            "status": "Lead",
+            "notes": ""
+          },
+          "service_id": "SRV-01",
+          "units": 1,
+          "valid_until": "2027-02-15"
+        }
+      },
+      "status": 409,
+      "body": {
+        "ok": false,
+        "error": "Client with email \"capture@captureco.example\" already exists (CLI-006). Select the existing client instead.",
+        "existing_client": {
+          "client_id": "CLI-006",
+          "full_name": "Capture Person",
+          "company": "Capture Co",
+          "email": "capture@captureco.example",
+          "phone": "",
+          "timezone": "Asia/Karachi",
+          "preferred_currency": "USD",
+          "status": "Lead",
+          "notes": "",
+          "created_at": "2026-12-22T13:20:04.583Z"
+        }
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_create_missing_client",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes",
+        "body": {
+          "client_id": "CLI-999",
+          "service_id": "SRV-02",
+          "units": 2,
+          "discount_pct": 10,
+          "market_adj_usd": 150,
+          "valid_until": "2027-01-31",
+          "notes": "Parity capture quote.",
+          "market_notes": "Range checked."
+        }
+      },
+      "status": 404,
+      "body": {
+        "ok": false,
+        "error": "Client \"CLI-999\" not found."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_create_missing_service",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes",
+        "body": {
+          "client_id": "CLI-001",
+          "service_id": "SRV-99",
+          "units": 2,
+          "discount_pct": 10,
+          "market_adj_usd": 150,
+          "valid_until": "2027-01-31",
+          "notes": "Parity capture quote.",
+          "market_notes": "Range checked."
+        }
+      },
+      "status": 404,
+      "body": {
+        "ok": false,
+        "error": "Service \"SRV-99\" not found."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_create_inactive_service",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes",
+        "body": {
+          "client_id": "CLI-001",
+          "service_id": "SRV-06",
+          "units": 2,
+          "discount_pct": 10,
+          "market_adj_usd": 150,
+          "valid_until": "2027-01-31",
+          "notes": "Parity capture quote.",
+          "market_notes": "Range checked."
+        }
+      },
+      "status": 422,
+      "body": {
+        "ok": false,
+        "error": "Service \"SRV-06\" is inactive and cannot be quoted."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_create_no_client",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes",
+        "body": {
+          "service_id": "SRV-02",
+          "units": 1,
+          "valid_until": "2027-01-31"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Either client_id or new_client details are required."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_create_adj_over_cap",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes",
+        "body": {
+          "client_id": "CLI-001",
+          "service_id": "SRV-02",
+          "units": 2,
+          "discount_pct": 10,
+          "market_adj_usd": -5001,
+          "valid_until": "2027-01-31",
+          "notes": "Parity capture quote.",
+          "market_notes": "Range checked."
+        }
+      },
+      "status": 422,
+      "body": {
+        "ok": false,
+        "error": "Market adjustment must be within configured business limits (-5000 to +10000 USD)."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_create_bad_valid_until_format",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes",
+        "body": {
+          "client_id": "CLI-001",
+          "service_id": "SRV-02",
+          "units": 2,
+          "discount_pct": 10,
+          "market_adj_usd": 150,
+          "valid_until": "31-01-2027",
+          "notes": "Parity capture quote.",
+          "market_notes": "Range checked."
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "valid_until must be a valid YYYY-MM-DD date"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_create_impossible_valid_until",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes",
+        "body": {
+          "client_id": "CLI-001",
+          "service_id": "SRV-02",
+          "units": 2,
+          "discount_pct": 10,
+          "market_adj_usd": 150,
+          "valid_until": "2026-02-30",
+          "notes": "Parity capture quote.",
+          "market_notes": "Range checked."
+        }
+      },
+      "status": 201,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "execution_mode": "demo",
+        "quote": {
+          "quote_id": "QT-2026-009",
+          "created_at": "2026-12-22T13:20:04.599Z",
+          "client_id": "CLI-001",
+          "service_id": "SRV-02",
+          "units": 2,
+          "discount_pct": 10,
+          "market_adj_usd": 150,
+          "subtotal_usd": 2295,
+          "tax_usd": 229.5,
+          "total_usd": 2524.5,
+          "status": "Draft",
+          "valid_until": "2026-02-30",
+          "doc_url": "",
+          "notes": "Parity capture quote.",
+          "market_notes": "Range checked.",
+          "execution_mode": "demo",
+          "client_name": "Elena Rostova",
+          "client_company": "Northstar Logistics",
+          "client_email": "elena@northstarlogistics.example",
+          "service_name": "AI Automation Workflow (n8n)",
+          "service_unit": "project",
+          "base_rate_usd": 1200,
+          "tax_rate_pct": 10,
+          "is_expired": false,
+          "booking_id": null
+        },
+        "calculation": {
+          "base_rate_usd": 1200,
+          "units": 2,
+          "base_amount_usd": 2400,
+          "market_adj_usd": 150,
+          "gross_usd": 2550,
+          "discount_pct": 10,
+          "discount_amt_usd": 255,
+          "subtotal_usd": 2295,
+          "tax_rate_pct": 10,
+          "tax_usd": 229.5,
+          "total_usd": 2524.5
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        },
+        "notice": "Saved locally with server-verified deterministic calculation (n8n dispatch disabled)."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_create_discount_over_100",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes",
+        "body": {
+          "client_id": "CLI-001",
+          "service_id": "SRV-02",
+          "units": 2,
+          "discount_pct": 101,
+          "market_adj_usd": 150,
+          "valid_until": "2027-01-31",
+          "notes": "Parity capture quote.",
+          "market_notes": "Range checked."
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too big: expected number to be <=100"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_create_missing_units",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes",
+        "body": {
+          "client_id": "CLI-001",
+          "service_id": "SRV-02",
+          "valid_until": "2027-01-31"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected number, received undefined"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_get_created",
+      "request": {
+        "method": "GET",
+        "path": "/api/quotes/QT-2026-007",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "quote": {
+          "quote_id": "QT-2026-007",
+          "created_at": "2026-12-22T13:20:04.576Z",
+          "client_id": "CLI-001",
+          "service_id": "SRV-02",
+          "units": 2,
+          "discount_pct": 10,
+          "market_adj_usd": 150,
+          "subtotal_usd": 2295,
+          "tax_usd": 229.5,
+          "total_usd": 2524.5,
+          "status": "Draft",
+          "valid_until": "2027-01-31",
+          "doc_url": "",
+          "notes": "Parity capture quote.",
+          "market_notes": "Range checked.",
+          "execution_mode": "demo",
+          "client_name": "Elena Rostova",
+          "client_company": "Northstar Logistics",
+          "client_email": "elena@northstarlogistics.example",
+          "service_name": "AI Automation Workflow (n8n)",
+          "service_unit": "project",
+          "base_rate_usd": 1200,
+          "tax_rate_pct": 10,
+          "is_expired": false,
+          "booking_id": null
+        }
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_status_draft_to_approved_invalid",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/quotes/QT-2026-007/status",
+        "body": {
+          "status": "Approved"
+        }
+      },
+      "status": 422,
+      "body": {
+        "ok": false,
+        "error": "Invalid status transition from \"Draft\" to \"Approved\". Quotes must be marked Sent before Approved."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_status_draft_to_sent",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/quotes/QT-2026-007/status",
+        "body": {
+          "status": "Sent",
+          "reason": "Emailed manually"
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "quote": {
+          "quote_id": "QT-2026-007",
+          "created_at": "2026-12-22T13:20:04.576Z",
+          "client_id": "CLI-001",
+          "service_id": "SRV-02",
+          "units": 2,
+          "discount_pct": 10,
+          "market_adj_usd": 150,
+          "subtotal_usd": 2295,
+          "tax_usd": 229.5,
+          "total_usd": 2524.5,
+          "status": "Sent",
+          "valid_until": "2027-01-31",
+          "doc_url": "",
+          "notes": "Parity capture quote.",
+          "market_notes": "Range checked.",
+          "execution_mode": "demo",
+          "sent_at": "2026-12-22T13:20:04.609Z",
+          "client_name": "Elena Rostova",
+          "client_company": "Northstar Logistics",
+          "client_email": "elena@northstarlogistics.example",
+          "service_name": "AI Automation Workflow (n8n)",
+          "service_unit": "project",
+          "base_rate_usd": 1200,
+          "tax_rate_pct": 10,
+          "is_expired": false,
+          "booking_id": null
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        }
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_status_sent_to_approved",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/quotes/QT-2026-007/status",
+        "body": {
+          "status": "Approved"
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "quote": {
+          "quote_id": "QT-2026-007",
+          "created_at": "2026-12-22T13:20:04.576Z",
+          "client_id": "CLI-001",
+          "service_id": "SRV-02",
+          "units": 2,
+          "discount_pct": 10,
+          "market_adj_usd": 150,
+          "subtotal_usd": 2295,
+          "tax_usd": 229.5,
+          "total_usd": 2524.5,
+          "status": "Approved",
+          "valid_until": "2027-01-31",
+          "doc_url": "",
+          "notes": "Parity capture quote.",
+          "market_notes": "Range checked.",
+          "execution_mode": "demo",
+          "sent_at": "2026-12-22T13:20:04.609Z",
+          "approved_at": "2026-12-22T13:20:04.612Z",
+          "client_name": "Elena Rostova",
+          "client_company": "Northstar Logistics",
+          "client_email": "elena@northstarlogistics.example",
+          "service_name": "AI Automation Workflow (n8n)",
+          "service_unit": "project",
+          "base_rate_usd": 1200,
+          "tax_rate_pct": 10,
+          "is_expired": false,
+          "booking_id": null
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        }
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_status_approved_to_draft_invalid",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/quotes/QT-2026-007/status",
+        "body": {
+          "status": "Draft"
+        }
+      },
+      "status": 422,
+      "body": {
+        "ok": false,
+        "error": "Invalid status transition from \"Approved\" to \"Draft\". Quotes must be marked Sent before Approved."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_status_approved_to_sent",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/quotes/QT-2026-007/status",
+        "body": {
+          "status": "Sent"
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "quote": {
+          "quote_id": "QT-2026-007",
+          "created_at": "2026-12-22T13:20:04.576Z",
+          "client_id": "CLI-001",
+          "service_id": "SRV-02",
+          "units": 2,
+          "discount_pct": 10,
+          "market_adj_usd": 150,
+          "subtotal_usd": 2295,
+          "tax_usd": 229.5,
+          "total_usd": 2524.5,
+          "status": "Sent",
+          "valid_until": "2027-01-31",
+          "doc_url": "",
+          "notes": "Parity capture quote.",
+          "market_notes": "Range checked.",
+          "execution_mode": "demo",
+          "sent_at": "2026-12-22T13:20:04.609Z",
+          "approved_at": "2026-12-22T13:20:04.612Z",
+          "client_name": "Elena Rostova",
+          "client_company": "Northstar Logistics",
+          "client_email": "elena@northstarlogistics.example",
+          "service_name": "AI Automation Workflow (n8n)",
+          "service_unit": "project",
+          "base_rate_usd": 1200,
+          "tax_rate_pct": 10,
+          "is_expired": false,
+          "booking_id": null
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        }
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_status_sent_to_draft",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/quotes/QT-2026-007/status",
+        "body": {
+          "status": "Draft"
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "quote": {
+          "quote_id": "QT-2026-007",
+          "created_at": "2026-12-22T13:20:04.576Z",
+          "client_id": "CLI-001",
+          "service_id": "SRV-02",
+          "units": 2,
+          "discount_pct": 10,
+          "market_adj_usd": 150,
+          "subtotal_usd": 2295,
+          "tax_usd": 229.5,
+          "total_usd": 2524.5,
+          "status": "Draft",
+          "valid_until": "2027-01-31",
+          "doc_url": "",
+          "notes": "Parity capture quote.",
+          "market_notes": "Range checked.",
+          "execution_mode": "demo",
+          "sent_at": "2026-12-22T13:20:04.609Z",
+          "approved_at": "2026-12-22T13:20:04.612Z",
+          "client_name": "Elena Rostova",
+          "client_company": "Northstar Logistics",
+          "client_email": "elena@northstarlogistics.example",
+          "service_name": "AI Automation Workflow (n8n)",
+          "service_unit": "project",
+          "base_rate_usd": 1200,
+          "tax_rate_pct": 10,
+          "is_expired": false,
+          "booking_id": null
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        }
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_status_same_draft",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/quotes/QT-2026-007/status",
+        "body": {
+          "status": "Draft"
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "quote": {
+          "quote_id": "QT-2026-007",
+          "created_at": "2026-12-22T13:20:04.576Z",
+          "client_id": "CLI-001",
+          "service_id": "SRV-02",
+          "units": 2,
+          "discount_pct": 10,
+          "market_adj_usd": 150,
+          "subtotal_usd": 2295,
+          "tax_usd": 229.5,
+          "total_usd": 2524.5,
+          "status": "Draft",
+          "valid_until": "2027-01-31",
+          "doc_url": "",
+          "notes": "Parity capture quote.",
+          "market_notes": "Range checked.",
+          "execution_mode": "demo",
+          "sent_at": "2026-12-22T13:20:04.609Z",
+          "approved_at": "2026-12-22T13:20:04.612Z",
+          "client_name": "Elena Rostova",
+          "client_company": "Northstar Logistics",
+          "client_email": "elena@northstarlogistics.example",
+          "service_name": "AI Automation Workflow (n8n)",
+          "service_unit": "project",
+          "base_rate_usd": 1200,
+          "tax_rate_pct": 10,
+          "is_expired": false,
+          "booking_id": null
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        }
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_status_invalid_enum",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/quotes/QT-2026-007/status",
+        "body": {
+          "status": "Paid"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid option: expected one of \"Draft\"|\"Sent\"|\"Approved\""
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_status_missing_quote_before_validation",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/quotes/QT-2026-999/status",
+        "body": {
+          "status": "Paid"
+        }
+      },
+      "status": 404,
+      "body": {
+        "ok": false,
+        "error": "Quote \"QT-2026-999\" not found."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_status_missing_key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/quotes/QT-2026-007/status",
+        "body": {
+          "status": "Sent"
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "DEMO_MODE_READ_ONLY",
+        "error": "Demo mode is active: a valid X-Admin-Key is required for live writes and external actions."
+      }
+    },
+    {
+      "name": "live_list_after_creates",
+      "request": {
+        "method": "GET",
+        "path": "/api/quotes?status=Draft",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "quotes": [
+          {
+            "quote_id": "QT-2026-009",
+            "created_at": "2026-12-22T13:20:04.599Z",
+            "client_id": "CLI-001",
+            "service_id": "SRV-02",
+            "units": 2,
+            "discount_pct": 10,
+            "market_adj_usd": 150,
+            "subtotal_usd": 2295,
+            "tax_usd": 229.5,
+            "total_usd": 2524.5,
+            "status": "Draft",
+            "valid_until": "2026-02-30",
+            "doc_url": "",
+            "notes": "Parity capture quote.",
+            "market_notes": "Range checked.",
+            "execution_mode": "demo",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
+            "service_name": "AI Automation Workflow (n8n)",
+            "service_unit": "project",
+            "base_rate_usd": 1200,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": null
+          },
+          {
+            "quote_id": "QT-2026-008",
+            "created_at": "2026-12-22T13:20:04.584Z",
+            "client_id": "CLI-006",
+            "service_id": "SRV-01",
+            "units": 1,
+            "discount_pct": 0,
+            "market_adj_usd": 0,
+            "subtotal_usd": 2400,
+            "tax_usd": 240,
+            "total_usd": 2640,
+            "status": "Draft",
+            "valid_until": "2027-02-15",
+            "doc_url": "",
+            "notes": "",
+            "execution_mode": "demo",
+            "client_name": "Capture Person",
+            "client_company": "Capture Co",
+            "client_email": "capture@captureco.example",
+            "service_name": "Full-Stack Web MVP",
+            "service_unit": "project",
+            "base_rate_usd": 2400,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": null
+          },
+          {
+            "quote_id": "QT-2026-007",
+            "created_at": "2026-12-22T13:20:04.576Z",
+            "client_id": "CLI-001",
+            "service_id": "SRV-02",
+            "units": 2,
+            "discount_pct": 10,
+            "market_adj_usd": 150,
+            "subtotal_usd": 2295,
+            "tax_usd": 229.5,
+            "total_usd": 2524.5,
+            "status": "Draft",
+            "valid_until": "2027-01-31",
+            "doc_url": "",
+            "notes": "Parity capture quote.",
+            "market_notes": "Range checked.",
+            "execution_mode": "demo",
+            "sent_at": "2026-12-22T13:20:04.609Z",
+            "approved_at": "2026-12-22T13:20:04.612Z",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
+            "service_name": "AI Automation Workflow (n8n)",
+            "service_unit": "project",
+            "base_rate_usd": 1200,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": null
+          },
+          {
+            "quote_id": "QT-2026-006",
+            "created_at": "2026-12-17T09:45:00.000Z",
+            "client_id": "CLI-002",
+            "service_id": "SRV-04",
+            "units": 6,
+            "discount_pct": 0,
+            "market_adj_usd": 0,
+            "subtotal_usd": 570,
+            "tax_usd": 57,
+            "total_usd": 627,
+            "status": "Draft",
+            "valid_until": "2027-01-16",
+            "doc_url": "",
+            "notes": "6-hour PostgreSQL query indexing and REST API latency audit.",
+            "execution_mode": "demo",
+            "client_name": "Marcus Chen",
+            "client_company": "Veridian Health Systems",
+            "client_email": "m.chen@veridianhealth.example",
+            "service_name": "API & Database Audit",
+            "service_unit": "hour",
+            "base_rate_usd": 95,
+            "tax_rate_pct": 10,
+            "is_expired": false,
+            "booking_id": null
+          }
+        ]
+      },
+      "auth": "key"
+    }
+  ]
+}

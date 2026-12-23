@@ -111,6 +111,15 @@ def _from_dict[T](cls: type[T], raw: dict[str, Any]) -> T:
             elif isinstance(value, dict) and isinstance(nested, type):
                 value = _from_dict(nested, value)
         kwargs[name] = value
+    if cls is Quote and "seed_layout" not in raw:
+        # Node store.json: seed records order sent_at before
+        # execution_mode, API-created ones after it (parity layout).
+        keys = list(raw)
+        kwargs["seed_layout"] = (
+            "sent_at" in keys
+            and "execution_mode" in keys
+            and keys.index("sent_at") < keys.index("execution_mode")
+        )
     return cls(**kwargs)
 
 

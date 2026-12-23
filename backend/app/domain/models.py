@@ -108,6 +108,10 @@ class Quote:
     market_notes: str | None = None
     sent_at: str | None = None
     approved_at: str | None = None
+    # Node parity only: seed records serialise sent_at/approved_at
+    # before execution_mode, API-created ones after it (status patch
+    # appends them). Internal layout flag; never in API responses.
+    seed_layout: bool = False
 
 
 @dataclass(frozen=True)
@@ -213,6 +217,48 @@ def client_record(client: Client) -> dict[str, Any]:
 def json_number(value: Decimal) -> int | float:
     """Decimal -> JSON number as Node serialises it (2, not 2.0)."""
     return int(value) if value == value.to_integral_value() else float(value)
+
+
+def quote_record(quote: Quote) -> dict[str, Any]:
+    """Quote as Node's QuoteRecord JSON: same keys, same order.
+
+    Optional fields appear only when set (Node omits undefined).
+    Seed records put sent/approved before execution_mode; records
+    created via the API append them after it — see seed_layout.
+    """
+    record: dict[str, Any] = {
+        "quote_id": quote.quote_id,
+        "created_at": quote.created_at,
+        "client_id": quote.client_id,
+        "service_id": quote.service_id,
+        "units": json_number(quote.units),
+        "discount_pct": json_number(quote.discount_pct),
+        "market_adj_usd": json_number(quote.market_adj_usd),
+        "subtotal_usd": json_number(quote.subtotal_usd),
+        "tax_usd": json_number(quote.tax_usd),
+        "total_usd": json_number(quote.total_usd),
+        "status": quote.status.value,
+        "valid_until": quote.valid_until,
+        "doc_url": quote.doc_url,
+        "notes": quote.notes,
+    }
+    if quote.market_notes is not None:
+        record["market_notes"] = quote.market_notes
+    stamps = {
+        key: value
+        for key, value in (
+            ("sent_at", quote.sent_at),
+            ("approved_at", quote.approved_at),
+        )
+        if value is not None
+    }
+    if quote.seed_layout:
+        record.update(stamps)
+        record["execution_mode"] = quote.execution_mode.value
+    else:
+        record["execution_mode"] = quote.execution_mode.value
+        record.update(stamps)
+    return record
 
 
 def service_record(service: RateCardService) -> dict[str, Any]:
