@@ -20,3 +20,8 @@ def is_expired(valid_until: str) -> bool:
     elif parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=UTC)
     return parsed < datetime.now(UTC)
+
+
+def now_ms() -> int:
+    """Current epoch milliseconds (Node Date.now())."""
+    return int(datetime.now(UTC).timestamp() * 1000)

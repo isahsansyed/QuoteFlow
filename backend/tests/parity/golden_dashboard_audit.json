@@ -1,0 +1,2423 @@
+{
+  "_recorded_from": "Node backend dashboard+audit routes, captured live 2026-12-23: demo DEMO_MODE=true; live DEMO_MODE=false throwaway key, Sheets/n8n unconfigured. Audit ids/timestamps, confirmation token/expiry, generated record timestamps and demo-event ids normalised in tests (shape asserted); summary upcoming_bookings replayed at captured_at_ms.",
+  "captured_at_ms": 1798012846147,
+  "demo": [
+    {
+      "name": "demo_summary",
+      "kind": "dashboard",
+      "auth": "none",
+      "request": {
+        "method": "GET",
+        "path": "/api/dashboard/summary"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "summary": {
+          "active_services": 5,
+          "total_services": 6,
+          "total_clients": 5,
+          "total_quotes": 6,
+          "quotes_sent": 2,
+          "approved_quotes": 3,
+          "upcoming_bookings": 2,
+          "approved_revenue_usd": 8065.75
+        }
+      }
+    },
+    {
+      "name": "demo_summary_key",
+      "kind": "dashboard",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/dashboard/summary"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "summary": {
+          "active_services": 5,
+          "total_services": 6,
+          "total_clients": 5,
+          "total_quotes": 6,
+          "quotes_sent": 2,
+          "approved_quotes": 3,
+          "upcoming_bookings": 2,
+          "approved_revenue_usd": 8065.75
+        }
+      }
+    },
+    {
+      "name": "demo_analytics",
+      "kind": "dashboard",
+      "auth": "none",
+      "request": {
+        "method": "GET",
+        "path": "/api/dashboard/analytics"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "monthly_performance": [
+          {
+            "month": "Sep 2026",
+            "created": 1,
+            "sent": 1,
+            "approved": 1,
+            "revenue_usd": 2664.75
+          },
+          {
+            "month": "Oct 2026",
+            "created": 1,
+            "sent": 1,
+            "approved": 1,
+            "revenue_usd": 3025
+          },
+          {
+            "month": "Nov 2026",
+            "created": 2,
+            "sent": 2,
+            "approved": 1,
+            "revenue_usd": 2376
+          },
+          {
+            "month": "Dec 2026",
+            "created": 2,
+            "sent": 1,
+            "approved": 0,
+            "revenue_usd": 0
+          }
+        ],
+        "status_distribution": [
+          {
+            "status": "Draft",
+            "count": 1
+          },
+          {
+            "status": "Sent",
+            "count": 2
+          },
+          {
+            "status": "Approved",
+            "count": 3
+          }
+        ],
+        "total_approved_revenue_usd": 8065.75
+      }
+    },
+    {
+      "name": "demo_analytics_key",
+      "kind": "dashboard",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/dashboard/analytics"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "monthly_performance": [
+          {
+            "month": "Sep 2026",
+            "created": 1,
+            "sent": 1,
+            "approved": 1,
+            "revenue_usd": 2664.75
+          },
+          {
+            "month": "Oct 2026",
+            "created": 1,
+            "sent": 1,
+            "approved": 1,
+            "revenue_usd": 3025
+          },
+          {
+            "month": "Nov 2026",
+            "created": 2,
+            "sent": 2,
+            "approved": 1,
+            "revenue_usd": 2376
+          },
+          {
+            "month": "Dec 2026",
+            "created": 2,
+            "sent": 1,
+            "approved": 0,
+            "revenue_usd": 0
+          }
+        ],
+        "status_distribution": [
+          {
+            "status": "Draft",
+            "count": 1
+          },
+          {
+            "status": "Sent",
+            "count": 2
+          },
+          {
+            "status": "Approved",
+            "count": 3
+          }
+        ],
+        "total_approved_revenue_usd": 8065.75
+      }
+    },
+    {
+      "name": "demo_activity",
+      "kind": "dashboard",
+      "auth": "none",
+      "request": {
+        "method": "GET",
+        "path": "/api/dashboard/activity"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "derived_from_records": true,
+        "activity": [
+          {
+            "id": "act-bk-BK-2026-003",
+            "type": "booking_confirmed",
+            "title": "Cinder Analytics \u2014 Monthly Architecture Sync (Confirmed)",
+            "detail": "Devon Brooks \u00b7 QT-2026-003",
+            "timestamp": "2026-12-18T10:05:00.000Z",
+            "resource_id": "BK-2026-003",
+            "route": "/bookings"
+          },
+          {
+            "id": "act-qc-QT-2026-006",
+            "type": "quote_created",
+            "title": "Quote QT-2026-006 created",
+            "detail": "Marcus Chen (Veridian Health Systems) \u00b7 $627.00",
+            "timestamp": "2026-12-17T09:45:00.000Z",
+            "resource_id": "QT-2026-006",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-bk-BK-2026-002",
+            "type": "booking_confirmed",
+            "title": "Solstice Commerce \u2014 Scope Walkthrough (Pending)",
+            "detail": "Priya Nair \u00b7 QT-2026-005",
+            "timestamp": "2026-12-16T11:30:00.000Z",
+            "resource_id": "BK-2026-002",
+            "route": "/bookings"
+          },
+          {
+            "id": "act-bk-BK-2026-001",
+            "type": "booking_confirmed",
+            "title": "Northstar Logistics \u2014 Project Kickoff (Confirmed)",
+            "detail": "Elena Rostova \u00b7 QT-2026-001",
+            "timestamp": "2026-12-14T16:10:00.000Z",
+            "resource_id": "BK-2026-001",
+            "route": "/bookings"
+          },
+          {
+            "id": "act-qs-QT-2026-005",
+            "type": "quote_sent",
+            "title": "Quote QT-2026-005 sent",
+            "detail": "Delivered to priya@solsticecommerce.example",
+            "timestamp": "2026-12-10T11:00:00.000Z",
+            "resource_id": "QT-2026-005",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-qc-QT-2026-005",
+            "type": "quote_created",
+            "title": "Quote QT-2026-005 created",
+            "detail": "Priya Nair (Solstice Commerce) \u00b7 $2,717.00",
+            "timestamp": "2026-12-09T15:20:00.000Z",
+            "resource_id": "QT-2026-005",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-client-CLI-005",
+            "type": "client_added",
+            "title": "Client added: Priya Nair",
+            "detail": "Solstice Commerce \u00b7 Lead",
+            "timestamp": "2026-12-08T13:20:00.000Z",
+            "resource_id": "CLI-005",
+            "route": "/clients"
+          },
+          {
+            "id": "act-client-CLI-004",
+            "type": "client_added",
+            "title": "Client added: Devon Brooks",
+            "detail": "Cinder Analytics \u00b7 Active",
+            "timestamp": "2026-11-24T17:40:00.000Z",
+            "resource_id": "CLI-004",
+            "route": "/clients"
+          },
+          {
+            "id": "act-qs-QT-2026-004",
+            "type": "quote_sent",
+            "title": "Quote QT-2026-004 sent",
+            "detail": "Delivered to hannah@klarastudio.example",
+            "timestamp": "2026-11-20T08:45:00.000Z",
+            "resource_id": "QT-2026-004",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-qc-QT-2026-004",
+            "type": "quote_created",
+            "title": "Quote QT-2026-004 created",
+            "detail": "Hannah Lindqvist (Klara Studio AB) \u00b7 $1,540.00",
+            "timestamp": "2026-11-19T12:00:00.000Z",
+            "resource_id": "QT-2026-004",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-client-CLI-003",
+            "type": "client_added",
+            "title": "Client added: Hannah Lindqvist",
+            "detail": "Klara Studio AB \u00b7 Lead",
+            "timestamp": "2026-11-11T09:05:00.000Z",
+            "resource_id": "CLI-003",
+            "route": "/clients"
+          },
+          {
+            "id": "act-qa-QT-2026-003",
+            "type": "quote_approved",
+            "title": "Quote QT-2026-003 approved",
+            "detail": "Devon Brooks (Cinder Analytics) \u00b7 $2,376.00",
+            "timestamp": "2026-11-07T14:30:00.000Z",
+            "resource_id": "QT-2026-003",
+            "route": "/quotes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_activity_key",
+      "kind": "dashboard",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/dashboard/activity"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "derived_from_records": true,
+        "activity": [
+          {
+            "id": "act-bk-BK-2026-003",
+            "type": "booking_confirmed",
+            "title": "Cinder Analytics \u2014 Monthly Architecture Sync (Confirmed)",
+            "detail": "Devon Brooks \u00b7 QT-2026-003",
+            "timestamp": "2026-12-18T10:05:00.000Z",
+            "resource_id": "BK-2026-003",
+            "route": "/bookings"
+          },
+          {
+            "id": "act-qc-QT-2026-006",
+            "type": "quote_created",
+            "title": "Quote QT-2026-006 created",
+            "detail": "Marcus Chen (Veridian Health Systems) \u00b7 $627.00",
+            "timestamp": "2026-12-17T09:45:00.000Z",
+            "resource_id": "QT-2026-006",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-bk-BK-2026-002",
+            "type": "booking_confirmed",
+            "title": "Solstice Commerce \u2014 Scope Walkthrough (Pending)",
+            "detail": "Priya Nair \u00b7 QT-2026-005",
+            "timestamp": "2026-12-16T11:30:00.000Z",
+            "resource_id": "BK-2026-002",
+            "route": "/bookings"
+          },
+          {
+            "id": "act-bk-BK-2026-001",
+            "type": "booking_confirmed",
+            "title": "Northstar Logistics \u2014 Project Kickoff (Confirmed)",
+            "detail": "Elena Rostova \u00b7 QT-2026-001",
+            "timestamp": "2026-12-14T16:10:00.000Z",
+            "resource_id": "BK-2026-001",
+            "route": "/bookings"
+          },
+          {
+            "id": "act-qs-QT-2026-005",
+            "type": "quote_sent",
+            "title": "Quote QT-2026-005 sent",
+            "detail": "Delivered to priya@solsticecommerce.example",
+            "timestamp": "2026-12-10T11:00:00.000Z",
+            "resource_id": "QT-2026-005",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-qc-QT-2026-005",
+            "type": "quote_created",
+            "title": "Quote QT-2026-005 created",
+            "detail": "Priya Nair (Solstice Commerce) \u00b7 $2,717.00",
+            "timestamp": "2026-12-09T15:20:00.000Z",
+            "resource_id": "QT-2026-005",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-client-CLI-005",
+            "type": "client_added",
+            "title": "Client added: Priya Nair",
+            "detail": "Solstice Commerce \u00b7 Lead",
+            "timestamp": "2026-12-08T13:20:00.000Z",
+            "resource_id": "CLI-005",
+            "route": "/clients"
+          },
+          {
+            "id": "act-client-CLI-004",
+            "type": "client_added",
+            "title": "Client added: Devon Brooks",
+            "detail": "Cinder Analytics \u00b7 Active",
+            "timestamp": "2026-11-24T17:40:00.000Z",
+            "resource_id": "CLI-004",
+            "route": "/clients"
+          },
+          {
+            "id": "act-qs-QT-2026-004",
+            "type": "quote_sent",
+            "title": "Quote QT-2026-004 sent",
+            "detail": "Delivered to hannah@klarastudio.example",
+            "timestamp": "2026-11-20T08:45:00.000Z",
+            "resource_id": "QT-2026-004",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-qc-QT-2026-004",
+            "type": "quote_created",
+            "title": "Quote QT-2026-004 created",
+            "detail": "Hannah Lindqvist (Klara Studio AB) \u00b7 $1,540.00",
+            "timestamp": "2026-11-19T12:00:00.000Z",
+            "resource_id": "QT-2026-004",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-client-CLI-003",
+            "type": "client_added",
+            "title": "Client added: Hannah Lindqvist",
+            "detail": "Klara Studio AB \u00b7 Lead",
+            "timestamp": "2026-11-11T09:05:00.000Z",
+            "resource_id": "CLI-003",
+            "route": "/clients"
+          },
+          {
+            "id": "act-qa-QT-2026-003",
+            "type": "quote_approved",
+            "title": "Quote QT-2026-003 approved",
+            "detail": "Devon Brooks (Cinder Analytics) \u00b7 $2,376.00",
+            "timestamp": "2026-11-07T14:30:00.000Z",
+            "resource_id": "QT-2026-003",
+            "route": "/quotes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_audit_logs",
+      "kind": "audit",
+      "auth": "none",
+      "request": {
+        "method": "GET",
+        "path": "/api/audit-logs"
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "DEMO_MODE_READ_ONLY",
+        "error": "Demo mode is active: server writes and external actions (Sheets, Gmail, Calendar, n8n) are disabled. Use the interactive browser demo instead."
+      }
+    },
+    {
+      "name": "demo_audit_logs_key",
+      "kind": "audit",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/audit-logs"
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "DEMO_MODE_READ_ONLY",
+        "error": "Demo mode is active: server writes and external actions (Sheets, Gmail, Calendar, n8n) are disabled. Use the interactive browser demo instead."
+      }
+    },
+    {
+      "name": "demo_create_client_guard",
+      "kind": "write",
+      "auth": "none",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": "Nope",
+          "email": "nope@example.com"
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "DEMO_MODE_READ_ONLY",
+        "error": "Demo mode is active: server writes and external actions (Sheets, Gmail, Calendar, n8n) are disabled. Use the interactive browser demo instead."
+      }
+    }
+  ],
+  "live_no_key_configured": [
+    {
+      "name": "nokey_summary",
+      "kind": "dashboard",
+      "auth": "none",
+      "request": {
+        "method": "GET",
+        "path": "/api/dashboard/summary"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "summary": {
+          "active_services": 5,
+          "total_services": 6,
+          "total_clients": 5,
+          "total_quotes": 6,
+          "quotes_sent": 2,
+          "approved_quotes": 3,
+          "upcoming_bookings": 2,
+          "approved_revenue_usd": 8065.75
+        }
+      }
+    },
+    {
+      "name": "nokey_analytics",
+      "kind": "dashboard",
+      "auth": "none",
+      "request": {
+        "method": "GET",
+        "path": "/api/dashboard/analytics"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "monthly_performance": [
+          {
+            "month": "Sep 2026",
+            "created": 1,
+            "sent": 1,
+            "approved": 1,
+            "revenue_usd": 2664.75
+          },
+          {
+            "month": "Oct 2026",
+            "created": 1,
+            "sent": 1,
+            "approved": 1,
+            "revenue_usd": 3025
+          },
+          {
+            "month": "Nov 2026",
+            "created": 2,
+            "sent": 2,
+            "approved": 1,
+            "revenue_usd": 2376
+          },
+          {
+            "month": "Dec 2026",
+            "created": 2,
+            "sent": 1,
+            "approved": 0,
+            "revenue_usd": 0
+          }
+        ],
+        "status_distribution": [
+          {
+            "status": "Draft",
+            "count": 1
+          },
+          {
+            "status": "Sent",
+            "count": 2
+          },
+          {
+            "status": "Approved",
+            "count": 3
+          }
+        ],
+        "total_approved_revenue_usd": 8065.75
+      }
+    },
+    {
+      "name": "nokey_activity",
+      "kind": "dashboard",
+      "auth": "none",
+      "request": {
+        "method": "GET",
+        "path": "/api/dashboard/activity"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "derived_from_records": true,
+        "activity": [
+          {
+            "id": "act-bk-BK-2026-003",
+            "type": "booking_confirmed",
+            "title": "Cinder Analytics \u2014 Monthly Architecture Sync (Confirmed)",
+            "detail": "Devon Brooks \u00b7 QT-2026-003",
+            "timestamp": "2026-12-18T10:05:00.000Z",
+            "resource_id": "BK-2026-003",
+            "route": "/bookings"
+          },
+          {
+            "id": "act-qc-QT-2026-006",
+            "type": "quote_created",
+            "title": "Quote QT-2026-006 created",
+            "detail": "Marcus Chen (Veridian Health Systems) \u00b7 $627.00",
+            "timestamp": "2026-12-17T09:45:00.000Z",
+            "resource_id": "QT-2026-006",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-bk-BK-2026-002",
+            "type": "booking_confirmed",
+            "title": "Solstice Commerce \u2014 Scope Walkthrough (Pending)",
+            "detail": "Priya Nair \u00b7 QT-2026-005",
+            "timestamp": "2026-12-16T11:30:00.000Z",
+            "resource_id": "BK-2026-002",
+            "route": "/bookings"
+          },
+          {
+            "id": "act-bk-BK-2026-001",
+            "type": "booking_confirmed",
+            "title": "Northstar Logistics \u2014 Project Kickoff (Confirmed)",
+            "detail": "Elena Rostova \u00b7 QT-2026-001",
+            "timestamp": "2026-12-14T16:10:00.000Z",
+            "resource_id": "BK-2026-001",
+            "route": "/bookings"
+          },
+          {
+            "id": "act-qs-QT-2026-005",
+            "type": "quote_sent",
+            "title": "Quote QT-2026-005 sent",
+            "detail": "Delivered to priya@solsticecommerce.example",
+            "timestamp": "2026-12-10T11:00:00.000Z",
+            "resource_id": "QT-2026-005",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-qc-QT-2026-005",
+            "type": "quote_created",
+            "title": "Quote QT-2026-005 created",
+            "detail": "Priya Nair (Solstice Commerce) \u00b7 $2,717.00",
+            "timestamp": "2026-12-09T15:20:00.000Z",
+            "resource_id": "QT-2026-005",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-client-CLI-005",
+            "type": "client_added",
+            "title": "Client added: Priya Nair",
+            "detail": "Solstice Commerce \u00b7 Lead",
+            "timestamp": "2026-12-08T13:20:00.000Z",
+            "resource_id": "CLI-005",
+            "route": "/clients"
+          },
+          {
+            "id": "act-client-CLI-004",
+            "type": "client_added",
+            "title": "Client added: Devon Brooks",
+            "detail": "Cinder Analytics \u00b7 Active",
+            "timestamp": "2026-11-24T17:40:00.000Z",
+            "resource_id": "CLI-004",
+            "route": "/clients"
+          },
+          {
+            "id": "act-qs-QT-2026-004",
+            "type": "quote_sent",
+            "title": "Quote QT-2026-004 sent",
+            "detail": "Delivered to hannah@klarastudio.example",
+            "timestamp": "2026-11-20T08:45:00.000Z",
+            "resource_id": "QT-2026-004",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-qc-QT-2026-004",
+            "type": "quote_created",
+            "title": "Quote QT-2026-004 created",
+            "detail": "Hannah Lindqvist (Klara Studio AB) \u00b7 $1,540.00",
+            "timestamp": "2026-11-19T12:00:00.000Z",
+            "resource_id": "QT-2026-004",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-client-CLI-003",
+            "type": "client_added",
+            "title": "Client added: Hannah Lindqvist",
+            "detail": "Klara Studio AB \u00b7 Lead",
+            "timestamp": "2026-11-11T09:05:00.000Z",
+            "resource_id": "CLI-003",
+            "route": "/clients"
+          },
+          {
+            "id": "act-qa-QT-2026-003",
+            "type": "quote_approved",
+            "title": "Quote QT-2026-003 approved",
+            "detail": "Devon Brooks (Cinder Analytics) \u00b7 $2,376.00",
+            "timestamp": "2026-11-07T14:30:00.000Z",
+            "resource_id": "QT-2026-003",
+            "route": "/quotes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "nokey_audit_logs",
+      "kind": "audit",
+      "auth": "none",
+      "request": {
+        "method": "GET",
+        "path": "/api/audit-logs"
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "ADMIN_KEY_NOT_CONFIGURED",
+        "error": "Live mode requires ADMIN_API_KEY to be configured on the server. Rejecting request to protect live data."
+      }
+    },
+    {
+      "name": "nokey_create_client_guard",
+      "kind": "write",
+      "auth": "none",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": "Nope",
+          "email": "nope@example.com"
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "ADMIN_KEY_NOT_CONFIGURED",
+        "error": "Live mode requires ADMIN_API_KEY to be configured on the server. Rejecting request to protect live data."
+      }
+    }
+  ],
+  "live": [
+    {
+      "name": "seed_summary_none",
+      "kind": "dashboard",
+      "auth": "none",
+      "request": {
+        "method": "GET",
+        "path": "/api/dashboard/summary"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "summary": {
+          "active_services": 5,
+          "total_services": 6,
+          "total_clients": 5,
+          "total_quotes": 6,
+          "quotes_sent": 2,
+          "approved_quotes": 3,
+          "upcoming_bookings": 2,
+          "approved_revenue_usd": 8065.75
+        }
+      }
+    },
+    {
+      "name": "seed_analytics_none",
+      "kind": "dashboard",
+      "auth": "none",
+      "request": {
+        "method": "GET",
+        "path": "/api/dashboard/analytics"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "monthly_performance": [
+          {
+            "month": "Sep 2026",
+            "created": 1,
+            "sent": 1,
+            "approved": 1,
+            "revenue_usd": 2664.75
+          },
+          {
+            "month": "Oct 2026",
+            "created": 1,
+            "sent": 1,
+            "approved": 1,
+            "revenue_usd": 3025
+          },
+          {
+            "month": "Nov 2026",
+            "created": 2,
+            "sent": 2,
+            "approved": 1,
+            "revenue_usd": 2376
+          },
+          {
+            "month": "Dec 2026",
+            "created": 2,
+            "sent": 1,
+            "approved": 0,
+            "revenue_usd": 0
+          }
+        ],
+        "status_distribution": [
+          {
+            "status": "Draft",
+            "count": 1
+          },
+          {
+            "status": "Sent",
+            "count": 2
+          },
+          {
+            "status": "Approved",
+            "count": 3
+          }
+        ],
+        "total_approved_revenue_usd": 8065.75
+      }
+    },
+    {
+      "name": "seed_activity_none",
+      "kind": "dashboard",
+      "auth": "none",
+      "request": {
+        "method": "GET",
+        "path": "/api/dashboard/activity"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "derived_from_records": true,
+        "activity": [
+          {
+            "id": "act-bk-BK-2026-003",
+            "type": "booking_confirmed",
+            "title": "Cinder Analytics \u2014 Monthly Architecture Sync (Confirmed)",
+            "detail": "Devon Brooks \u00b7 QT-2026-003",
+            "timestamp": "2026-12-18T10:05:00.000Z",
+            "resource_id": "BK-2026-003",
+            "route": "/bookings"
+          },
+          {
+            "id": "act-qc-QT-2026-006",
+            "type": "quote_created",
+            "title": "Quote QT-2026-006 created",
+            "detail": "Marcus Chen (Veridian Health Systems) \u00b7 $627.00",
+            "timestamp": "2026-12-17T09:45:00.000Z",
+            "resource_id": "QT-2026-006",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-bk-BK-2026-002",
+            "type": "booking_confirmed",
+            "title": "Solstice Commerce \u2014 Scope Walkthrough (Pending)",
+            "detail": "Priya Nair \u00b7 QT-2026-005",
+            "timestamp": "2026-12-16T11:30:00.000Z",
+            "resource_id": "BK-2026-002",
+            "route": "/bookings"
+          },
+          {
+            "id": "act-bk-BK-2026-001",
+            "type": "booking_confirmed",
+            "title": "Northstar Logistics \u2014 Project Kickoff (Confirmed)",
+            "detail": "Elena Rostova \u00b7 QT-2026-001",
+            "timestamp": "2026-12-14T16:10:00.000Z",
+            "resource_id": "BK-2026-001",
+            "route": "/bookings"
+          },
+          {
+            "id": "act-qs-QT-2026-005",
+            "type": "quote_sent",
+            "title": "Quote QT-2026-005 sent",
+            "detail": "Delivered to priya@solsticecommerce.example",
+            "timestamp": "2026-12-10T11:00:00.000Z",
+            "resource_id": "QT-2026-005",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-qc-QT-2026-005",
+            "type": "quote_created",
+            "title": "Quote QT-2026-005 created",
+            "detail": "Priya Nair (Solstice Commerce) \u00b7 $2,717.00",
+            "timestamp": "2026-12-09T15:20:00.000Z",
+            "resource_id": "QT-2026-005",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-client-CLI-005",
+            "type": "client_added",
+            "title": "Client added: Priya Nair",
+            "detail": "Solstice Commerce \u00b7 Lead",
+            "timestamp": "2026-12-08T13:20:00.000Z",
+            "resource_id": "CLI-005",
+            "route": "/clients"
+          },
+          {
+            "id": "act-client-CLI-004",
+            "type": "client_added",
+            "title": "Client added: Devon Brooks",
+            "detail": "Cinder Analytics \u00b7 Active",
+            "timestamp": "2026-11-24T17:40:00.000Z",
+            "resource_id": "CLI-004",
+            "route": "/clients"
+          },
+          {
+            "id": "act-qs-QT-2026-004",
+            "type": "quote_sent",
+            "title": "Quote QT-2026-004 sent",
+            "detail": "Delivered to hannah@klarastudio.example",
+            "timestamp": "2026-11-20T08:45:00.000Z",
+            "resource_id": "QT-2026-004",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-qc-QT-2026-004",
+            "type": "quote_created",
+            "title": "Quote QT-2026-004 created",
+            "detail": "Hannah Lindqvist (Klara Studio AB) \u00b7 $1,540.00",
+            "timestamp": "2026-11-19T12:00:00.000Z",
+            "resource_id": "QT-2026-004",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-client-CLI-003",
+            "type": "client_added",
+            "title": "Client added: Hannah Lindqvist",
+            "detail": "Klara Studio AB \u00b7 Lead",
+            "timestamp": "2026-11-11T09:05:00.000Z",
+            "resource_id": "CLI-003",
+            "route": "/clients"
+          },
+          {
+            "id": "act-qa-QT-2026-003",
+            "type": "quote_approved",
+            "title": "Quote QT-2026-003 approved",
+            "detail": "Devon Brooks (Cinder Analytics) \u00b7 $2,376.00",
+            "timestamp": "2026-11-07T14:30:00.000Z",
+            "resource_id": "QT-2026-003",
+            "route": "/quotes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "seed_summary_wrong",
+      "kind": "dashboard",
+      "auth": "wrong",
+      "request": {
+        "method": "GET",
+        "path": "/api/dashboard/summary"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "summary": {
+          "active_services": 5,
+          "total_services": 6,
+          "total_clients": 5,
+          "total_quotes": 6,
+          "quotes_sent": 2,
+          "approved_quotes": 3,
+          "upcoming_bookings": 2,
+          "approved_revenue_usd": 8065.75
+        }
+      }
+    },
+    {
+      "name": "seed_analytics_wrong",
+      "kind": "dashboard",
+      "auth": "wrong",
+      "request": {
+        "method": "GET",
+        "path": "/api/dashboard/analytics"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "monthly_performance": [
+          {
+            "month": "Sep 2026",
+            "created": 1,
+            "sent": 1,
+            "approved": 1,
+            "revenue_usd": 2664.75
+          },
+          {
+            "month": "Oct 2026",
+            "created": 1,
+            "sent": 1,
+            "approved": 1,
+            "revenue_usd": 3025
+          },
+          {
+            "month": "Nov 2026",
+            "created": 2,
+            "sent": 2,
+            "approved": 1,
+            "revenue_usd": 2376
+          },
+          {
+            "month": "Dec 2026",
+            "created": 2,
+            "sent": 1,
+            "approved": 0,
+            "revenue_usd": 0
+          }
+        ],
+        "status_distribution": [
+          {
+            "status": "Draft",
+            "count": 1
+          },
+          {
+            "status": "Sent",
+            "count": 2
+          },
+          {
+            "status": "Approved",
+            "count": 3
+          }
+        ],
+        "total_approved_revenue_usd": 8065.75
+      }
+    },
+    {
+      "name": "seed_activity_wrong",
+      "kind": "dashboard",
+      "auth": "wrong",
+      "request": {
+        "method": "GET",
+        "path": "/api/dashboard/activity"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "derived_from_records": true,
+        "activity": [
+          {
+            "id": "act-bk-BK-2026-003",
+            "type": "booking_confirmed",
+            "title": "Cinder Analytics \u2014 Monthly Architecture Sync (Confirmed)",
+            "detail": "Devon Brooks \u00b7 QT-2026-003",
+            "timestamp": "2026-12-18T10:05:00.000Z",
+            "resource_id": "BK-2026-003",
+            "route": "/bookings"
+          },
+          {
+            "id": "act-qc-QT-2026-006",
+            "type": "quote_created",
+            "title": "Quote QT-2026-006 created",
+            "detail": "Marcus Chen (Veridian Health Systems) \u00b7 $627.00",
+            "timestamp": "2026-12-17T09:45:00.000Z",
+            "resource_id": "QT-2026-006",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-bk-BK-2026-002",
+            "type": "booking_confirmed",
+            "title": "Solstice Commerce \u2014 Scope Walkthrough (Pending)",
+            "detail": "Priya Nair \u00b7 QT-2026-005",
+            "timestamp": "2026-12-16T11:30:00.000Z",
+            "resource_id": "BK-2026-002",
+            "route": "/bookings"
+          },
+          {
+            "id": "act-bk-BK-2026-001",
+            "type": "booking_confirmed",
+            "title": "Northstar Logistics \u2014 Project Kickoff (Confirmed)",
+            "detail": "Elena Rostova \u00b7 QT-2026-001",
+            "timestamp": "2026-12-14T16:10:00.000Z",
+            "resource_id": "BK-2026-001",
+            "route": "/bookings"
+          },
+          {
+            "id": "act-qs-QT-2026-005",
+            "type": "quote_sent",
+            "title": "Quote QT-2026-005 sent",
+            "detail": "Delivered to priya@solsticecommerce.example",
+            "timestamp": "2026-12-10T11:00:00.000Z",
+            "resource_id": "QT-2026-005",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-qc-QT-2026-005",
+            "type": "quote_created",
+            "title": "Quote QT-2026-005 created",
+            "detail": "Priya Nair (Solstice Commerce) \u00b7 $2,717.00",
+            "timestamp": "2026-12-09T15:20:00.000Z",
+            "resource_id": "QT-2026-005",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-client-CLI-005",
+            "type": "client_added",
+            "title": "Client added: Priya Nair",
+            "detail": "Solstice Commerce \u00b7 Lead",
+            "timestamp": "2026-12-08T13:20:00.000Z",
+            "resource_id": "CLI-005",
+            "route": "/clients"
+          },
+          {
+            "id": "act-client-CLI-004",
+            "type": "client_added",
+            "title": "Client added: Devon Brooks",
+            "detail": "Cinder Analytics \u00b7 Active",
+            "timestamp": "2026-11-24T17:40:00.000Z",
+            "resource_id": "CLI-004",
+            "route": "/clients"
+          },
+          {
+            "id": "act-qs-QT-2026-004",
+            "type": "quote_sent",
+            "title": "Quote QT-2026-004 sent",
+            "detail": "Delivered to hannah@klarastudio.example",
+            "timestamp": "2026-11-20T08:45:00.000Z",
+            "resource_id": "QT-2026-004",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-qc-QT-2026-004",
+            "type": "quote_created",
+            "title": "Quote QT-2026-004 created",
+            "detail": "Hannah Lindqvist (Klara Studio AB) \u00b7 $1,540.00",
+            "timestamp": "2026-11-19T12:00:00.000Z",
+            "resource_id": "QT-2026-004",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-client-CLI-003",
+            "type": "client_added",
+            "title": "Client added: Hannah Lindqvist",
+            "detail": "Klara Studio AB \u00b7 Lead",
+            "timestamp": "2026-11-11T09:05:00.000Z",
+            "resource_id": "CLI-003",
+            "route": "/clients"
+          },
+          {
+            "id": "act-qa-QT-2026-003",
+            "type": "quote_approved",
+            "title": "Quote QT-2026-003 approved",
+            "detail": "Devon Brooks (Cinder Analytics) \u00b7 $2,376.00",
+            "timestamp": "2026-11-07T14:30:00.000Z",
+            "resource_id": "QT-2026-003",
+            "route": "/quotes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "seed_summary_key",
+      "kind": "dashboard",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/dashboard/summary"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "summary": {
+          "active_services": 5,
+          "total_services": 6,
+          "total_clients": 5,
+          "total_quotes": 6,
+          "quotes_sent": 2,
+          "approved_quotes": 3,
+          "upcoming_bookings": 2,
+          "approved_revenue_usd": 8065.75
+        }
+      }
+    },
+    {
+      "name": "seed_analytics_key",
+      "kind": "dashboard",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/dashboard/analytics"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "monthly_performance": [
+          {
+            "month": "Sep 2026",
+            "created": 1,
+            "sent": 1,
+            "approved": 1,
+            "revenue_usd": 2664.75
+          },
+          {
+            "month": "Oct 2026",
+            "created": 1,
+            "sent": 1,
+            "approved": 1,
+            "revenue_usd": 3025
+          },
+          {
+            "month": "Nov 2026",
+            "created": 2,
+            "sent": 2,
+            "approved": 1,
+            "revenue_usd": 2376
+          },
+          {
+            "month": "Dec 2026",
+            "created": 2,
+            "sent": 1,
+            "approved": 0,
+            "revenue_usd": 0
+          }
+        ],
+        "status_distribution": [
+          {
+            "status": "Draft",
+            "count": 1
+          },
+          {
+            "status": "Sent",
+            "count": 2
+          },
+          {
+            "status": "Approved",
+            "count": 3
+          }
+        ],
+        "total_approved_revenue_usd": 8065.75
+      }
+    },
+    {
+      "name": "seed_activity_key",
+      "kind": "dashboard",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/dashboard/activity"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "derived_from_records": true,
+        "activity": [
+          {
+            "id": "act-bk-BK-2026-003",
+            "type": "booking_confirmed",
+            "title": "Cinder Analytics \u2014 Monthly Architecture Sync (Confirmed)",
+            "detail": "Devon Brooks \u00b7 QT-2026-003",
+            "timestamp": "2026-12-18T10:05:00.000Z",
+            "resource_id": "BK-2026-003",
+            "route": "/bookings"
+          },
+          {
+            "id": "act-qc-QT-2026-006",
+            "type": "quote_created",
+            "title": "Quote QT-2026-006 created",
+            "detail": "Marcus Chen (Veridian Health Systems) \u00b7 $627.00",
+            "timestamp": "2026-12-17T09:45:00.000Z",
+            "resource_id": "QT-2026-006",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-bk-BK-2026-002",
+            "type": "booking_confirmed",
+            "title": "Solstice Commerce \u2014 Scope Walkthrough (Pending)",
+            "detail": "Priya Nair \u00b7 QT-2026-005",
+            "timestamp": "2026-12-16T11:30:00.000Z",
+            "resource_id": "BK-2026-002",
+            "route": "/bookings"
+          },
+          {
+            "id": "act-bk-BK-2026-001",
+            "type": "booking_confirmed",
+            "title": "Northstar Logistics \u2014 Project Kickoff (Confirmed)",
+            "detail": "Elena Rostova \u00b7 QT-2026-001",
+            "timestamp": "2026-12-14T16:10:00.000Z",
+            "resource_id": "BK-2026-001",
+            "route": "/bookings"
+          },
+          {
+            "id": "act-qs-QT-2026-005",
+            "type": "quote_sent",
+            "title": "Quote QT-2026-005 sent",
+            "detail": "Delivered to priya@solsticecommerce.example",
+            "timestamp": "2026-12-10T11:00:00.000Z",
+            "resource_id": "QT-2026-005",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-qc-QT-2026-005",
+            "type": "quote_created",
+            "title": "Quote QT-2026-005 created",
+            "detail": "Priya Nair (Solstice Commerce) \u00b7 $2,717.00",
+            "timestamp": "2026-12-09T15:20:00.000Z",
+            "resource_id": "QT-2026-005",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-client-CLI-005",
+            "type": "client_added",
+            "title": "Client added: Priya Nair",
+            "detail": "Solstice Commerce \u00b7 Lead",
+            "timestamp": "2026-12-08T13:20:00.000Z",
+            "resource_id": "CLI-005",
+            "route": "/clients"
+          },
+          {
+            "id": "act-client-CLI-004",
+            "type": "client_added",
+            "title": "Client added: Devon Brooks",
+            "detail": "Cinder Analytics \u00b7 Active",
+            "timestamp": "2026-11-24T17:40:00.000Z",
+            "resource_id": "CLI-004",
+            "route": "/clients"
+          },
+          {
+            "id": "act-qs-QT-2026-004",
+            "type": "quote_sent",
+            "title": "Quote QT-2026-004 sent",
+            "detail": "Delivered to hannah@klarastudio.example",
+            "timestamp": "2026-11-20T08:45:00.000Z",
+            "resource_id": "QT-2026-004",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-qc-QT-2026-004",
+            "type": "quote_created",
+            "title": "Quote QT-2026-004 created",
+            "detail": "Hannah Lindqvist (Klara Studio AB) \u00b7 $1,540.00",
+            "timestamp": "2026-11-19T12:00:00.000Z",
+            "resource_id": "QT-2026-004",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-client-CLI-003",
+            "type": "client_added",
+            "title": "Client added: Hannah Lindqvist",
+            "detail": "Klara Studio AB \u00b7 Lead",
+            "timestamp": "2026-11-11T09:05:00.000Z",
+            "resource_id": "CLI-003",
+            "route": "/clients"
+          },
+          {
+            "id": "act-qa-QT-2026-003",
+            "type": "quote_approved",
+            "title": "Quote QT-2026-003 approved",
+            "detail": "Devon Brooks (Cinder Analytics) \u00b7 $2,376.00",
+            "timestamp": "2026-11-07T14:30:00.000Z",
+            "resource_id": "QT-2026-003",
+            "route": "/quotes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "audit_missing_key",
+      "kind": "audit",
+      "auth": "none",
+      "request": {
+        "method": "GET",
+        "path": "/api/audit-logs"
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "DEMO_MODE_READ_ONLY",
+        "error": "Demo mode is active: a valid X-Admin-Key is required for live writes and external actions."
+      }
+    },
+    {
+      "name": "audit_wrong_key",
+      "kind": "audit",
+      "auth": "wrong",
+      "request": {
+        "method": "GET",
+        "path": "/api/audit-logs"
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "ADMIN_AUTH_FORBIDDEN",
+        "error": "Invalid administrative access key."
+      }
+    },
+    {
+      "name": "audit_after_guard_rejections",
+      "kind": "audit",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/audit-logs"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "logs": [
+          {
+            "id": "AUD-D0B6590E",
+            "timestamp": "2026-12-23T08:00:46.069Z",
+            "action": "GET /audit-logs",
+            "resource_type": "auth",
+            "resource_id": "admin_guard",
+            "status": "rejected",
+            "mode": "demo",
+            "summary": "Blocked write/action request with invalid X-Admin-Key"
+          },
+          {
+            "id": "AUD-EDF7E94B",
+            "timestamp": "2026-12-23T08:00:46.067Z",
+            "action": "GET /audit-logs",
+            "resource_type": "auth",
+            "resource_id": "admin_guard",
+            "status": "rejected",
+            "mode": "demo",
+            "summary": "Blocked write/action request missing X-Admin-Key header"
+          }
+        ]
+      }
+    },
+    {
+      "name": "create_client",
+      "kind": "write",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": "Audit Probe",
+          "company": "Probe Co",
+          "email": "audit.probe@example.com",
+          "phone": "+1 555",
+          "timezone": "Asia/Karachi",
+          "preferred_currency": "USD",
+          "status": "Lead",
+          "notes": ""
+        }
+      },
+      "status": 201,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "client": {
+          "client_id": "CLI-006",
+          "full_name": "Audit Probe",
+          "company": "Probe Co",
+          "email": "audit.probe@example.com",
+          "phone": "+1 555",
+          "timezone": "Asia/Karachi",
+          "preferred_currency": "USD",
+          "status": "Lead",
+          "notes": "",
+          "created_at": "2026-12-23T08:00:46.089Z"
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        },
+        "last_sheets_synced_at": null,
+        "notice": "Saved to local store. Configure Google Sheets credentials for live persistence."
+      }
+    },
+    {
+      "name": "create_client_duplicate",
+      "kind": "write",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": "Audit Probe",
+          "company": "Probe Co",
+          "email": "audit.probe@example.com",
+          "phone": "+1 555",
+          "timezone": "Asia/Karachi",
+          "preferred_currency": "USD",
+          "status": "Lead",
+          "notes": ""
+        }
+      },
+      "status": 409,
+      "body": {
+        "ok": false,
+        "error": "A client with email \"audit.probe@example.com\" already exists (CLI-006).",
+        "existing_client": {
+          "client_id": "CLI-006",
+          "full_name": "Audit Probe",
+          "company": "Probe Co",
+          "email": "audit.probe@example.com",
+          "phone": "+1 555",
+          "timezone": "Asia/Karachi",
+          "preferred_currency": "USD",
+          "status": "Lead",
+          "notes": "",
+          "created_at": "2026-12-23T08:00:46.089Z"
+        }
+      }
+    },
+    {
+      "name": "patch_client",
+      "kind": "write",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/clients/CLI-006",
+        "body": {
+          "status": "Active"
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "client": {
+          "client_id": "CLI-006",
+          "full_name": "Audit Probe",
+          "company": "",
+          "email": "audit.probe@example.com",
+          "phone": "",
+          "timezone": "Asia/Karachi",
+          "preferred_currency": "USD",
+          "status": "Active",
+          "notes": "",
+          "created_at": "2026-12-23T08:00:46.089Z"
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        }
+      }
+    },
+    {
+      "name": "create_quote",
+      "kind": "write",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes",
+        "body": {
+          "client_id": "CLI-006",
+          "service_id": "SRV-02",
+          "units": 1,
+          "discount_pct": 0,
+          "market_adj_usd": 0,
+          "valid_until": "2027-02-28"
+        }
+      },
+      "status": 201,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "execution_mode": "demo",
+        "quote": {
+          "quote_id": "QT-2026-007",
+          "created_at": "2026-12-23T08:00:46.103Z",
+          "client_id": "CLI-006",
+          "service_id": "SRV-02",
+          "units": 1,
+          "discount_pct": 0,
+          "market_adj_usd": 0,
+          "subtotal_usd": 1200,
+          "tax_usd": 120,
+          "total_usd": 1320,
+          "status": "Draft",
+          "valid_until": "2027-02-28",
+          "doc_url": "",
+          "notes": "",
+          "execution_mode": "demo",
+          "client_name": "Audit Probe",
+          "client_company": "",
+          "client_email": "audit.probe@example.com",
+          "service_name": "AI Automation Workflow (n8n)",
+          "service_unit": "project",
+          "base_rate_usd": 1200,
+          "tax_rate_pct": 10,
+          "is_expired": false,
+          "booking_id": null
+        },
+        "calculation": {
+          "base_rate_usd": 1200,
+          "units": 1,
+          "base_amount_usd": 1200,
+          "market_adj_usd": 0,
+          "gross_usd": 1200,
+          "discount_pct": 0,
+          "discount_amt_usd": 0,
+          "subtotal_usd": 1200,
+          "tax_rate_pct": 10,
+          "tax_usd": 120,
+          "total_usd": 1320
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        },
+        "notice": "Saved locally with server-verified deterministic calculation (n8n dispatch disabled)."
+      }
+    },
+    {
+      "name": "quote_status_sent",
+      "kind": "write",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/quotes/QT-2026-007/status",
+        "body": {
+          "status": "Sent"
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "quote": {
+          "quote_id": "QT-2026-007",
+          "created_at": "2026-12-23T08:00:46.103Z",
+          "client_id": "CLI-006",
+          "service_id": "SRV-02",
+          "units": 1,
+          "discount_pct": 0,
+          "market_adj_usd": 0,
+          "subtotal_usd": 1200,
+          "tax_usd": 120,
+          "total_usd": 1320,
+          "status": "Sent",
+          "valid_until": "2027-02-28",
+          "doc_url": "",
+          "notes": "",
+          "execution_mode": "demo",
+          "sent_at": "2026-12-23T08:00:46.108Z",
+          "client_name": "Audit Probe",
+          "client_company": "",
+          "client_email": "audit.probe@example.com",
+          "service_name": "AI Automation Workflow (n8n)",
+          "service_unit": "project",
+          "base_rate_usd": 1200,
+          "tax_rate_pct": 10,
+          "is_expired": false,
+          "booking_id": null
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        }
+      }
+    },
+    {
+      "name": "settings_patch_empty",
+      "kind": "write",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {}
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "settings": {
+          "general": {
+            "app_name": "QuoteFlow",
+            "default_currency": "USD",
+            "default_timezone": "America/New_York",
+            "default_quote_validity_days": 30,
+            "show_tax_breakdown": true
+          },
+          "quotes": {
+            "default_discount_pct": 0,
+            "currency_locale": "en-US",
+            "auto_flag_expired": true,
+            "max_positive_market_adj_usd": 10000,
+            "max_negative_market_adj_usd": -5000
+          },
+          "ai": {
+            "assistant_enabled": true,
+            "persist_session_in_browser": true,
+            "allow_drawer_shortcut": true
+          },
+          "security": {
+            "admin_key_enforced": true,
+            "rate_limit_max_per_min": 10000,
+            "require_email_confirmation": true,
+            "require_booking_confirmation": true,
+            "audit_logging_enabled": true
+          }
+        }
+      }
+    },
+    {
+      "name": "confirmations_issue",
+      "kind": "write",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/confirmations",
+        "body": {
+          "action": "book_calendar_slot",
+          "payload": {
+            "quote_id": "QT-2026-007",
+            "client_email": "audit.probe@example.com",
+            "start_iso": "2027-01-15T10:00:00.000Z",
+            "end_iso": "2027-01-15T11:00:00.000Z",
+            "timezone": "Asia/Karachi",
+            "meeting_type": "Kickoff Call"
+          }
+        }
+      },
+      "status": 201,
+      "body": {
+        "ok": true,
+        "confirmation_token": "cfm_b7b0851587d1c4fed68148e2b32bbeec9fc79475d391bbde",
+        "expires_at": "2026-12-23T08:05:46.117Z",
+        "action": "book_calendar_slot",
+        "bound_summary": {
+          "quote_id": "QT-2026-007",
+          "client_email": "audit.probe@example.com",
+          "start_iso": "2027-01-15T10:00:00.000Z",
+          "end_iso": "2027-01-15T11:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call"
+        }
+      }
+    },
+    {
+      "name": "booking_bad_token",
+      "kind": "write",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "cfm_bogus",
+          "quote_id": "QT-2026-007",
+          "client_email": "audit.probe@example.com",
+          "start_iso": "2027-01-15T10:00:00.000Z",
+          "end_iso": "2027-01-15T11:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call"
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "CONFIRMATION_REQUIRED",
+        "error": "Confirmation token is invalid or has expired. Please re-confirm."
+      }
+    },
+    {
+      "name": "booking_create",
+      "kind": "write",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "$token",
+          "quote_id": "QT-2026-007",
+          "client_email": "audit.probe@example.com",
+          "start_iso": "2027-01-15T10:00:00.000Z",
+          "end_iso": "2027-01-15T11:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call"
+        }
+      },
+      "status": 201,
+      "body": {
+        "ok": true,
+        "execution_mode": "demo",
+        "booking": {
+          "booking_id": "BK-2026-004",
+          "quote_id": "QT-2026-007",
+          "client_id": "CLI-006",
+          "calendar_event_id": "demo-event-mxzufb58",
+          "start_iso": "2027-01-15T10:00:00.000Z",
+          "end_iso": "2027-01-15T11:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call",
+          "status": "Pending",
+          "deposit_paid": false,
+          "notes": "",
+          "created_at": "2026-12-23T08:00:46.124Z",
+          "execution_mode": "demo",
+          "client_name": "Audit Probe",
+          "client_company": "",
+          "client_email": "audit.probe@example.com",
+          "quote_total_usd": 1320,
+          "quote_status": "Sent"
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        },
+        "message": "Booking recorded locally (not written to Google Calendar)."
+      }
+    },
+    {
+      "name": "settings_patch_audit_off",
+      "kind": "write",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "security": {
+            "audit_logging_enabled": false
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "settings": {
+          "general": {
+            "app_name": "QuoteFlow",
+            "default_currency": "USD",
+            "default_timezone": "America/New_York",
+            "default_quote_validity_days": 30,
+            "show_tax_breakdown": true
+          },
+          "quotes": {
+            "default_discount_pct": 0,
+            "currency_locale": "en-US",
+            "auto_flag_expired": true,
+            "max_positive_market_adj_usd": 10000,
+            "max_negative_market_adj_usd": -5000
+          },
+          "ai": {
+            "assistant_enabled": true,
+            "persist_session_in_browser": true,
+            "allow_drawer_shortcut": true
+          },
+          "security": {
+            "admin_key_enforced": true,
+            "rate_limit_max_per_min": 10000,
+            "require_email_confirmation": true,
+            "require_booking_confirmation": true,
+            "audit_logging_enabled": false
+          }
+        }
+      }
+    },
+    {
+      "name": "create_client_audit_off",
+      "kind": "write",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/clients",
+        "body": {
+          "full_name": "Second Probe",
+          "company": "Probe Co",
+          "email": "second.probe@example.com",
+          "phone": "+1 555",
+          "timezone": "Asia/Karachi",
+          "preferred_currency": "USD",
+          "status": "Lead",
+          "notes": ""
+        }
+      },
+      "status": 201,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "client": {
+          "client_id": "CLI-007",
+          "full_name": "Second Probe",
+          "company": "Probe Co",
+          "email": "second.probe@example.com",
+          "phone": "+1 555",
+          "timezone": "Asia/Karachi",
+          "preferred_currency": "USD",
+          "status": "Lead",
+          "notes": "",
+          "created_at": "2026-12-23T08:00:46.131Z"
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        },
+        "last_sheets_synced_at": null,
+        "notice": "Saved to local store. Configure Google Sheets credentials for live persistence."
+      }
+    },
+    {
+      "name": "audit_full",
+      "kind": "audit",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/audit-logs"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "logs": [
+          {
+            "id": "AUD-7D3D6996",
+            "timestamp": "2026-12-23T08:00:46.132Z",
+            "action": "create_client",
+            "resource_type": "client",
+            "resource_id": "CLI-007",
+            "status": "success",
+            "mode": "demo",
+            "summary": "Created client Second Probe locally"
+          },
+          {
+            "id": "AUD-0CC5EE41",
+            "timestamp": "2026-12-23T08:00:46.129Z",
+            "action": "update_settings",
+            "resource_type": "settings",
+            "resource_id": "portal_config",
+            "status": "success",
+            "mode": "demo",
+            "summary": "Updated QuoteFlow portal settings"
+          },
+          {
+            "id": "AUD-D89433D7",
+            "timestamp": "2026-12-23T08:00:46.125Z",
+            "action": "book_calendar_slot",
+            "resource_type": "booking",
+            "resource_id": "BK-2026-004",
+            "status": "success",
+            "mode": "demo",
+            "summary": "Booked Kickoff Call for Audit Probe (2027-01-15T10:00:00.000Z) [event=demo-event-mxzufb58, sheets=skipped]"
+          },
+          {
+            "id": "AUD-57ABAC32",
+            "timestamp": "2026-12-23T08:00:46.122Z",
+            "action": "book_calendar_slot",
+            "resource_type": "booking",
+            "resource_id": "QT-2026-007",
+            "status": "rejected",
+            "mode": "demo",
+            "summary": "Confirmation token is invalid or has expired. Please re-confirm."
+          },
+          {
+            "id": "AUD-6DD146EB",
+            "timestamp": "2026-12-23T08:00:46.113Z",
+            "action": "update_settings",
+            "resource_type": "settings",
+            "resource_id": "portal_config",
+            "status": "success",
+            "mode": "demo",
+            "summary": "Updated QuoteFlow portal settings"
+          },
+          {
+            "id": "AUD-479868D8",
+            "timestamp": "2026-12-23T08:00:46.109Z",
+            "action": "update_quote_status",
+            "resource_type": "quote",
+            "resource_id": "QT-2026-007",
+            "status": "success",
+            "mode": "demo",
+            "summary": "Quote QT-2026-007 moved from Draft to Sent"
+          },
+          {
+            "id": "AUD-756FF61D",
+            "timestamp": "2026-12-23T08:00:46.104Z",
+            "action": "create_quote",
+            "resource_type": "quote",
+            "resource_id": "QT-2026-007",
+            "status": "success",
+            "mode": "demo",
+            "summary": "Saved draft quote QT-2026-007 ($1320.00) for Audit Probe [mode=demo, sheets=skipped]"
+          },
+          {
+            "id": "AUD-C594B36C",
+            "timestamp": "2026-12-23T08:00:46.098Z",
+            "action": "update_client",
+            "resource_type": "client",
+            "resource_id": "CLI-006",
+            "status": "success",
+            "mode": "demo",
+            "summary": "Updated client Audit Probe locally"
+          },
+          {
+            "id": "AUD-DC97A0DB",
+            "timestamp": "2026-12-23T08:00:46.091Z",
+            "action": "create_client",
+            "resource_type": "client",
+            "resource_id": "CLI-006",
+            "status": "success",
+            "mode": "demo",
+            "summary": "Created client Audit Probe locally"
+          },
+          {
+            "id": "AUD-D0B6590E",
+            "timestamp": "2026-12-23T08:00:46.069Z",
+            "action": "GET /audit-logs",
+            "resource_type": "auth",
+            "resource_id": "admin_guard",
+            "status": "rejected",
+            "mode": "demo",
+            "summary": "Blocked write/action request with invalid X-Admin-Key"
+          },
+          {
+            "id": "AUD-EDF7E94B",
+            "timestamp": "2026-12-23T08:00:46.067Z",
+            "action": "GET /audit-logs",
+            "resource_type": "auth",
+            "resource_id": "admin_guard",
+            "status": "rejected",
+            "mode": "demo",
+            "summary": "Blocked write/action request missing X-Admin-Key header"
+          }
+        ]
+      }
+    },
+    {
+      "name": "audit_limit_ignored",
+      "kind": "audit",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/audit-logs?limit=2"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "logs": [
+          {
+            "id": "AUD-7D3D6996",
+            "timestamp": "2026-12-23T08:00:46.132Z",
+            "action": "create_client",
+            "resource_type": "client",
+            "resource_id": "CLI-007",
+            "status": "success",
+            "mode": "demo",
+            "summary": "Created client Second Probe locally"
+          },
+          {
+            "id": "AUD-0CC5EE41",
+            "timestamp": "2026-12-23T08:00:46.129Z",
+            "action": "update_settings",
+            "resource_type": "settings",
+            "resource_id": "portal_config",
+            "status": "success",
+            "mode": "demo",
+            "summary": "Updated QuoteFlow portal settings"
+          },
+          {
+            "id": "AUD-D89433D7",
+            "timestamp": "2026-12-23T08:00:46.125Z",
+            "action": "book_calendar_slot",
+            "resource_type": "booking",
+            "resource_id": "BK-2026-004",
+            "status": "success",
+            "mode": "demo",
+            "summary": "Booked Kickoff Call for Audit Probe (2027-01-15T10:00:00.000Z) [event=demo-event-mxzufb58, sheets=skipped]"
+          },
+          {
+            "id": "AUD-57ABAC32",
+            "timestamp": "2026-12-23T08:00:46.122Z",
+            "action": "book_calendar_slot",
+            "resource_type": "booking",
+            "resource_id": "QT-2026-007",
+            "status": "rejected",
+            "mode": "demo",
+            "summary": "Confirmation token is invalid or has expired. Please re-confirm."
+          },
+          {
+            "id": "AUD-6DD146EB",
+            "timestamp": "2026-12-23T08:00:46.113Z",
+            "action": "update_settings",
+            "resource_type": "settings",
+            "resource_id": "portal_config",
+            "status": "success",
+            "mode": "demo",
+            "summary": "Updated QuoteFlow portal settings"
+          },
+          {
+            "id": "AUD-479868D8",
+            "timestamp": "2026-12-23T08:00:46.109Z",
+            "action": "update_quote_status",
+            "resource_type": "quote",
+            "resource_id": "QT-2026-007",
+            "status": "success",
+            "mode": "demo",
+            "summary": "Quote QT-2026-007 moved from Draft to Sent"
+          },
+          {
+            "id": "AUD-756FF61D",
+            "timestamp": "2026-12-23T08:00:46.104Z",
+            "action": "create_quote",
+            "resource_type": "quote",
+            "resource_id": "QT-2026-007",
+            "status": "success",
+            "mode": "demo",
+            "summary": "Saved draft quote QT-2026-007 ($1320.00) for Audit Probe [mode=demo, sheets=skipped]"
+          },
+          {
+            "id": "AUD-C594B36C",
+            "timestamp": "2026-12-23T08:00:46.098Z",
+            "action": "update_client",
+            "resource_type": "client",
+            "resource_id": "CLI-006",
+            "status": "success",
+            "mode": "demo",
+            "summary": "Updated client Audit Probe locally"
+          },
+          {
+            "id": "AUD-DC97A0DB",
+            "timestamp": "2026-12-23T08:00:46.091Z",
+            "action": "create_client",
+            "resource_type": "client",
+            "resource_id": "CLI-006",
+            "status": "success",
+            "mode": "demo",
+            "summary": "Created client Audit Probe locally"
+          },
+          {
+            "id": "AUD-D0B6590E",
+            "timestamp": "2026-12-23T08:00:46.069Z",
+            "action": "GET /audit-logs",
+            "resource_type": "auth",
+            "resource_id": "admin_guard",
+            "status": "rejected",
+            "mode": "demo",
+            "summary": "Blocked write/action request with invalid X-Admin-Key"
+          },
+          {
+            "id": "AUD-EDF7E94B",
+            "timestamp": "2026-12-23T08:00:46.067Z",
+            "action": "GET /audit-logs",
+            "resource_type": "auth",
+            "resource_id": "admin_guard",
+            "status": "rejected",
+            "mode": "demo",
+            "summary": "Blocked write/action request missing X-Admin-Key header"
+          }
+        ]
+      }
+    },
+    {
+      "name": "after_summary_key",
+      "kind": "dashboard",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/dashboard/summary"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "summary": {
+          "active_services": 5,
+          "total_services": 6,
+          "total_clients": 7,
+          "total_quotes": 7,
+          "quotes_sent": 3,
+          "approved_quotes": 3,
+          "upcoming_bookings": 3,
+          "approved_revenue_usd": 8065.75
+        }
+      }
+    },
+    {
+      "name": "after_summary_nokey",
+      "kind": "dashboard",
+      "auth": "none",
+      "request": {
+        "method": "GET",
+        "path": "/api/dashboard/summary"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "summary": {
+          "active_services": 5,
+          "total_services": 6,
+          "total_clients": 5,
+          "total_quotes": 6,
+          "quotes_sent": 2,
+          "approved_quotes": 3,
+          "upcoming_bookings": 2,
+          "approved_revenue_usd": 8065.75
+        }
+      }
+    },
+    {
+      "name": "after_activity_key",
+      "kind": "dashboard",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/dashboard/activity"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "derived_from_records": true,
+        "activity": [
+          {
+            "id": "act-client-CLI-007",
+            "type": "client_added",
+            "title": "Client added: Second Probe",
+            "detail": "Probe Co \u00b7 Lead",
+            "timestamp": "2026-12-23T08:00:46.131Z",
+            "resource_id": "CLI-007",
+            "route": "/clients"
+          },
+          {
+            "id": "act-bk-BK-2026-004",
+            "type": "booking_confirmed",
+            "title": "Kickoff Call (Pending)",
+            "detail": "Audit Probe \u00b7 QT-2026-007",
+            "timestamp": "2026-12-23T08:00:46.124Z",
+            "resource_id": "BK-2026-004",
+            "route": "/bookings"
+          },
+          {
+            "id": "act-qs-QT-2026-007",
+            "type": "quote_sent",
+            "title": "Quote QT-2026-007 sent",
+            "detail": "Delivered to audit.probe@example.com",
+            "timestamp": "2026-12-23T08:00:46.108Z",
+            "resource_id": "QT-2026-007",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-qc-QT-2026-007",
+            "type": "quote_created",
+            "title": "Quote QT-2026-007 created",
+            "detail": "Audit Probe () \u00b7 $1,320.00",
+            "timestamp": "2026-12-23T08:00:46.103Z",
+            "resource_id": "QT-2026-007",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-client-CLI-006",
+            "type": "client_added",
+            "title": "Client added: Audit Probe",
+            "detail": "Active",
+            "timestamp": "2026-12-23T08:00:46.089Z",
+            "resource_id": "CLI-006",
+            "route": "/clients"
+          },
+          {
+            "id": "act-bk-BK-2026-003",
+            "type": "booking_confirmed",
+            "title": "Cinder Analytics \u2014 Monthly Architecture Sync (Confirmed)",
+            "detail": "Devon Brooks \u00b7 QT-2026-003",
+            "timestamp": "2026-12-18T10:05:00.000Z",
+            "resource_id": "BK-2026-003",
+            "route": "/bookings"
+          },
+          {
+            "id": "act-qc-QT-2026-006",
+            "type": "quote_created",
+            "title": "Quote QT-2026-006 created",
+            "detail": "Marcus Chen (Veridian Health Systems) \u00b7 $627.00",
+            "timestamp": "2026-12-17T09:45:00.000Z",
+            "resource_id": "QT-2026-006",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-bk-BK-2026-002",
+            "type": "booking_confirmed",
+            "title": "Solstice Commerce \u2014 Scope Walkthrough (Pending)",
+            "detail": "Priya Nair \u00b7 QT-2026-005",
+            "timestamp": "2026-12-16T11:30:00.000Z",
+            "resource_id": "BK-2026-002",
+            "route": "/bookings"
+          },
+          {
+            "id": "act-bk-BK-2026-001",
+            "type": "booking_confirmed",
+            "title": "Northstar Logistics \u2014 Project Kickoff (Confirmed)",
+            "detail": "Elena Rostova \u00b7 QT-2026-001",
+            "timestamp": "2026-12-14T16:10:00.000Z",
+            "resource_id": "BK-2026-001",
+            "route": "/bookings"
+          },
+          {
+            "id": "act-qs-QT-2026-005",
+            "type": "quote_sent",
+            "title": "Quote QT-2026-005 sent",
+            "detail": "Delivered to priya@solsticecommerce.example",
+            "timestamp": "2026-12-10T11:00:00.000Z",
+            "resource_id": "QT-2026-005",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-qc-QT-2026-005",
+            "type": "quote_created",
+            "title": "Quote QT-2026-005 created",
+            "detail": "Priya Nair (Solstice Commerce) \u00b7 $2,717.00",
+            "timestamp": "2026-12-09T15:20:00.000Z",
+            "resource_id": "QT-2026-005",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-client-CLI-005",
+            "type": "client_added",
+            "title": "Client added: Priya Nair",
+            "detail": "Solstice Commerce \u00b7 Lead",
+            "timestamp": "2026-12-08T13:20:00.000Z",
+            "resource_id": "CLI-005",
+            "route": "/clients"
+          }
+        ]
+      }
+    },
+    {
+      "name": "after_activity_nokey",
+      "kind": "dashboard",
+      "auth": "none",
+      "request": {
+        "method": "GET",
+        "path": "/api/dashboard/activity"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "derived_from_records": true,
+        "activity": [
+          {
+            "id": "act-bk-BK-2026-003",
+            "type": "booking_confirmed",
+            "title": "Cinder Analytics \u2014 Monthly Architecture Sync (Confirmed)",
+            "detail": "Devon Brooks \u00b7 QT-2026-003",
+            "timestamp": "2026-12-18T10:05:00.000Z",
+            "resource_id": "BK-2026-003",
+            "route": "/bookings"
+          },
+          {
+            "id": "act-qc-QT-2026-006",
+            "type": "quote_created",
+            "title": "Quote QT-2026-006 created",
+            "detail": "Marcus Chen (Veridian Health Systems) \u00b7 $627.00",
+            "timestamp": "2026-12-17T09:45:00.000Z",
+            "resource_id": "QT-2026-006",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-bk-BK-2026-002",
+            "type": "booking_confirmed",
+            "title": "Solstice Commerce \u2014 Scope Walkthrough (Pending)",
+            "detail": "Priya Nair \u00b7 QT-2026-005",
+            "timestamp": "2026-12-16T11:30:00.000Z",
+            "resource_id": "BK-2026-002",
+            "route": "/bookings"
+          },
+          {
+            "id": "act-bk-BK-2026-001",
+            "type": "booking_confirmed",
+            "title": "Northstar Logistics \u2014 Project Kickoff (Confirmed)",
+            "detail": "Elena Rostova \u00b7 QT-2026-001",
+            "timestamp": "2026-12-14T16:10:00.000Z",
+            "resource_id": "BK-2026-001",
+            "route": "/bookings"
+          },
+          {
+            "id": "act-qs-QT-2026-005",
+            "type": "quote_sent",
+            "title": "Quote QT-2026-005 sent",
+            "detail": "Delivered to priya@solsticecommerce.example",
+            "timestamp": "2026-12-10T11:00:00.000Z",
+            "resource_id": "QT-2026-005",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-qc-QT-2026-005",
+            "type": "quote_created",
+            "title": "Quote QT-2026-005 created",
+            "detail": "Priya Nair (Solstice Commerce) \u00b7 $2,717.00",
+            "timestamp": "2026-12-09T15:20:00.000Z",
+            "resource_id": "QT-2026-005",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-client-CLI-005",
+            "type": "client_added",
+            "title": "Client added: Priya Nair",
+            "detail": "Solstice Commerce \u00b7 Lead",
+            "timestamp": "2026-12-08T13:20:00.000Z",
+            "resource_id": "CLI-005",
+            "route": "/clients"
+          },
+          {
+            "id": "act-client-CLI-004",
+            "type": "client_added",
+            "title": "Client added: Devon Brooks",
+            "detail": "Cinder Analytics \u00b7 Active",
+            "timestamp": "2026-11-24T17:40:00.000Z",
+            "resource_id": "CLI-004",
+            "route": "/clients"
+          },
+          {
+            "id": "act-qs-QT-2026-004",
+            "type": "quote_sent",
+            "title": "Quote QT-2026-004 sent",
+            "detail": "Delivered to hannah@klarastudio.example",
+            "timestamp": "2026-11-20T08:45:00.000Z",
+            "resource_id": "QT-2026-004",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-qc-QT-2026-004",
+            "type": "quote_created",
+            "title": "Quote QT-2026-004 created",
+            "detail": "Hannah Lindqvist (Klara Studio AB) \u00b7 $1,540.00",
+            "timestamp": "2026-11-19T12:00:00.000Z",
+            "resource_id": "QT-2026-004",
+            "route": "/quotes"
+          },
+          {
+            "id": "act-client-CLI-003",
+            "type": "client_added",
+            "title": "Client added: Hannah Lindqvist",
+            "detail": "Klara Studio AB \u00b7 Lead",
+            "timestamp": "2026-11-11T09:05:00.000Z",
+            "resource_id": "CLI-003",
+            "route": "/clients"
+          },
+          {
+            "id": "act-qa-QT-2026-003",
+            "type": "quote_approved",
+            "title": "Quote QT-2026-003 approved",
+            "detail": "Devon Brooks (Cinder Analytics) \u00b7 $2,376.00",
+            "timestamp": "2026-11-07T14:30:00.000Z",
+            "resource_id": "QT-2026-003",
+            "route": "/quotes"
+          }
+        ]
+      }
+    }
+  ]
+}

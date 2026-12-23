@@ -10,6 +10,7 @@ from app.api.routes import (
     bookings,
     clients,
     confirmations,
+    dashboard,
     health,
     quotes,
     services,
@@ -59,6 +60,7 @@ def create_app(store: FileStore | None = None) -> FastAPI:
     app.include_router(bookings.router, prefix=API_PREFIX)
     app.include_router(confirmations.router, prefix=API_PREFIX)
     app.include_router(settings.router, prefix=API_PREFIX)
+    app.include_router(dashboard.router, prefix=API_PREFIX)
     app.add_exception_handler(QuoteFlowError, quoteflow_error_handler)  # type: ignore[arg-type]
     app.add_exception_handler(
         RequestValidationError,
