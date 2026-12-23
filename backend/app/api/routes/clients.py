@@ -9,7 +9,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Body, Depends
 from fastapi.responses import JSONResponse
 
-from app.api.deps import get_owner, get_read_mode, get_store
+from app.api.deps import get_audit, get_owner, get_read_mode, get_store
 from app.core.config import Settings, get_settings
 from app.core.constants import DataMode
 from app.core.security import require_live_access
@@ -20,14 +20,17 @@ from app.schemas.clients import (
     parse_create_client,
     parse_update_client,
 )
+from app.services.audit import AuditLog
 from app.services.clients import ClientService
 
 router = APIRouter(tags=["clients"])
 
 
-def _service(store: FileStore) -> ClientService:
+def _service(store: FileStore, audit: AuditLog | None = None) -> ClientService:
     """Wire the service to the store's repositories."""
-    return ClientService(store.clients, store.quotes, store.bookings, store.services)
+    return ClientService(
+        store.clients, store.quotes, store.bookings, store.services, audit
+    )
 
 
 @router.get("/clients")
@@ -77,14 +80,16 @@ def create_client(
     store: Annotated[FileStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(require_live_access)],
     settings: Annotated[Settings, Depends(get_settings)],
+    audit: Annotated[AuditLog, Depends(get_audit)],
     payload: Annotated[Any, Body()] = None,
 ) -> JSONResponse:
     """Create a client (live only); duplicate email conflicts."""
     parsed = parse_create_client(payload)
-    client, sync = _service(store).create_client(
+    client, sync = _service(store, audit).create_client(
         owner_id,
         client_from_create(parsed, created_at=""),
         settings.sheets_configured,
+        settings.data_mode,
     )
     return JSONResponse(
         status_code=201,
@@ -105,17 +110,22 @@ def update_client(
     store: Annotated[FileStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(require_live_access)],
     settings: Annotated[Settings, Depends(get_settings)],
+    audit: Annotated[AuditLog, Depends(get_audit)],
     payload: Annotated[Any, Body()] = None,
 ) -> dict[str, Any]:
     """Update a client (live only); Node checks existence first."""
-    service = _service(store)
+    service = _service(store, audit)
     service.find(owner_id, client_id)  # Node 404 before validation
     parsed = parse_update_client(payload)
     changes = {
         key: value for key, value in parsed.model_dump().items() if value is not None
     }
     client, sync = service.update_client(
-        owner_id, client_id, changes, settings.sheets_configured
+        owner_id,
+        client_id,
+        changes,
+        settings.sheets_configured,
+        settings.data_mode,
     )
     body: dict[str, Any] = {
         "ok": True,

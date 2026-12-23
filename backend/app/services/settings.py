@@ -6,15 +6,17 @@ security values overlaid on every answer — admin_key_enforced is
 computed from the environment per request, and rate_limit_max_per_min
 comes from RATE_LIMIT_MAX_REQUESTS at startup. Neither is patchable
 or read back from storage, exactly as Node's loadStore ignores them.
-Node also records an audit entry on PATCH; audit logging is not
-implemented in Python yet and nothing here claims it.
+Node records an audit entry on every PATCH, even a no-op one and
+even with audit_logging_enabled off; replicated.
 """
 
 from dataclasses import replace
 from typing import Any
 
+from app.core.constants import DataMode
 from app.domain.models import OwnerId, PortalSettings
 from app.repositories.base import SettingsRepository
+from app.services.audit import AuditLog, AuditStatus
 
 _GROUPS = ("general", "quotes", "ai", "security")
 
@@ -22,9 +24,12 @@ _GROUPS = ("general", "quotes", "ai", "security")
 class SettingsService:
     """Settings slice: get with env overlay, grouped partial update."""
 
-    def __init__(self, settings: SettingsRepository) -> None:
+    def __init__(
+        self, settings: SettingsRepository, audit: AuditLog | None = None
+    ) -> None:
         """Depend on the protocol only; file today, Postgres later."""
         self._settings = settings
+        self._audit = audit or AuditLog()
 
     @staticmethod
     def _overlay(
@@ -59,6 +64,7 @@ class SettingsService:
         changes: dict[str, dict[str, Any]],
         admin_key_enforced: bool,
         rate_limit_max_per_min: int | float,
+        data_mode: DataMode = DataMode.DEMO,
     ) -> PortalSettings:
         """Merge only sent groups/fields, persist, return overlaid.
 
@@ -74,4 +80,13 @@ class SettingsService:
                     **{group: replace(getattr(current, group), **changes[group])},
                 )
         merged = self._overlay(merged, admin_key_enforced, rate_limit_max_per_min)
-        return self._settings.update(owner_id, merged)
+        updated = self._settings.update(owner_id, merged)
+        self._audit.record(
+            "update_settings",
+            "settings",
+            "portal_config",
+            AuditStatus.SUCCESS,
+            data_mode,
+            "Updated QuoteFlow portal settings",
+        )
+        return updated

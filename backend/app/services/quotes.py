@@ -12,6 +12,7 @@ from decimal import Decimal
 from typing import Any
 
 from app.core.clock import is_expired, now_iso
+from app.core.constants import DataMode
 from app.core.exceptions import (
     ConflictError,
     NotFoundError,
@@ -35,6 +36,7 @@ from app.repositories.base import (
     ServiceRepository,
     SettingsRepository,
 )
+from app.services.audit import AuditLog, AuditStatus
 from app.services.pricing import PricingInput, PricingResult, calculate_quote
 from app.services.sheets import SHEETS_UNAVAILABLE_ERROR, sheets_sync_body
 
@@ -103,6 +105,7 @@ class QuoteService:
         services: ServiceRepository,
         bookings: BookingRepository,
         settings: SettingsRepository,
+        audit: AuditLog | None = None,
     ) -> None:
         """Depend on protocols only; file today, Postgres later."""
         self._quotes = quotes
@@ -110,6 +113,7 @@ class QuoteService:
         self._services = services
         self._bookings = bookings
         self._settings = settings
+        self._audit = audit or AuditLog()
 
     # -- reads ---------------------------------------------------------
     def list_quotes(
@@ -318,6 +322,21 @@ class QuoteService:
         notice = " ".join(
             part for part in (base_notice, client_error, sheets_notice) if part
         )
+        # Node create_quote audit; mode stays demo while execution is
+        # local and Sheets unsynced (n8n_live/synced unreachable yet).
+        self._audit.record(
+            "create_quote",
+            "quote",
+            quote.quote_id,
+            AuditStatus.SUCCESS
+            if sync["ok"] and not client_error
+            else AuditStatus.ERROR,
+            DataMode.DEMO,
+            f"Saved draft quote {quote.quote_id} "
+            f"(${quote.total_usd:.2f}) for {client.full_name} "
+            f"[mode=demo, sheets="
+            f"{'skipped' if sync.get('skipped') else 'failed'}]",
+        )
         return CreatedQuote(
             quote=self._enrich(owner_id, quote),
             calculation=calculation_record(result),
@@ -333,6 +352,7 @@ class QuoteService:
         quote_id: str,
         target: QuoteStatus,
         sheets_configured: bool,
+        data_mode: DataMode = DataMode.DEMO,
     ) -> tuple[dict[str, Any], dict[str, Any], str | None]:
         """Local status transition with Node's allowed-transition map."""
         current = self.find(owner_id, quote_id)
@@ -367,5 +387,15 @@ class QuoteService:
             if sync["ok"]
             else f"Updated locally, but Google Sheets update FAILED: "
             f"{SHEETS_UNAVAILABLE_ERROR}"
+        )
+        suffix = "" if sync.get("skipped") else f" [sheets_err={sync.get('error')}]"
+        self._audit.record(
+            "update_quote_status",
+            "quote",
+            current.quote_id,
+            AuditStatus.SUCCESS if sync["ok"] else AuditStatus.ERROR,
+            data_mode,
+            f"Quote {current.quote_id} moved from {current.status.value} "
+            f"to {target.value}{suffix}",
         )
         return self._enrich(owner_id, updated), sync, notice

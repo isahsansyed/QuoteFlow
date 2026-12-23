@@ -82,8 +82,6 @@ def _replay(client: TestClient, cases: list[dict[str, Any]]) -> None:
         response = client.request(
             request["method"], request["path"], json=body, headers=headers
         )
-        if case["kind"] == "audit":
-            continue  # audit route lands in the next commit; own test
         assert response.status_code == case["status"], case["name"]
         if case["name"] == "confirmations_issue":
             token = response.json()["confirmation_token"]

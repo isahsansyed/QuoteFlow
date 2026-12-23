@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 
 from app.api.deps import (
     body_or_empty,
+    get_audit,
     get_confirmations,
     get_idempotency,
     get_owner,
@@ -24,6 +25,7 @@ from app.core.security import require_live_access
 from app.domain.models import OwnerId
 from app.repositories.file_store import FileStore
 from app.schemas.bookings import parse_availability, parse_create_booking
+from app.services.audit import AuditLog
 from app.services.bookings import BookingService, CreateBookingInput
 from app.services.confirmations import ConfirmationService
 from app.services.idempotency import IdempotencyStore
@@ -32,10 +34,14 @@ router = APIRouter(tags=["bookings"])
 
 
 def _service(
-    store: FileStore, confirmations: ConfirmationService | None = None
+    store: FileStore,
+    confirmations: ConfirmationService | None = None,
+    audit: AuditLog | None = None,
 ) -> BookingService:
     """Wire the service to the store's repositories."""
-    return BookingService(store.bookings, store.clients, store.quotes, confirmations)
+    return BookingService(
+        store.bookings, store.clients, store.quotes, confirmations, audit
+    )
 
 
 @router.get("/bookings")
@@ -99,6 +105,7 @@ def create_booking(
     owner_id: Annotated[OwnerId, Depends(require_live_access)],
     settings: Annotated[Settings, Depends(get_settings)],
     confirmations: Annotated[ConfirmationService, Depends(get_confirmations)],
+    audit: Annotated[AuditLog, Depends(get_audit)],
     idempotency: Annotated[IdempotencyStore, Depends(get_idempotency)],
     payload: Annotated[Any, Body()] = None,
     idempotency_key: Annotated[str | None, Header()] = None,
@@ -113,7 +120,7 @@ def create_booking(
         return JSONResponse(status_code=cached.status_code, content=cached.body)
     try:
         parsed = parse_create_booking(body_or_empty(request, payload))
-        created = _service(store, confirmations).create_booking(
+        created = _service(store, confirmations, audit).create_booking(
             owner_id,
             CreateBookingInput(
                 confirmation_token=parsed.confirmation_token,
@@ -129,6 +136,7 @@ def create_booking(
                 dispatch_to_n8n=parsed.dispatch_to_n8n,
             ),
             settings.sheets_configured,
+            settings.data_mode,
         )
         body: dict[str, Any] = {
             "ok": True,

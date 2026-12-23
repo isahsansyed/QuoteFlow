@@ -13,6 +13,7 @@ from fastapi import Depends, Request
 from app.core.config import Settings, get_settings
 from app.core.constants import (
     ADMIN_KEY_HEADER,
+    API_PREFIX,
     DEMO_OWNER_ID,
     SINGLE_OWNER_ID,
     DataMode,
@@ -20,6 +21,7 @@ from app.core.constants import (
 )
 from app.core.exceptions import ForbiddenError
 from app.domain.models import OwnerId
+from app.services.audit import AuditLog, AuditStatus
 
 DEMO_WRITE_MESSAGE = (
     "Demo mode is active: server writes and external actions "
@@ -74,12 +76,42 @@ def read_data_mode(request: Request, settings: Settings) -> DataMode:
     return DataMode.DEMO
 
 
+def _audit_guard_rejection(
+    request: Request, resource_type: str, resource_id: str, summary: str
+) -> None:
+    """Node audits demo/auth guard rejections (not not-configured).
+
+    Action is "<METHOD> <mount-stripped path>", as Express req.path
+    reads inside the /api router (e.g. "GET /audit-logs").
+    """
+    audit: AuditLog | None = getattr(request.app.state, "audit", None)
+    if audit is None:
+        return
+    path = request.url.path
+    if path.startswith(API_PREFIX):
+        path = path[len(API_PREFIX) :] or "/"
+    audit.record(
+        f"{request.method} {path}",
+        resource_type,
+        resource_id,
+        AuditStatus.REJECTED,
+        DataMode.DEMO,
+        summary,
+    )
+
+
 def require_live_access(
     request: Request,
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> OwnerId:
     """Guard write routes exactly as Node requireLiveAccess (403s)."""
     if not settings.live_mode_enabled_by_env:
+        _audit_guard_rejection(
+            request,
+            "demo_guard",
+            "demo_mode",
+            "Blocked write/action request while server DEMO_MODE is enabled",
+        )
         raise ForbiddenError(DEMO_WRITE_MESSAGE, code=ErrorCode.DEMO_MODE_READ_ONLY)
     if not settings.admin_key_configured:
         raise ForbiddenError(
@@ -88,9 +120,21 @@ def require_live_access(
         )
     if not is_valid_admin_key(request, settings):
         if _provided_key(request):
+            _audit_guard_rejection(
+                request,
+                "auth",
+                "admin_guard",
+                "Blocked write/action request with invalid X-Admin-Key",
+            )
             raise ForbiddenError(
                 ADMIN_INVALID_KEY_MESSAGE, code=ErrorCode.ADMIN_AUTH_FORBIDDEN
             )
+        _audit_guard_rejection(
+            request,
+            "auth",
+            "admin_guard",
+            "Blocked write/action request missing X-Admin-Key header",
+        )
         raise ForbiddenError(
             ADMIN_MISSING_KEY_MESSAGE, code=ErrorCode.DEMO_MODE_READ_ONLY
         )

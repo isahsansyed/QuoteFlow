@@ -9,6 +9,7 @@ from dataclasses import dataclass, replace
 from typing import Any
 
 from app.core.clock import is_expired, now_iso
+from app.core.constants import DataMode
 from app.core.exceptions import ConflictError, NotFoundError
 from app.domain.models import (
     Booking,
@@ -29,6 +30,7 @@ from app.repositories.base import (
     QuoteRepository,
     ServiceRepository,
 )
+from app.services.audit import AuditLog, AuditStatus
 from app.services.sheets import SHEETS_UNAVAILABLE_ERROR, sheets_sync_body
 
 SHEETS_SKIPPED_NOTICE = (
@@ -73,12 +75,14 @@ class ClientService:
         quotes: QuoteRepository,
         bookings: BookingRepository,
         services: ServiceRepository,
+        audit: AuditLog | None = None,
     ) -> None:
         """Depend on protocols only; file today, Postgres later."""
         self._clients = clients
         self._quotes = quotes
         self._bookings = bookings
         self._services = services
+        self._audit = audit or AuditLog()
 
     def list_clients(
         self, owner_id: OwnerId, search: str, status: str
@@ -180,8 +184,37 @@ class ClientService:
             "quote_status": quote.status.value if quote else None,
         }
 
+    def _audit_write(
+        self,
+        action: str,
+        client: Client,
+        sync: SheetsSync,
+        verb: str,
+        data_mode: DataMode,
+    ) -> None:
+        """Node create/update_client audit entry (synced unreachable)."""
+        if sync.body.get("skipped"):
+            summary = f"{verb} client {client.full_name} locally"
+        else:
+            summary = (
+                f"{verb} client {client.full_name} locally; "
+                f"Google Sheets write FAILED: {sync.body.get('error')}"
+            )
+        self._audit.record(
+            action,
+            "client",
+            client.client_id,
+            AuditStatus.SUCCESS if sync.body["ok"] else AuditStatus.ERROR,
+            data_mode,
+            summary,
+        )
+
     def create_client(
-        self, owner_id: OwnerId, client: Client, sheets_configured: bool
+        self,
+        owner_id: OwnerId,
+        client: Client,
+        sheets_configured: bool,
+        data_mode: DataMode = DataMode.DEMO,
     ) -> tuple[Client, SheetsSync]:
         """Insert, rejecting duplicate emails as Node does (409)."""
         for existing in self._clients.list(owner_id):
@@ -193,7 +226,9 @@ class ClientService:
                     details={"existing_client": client_record(existing)},
                 )
         created = self._clients.add(owner_id, replace(client, created_at=now_iso()))
-        return created, _sheets_sync(sheets_configured, created=True)
+        sync = _sheets_sync(sheets_configured, created=True)
+        self._audit_write("create_client", created, sync, "Created", data_mode)
+        return created, sync
 
     def update_client(
         self,
@@ -201,6 +236,7 @@ class ClientService:
         client_id: str,
         changes: dict[str, Any],
         sheets_configured: bool,
+        data_mode: DataMode = DataMode.DEMO,
     ) -> tuple[Client, SheetsSync]:
         """Apply validated changes; duplicate email conflicts (409)."""
         existing = self.find(owner_id, client_id)
@@ -219,4 +255,6 @@ class ClientService:
         if "status" in changes:
             changes = {**changes, "status": ClientStatus(str(changes["status"]))}
         updated = self._clients.update(owner_id, replace(existing, **changes))
-        return updated, _sheets_sync(sheets_configured, created=False)
+        sync = _sheets_sync(sheets_configured, created=False)
+        self._audit_write("update_client", updated, sync, "Updated", data_mode)
+        return updated, sync

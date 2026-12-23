@@ -10,7 +10,13 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Body, Depends, Header
 from fastapi.responses import JSONResponse
 
-from app.api.deps import get_idempotency, get_owner, get_read_mode, get_store
+from app.api.deps import (
+    get_audit,
+    get_idempotency,
+    get_owner,
+    get_read_mode,
+    get_store,
+)
 from app.core.config import Settings, get_settings
 from app.core.constants import DataMode
 from app.core.security import require_live_access
@@ -22,16 +28,22 @@ from app.schemas.quotes import (
     parse_create_quote,
     parse_update_quote_status,
 )
+from app.services.audit import AuditLog
 from app.services.idempotency import IdempotencyStore
 from app.services.quotes import CreateQuoteInput, QuoteService
 
 router = APIRouter(tags=["quotes"])
 
 
-def _service(store: FileStore) -> QuoteService:
+def _service(store: FileStore, audit: AuditLog | None = None) -> QuoteService:
     """Wire the service to the store's repositories."""
     return QuoteService(
-        store.quotes, store.clients, store.services, store.bookings, store.settings
+        store.quotes,
+        store.clients,
+        store.services,
+        store.bookings,
+        store.settings,
+        audit,
     )
 
 
@@ -89,6 +101,7 @@ def create_quote(
     store: Annotated[FileStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(require_live_access)],
     settings: Annotated[Settings, Depends(get_settings)],
+    audit: Annotated[AuditLog, Depends(get_audit)],
     idempotency: Annotated[IdempotencyStore, Depends(get_idempotency)],
     payload: Annotated[Any, Body()] = None,
     idempotency_key: Annotated[str | None, Header()] = None,
@@ -104,7 +117,7 @@ def create_quote(
         return JSONResponse(status_code=cached.status_code, content=cached.body)
     try:
         parsed = parse_create_quote(payload)
-        created = _service(store).create_quote(
+        created = _service(store, audit).create_quote(
             owner_id,
             CreateQuoteInput(
                 client_id=parsed.client_id,
@@ -147,14 +160,19 @@ def update_quote_status(
     store: Annotated[FileStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(require_live_access)],
     settings: Annotated[Settings, Depends(get_settings)],
+    audit: Annotated[AuditLog, Depends(get_audit)],
     payload: Annotated[Any, Body()] = None,
 ) -> dict[str, Any]:
     """Local status transition (live only); Node 404s before parsing."""
-    service = _service(store)
+    service = _service(store, audit)
     service.find(owner_id, quote_id)  # Node checks existence first
     parsed = parse_update_quote_status(payload)
     quote, sync, notice = service.update_status(
-        owner_id, quote_id, QuoteStatus(parsed.status), settings.sheets_configured
+        owner_id,
+        quote_id,
+        QuoteStatus(parsed.status),
+        settings.sheets_configured,
+        settings.data_mode,
     )
     body: dict[str, Any] = {
         "ok": True,

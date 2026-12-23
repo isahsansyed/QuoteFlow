@@ -15,8 +15,13 @@ from datetime import date
 from typing import Any
 
 from app.core.clock import now_iso
-from app.core.constants import ErrorCode
-from app.core.exceptions import IntegrationError, NotFoundError, ValidationFailed
+from app.core.constants import DataMode, ErrorCode
+from app.core.exceptions import (
+    ForbiddenError,
+    IntegrationError,
+    NotFoundError,
+    ValidationFailed,
+)
 from app.domain.models import (
     Booking,
     BookingStatus,
@@ -32,6 +37,7 @@ from app.repositories.base import (
     ClientRepository,
     QuoteRepository,
 )
+from app.services.audit import AuditLog, AuditStatus
 from app.services.confirmations import ConfirmationAction, ConfirmationService
 from app.services.sheets import SHEETS_UNAVAILABLE_ERROR, sheets_sync_body
 
@@ -178,12 +184,14 @@ class BookingService:
         clients: ClientRepository,
         quotes: QuoteRepository,
         confirmations: ConfirmationService | None = None,
+        audit: AuditLog | None = None,
     ) -> None:
         """Depend on protocols only; file today, Postgres later."""
         self._bookings = bookings
         self._clients = clients
         self._quotes = quotes
         self._confirmations = confirmations or ConfirmationService()
+        self._audit = audit or AuditLog()
 
     def _enrich(self, owner_id: OwnerId, booking: Booking) -> dict[str, Any]:
         """Node enrichBookingFrom fields, appended in Node's order."""
@@ -302,14 +310,18 @@ class BookingService:
         return client
 
     def create_booking(
-        self, owner_id: OwnerId, inp: CreateBookingInput, sheets_configured: bool
+        self,
+        owner_id: OwnerId,
+        inp: CreateBookingInput,
+        sheets_configured: bool,
+        data_mode: DataMode = DataMode.DEMO,
     ) -> CreatedBooking:
         """Create a local Pending booking after token verification.
 
         Node checks neither availability nor quote status here, and
         the bound payload excludes client_id/deposit/notes/dispatch,
         so those may change after confirmation — replicated and
-        flagged. Audit logging is not implemented in Python yet.
+        flagged. Audit entries mirror Node's three outcomes.
         """
         start_ms = parse_instant_ms(inp.start_iso)
         end_ms = parse_instant_ms(inp.end_iso)
@@ -321,22 +333,42 @@ class BookingService:
             )
         quote = self._find_quote(owner_id, inp.quote_id)
         client = self._resolve_client(owner_id, inp, quote)
-        self._confirmations.consume(
-            inp.confirmation_token,
-            ConfirmationAction.BOOK_CALENDAR_SLOT,
-            {
-                "quote_id": quote.quote_id,
-                "client_email": inp.client_email,
-                "start_iso": inp.start_iso,
-                "end_iso": inp.end_iso,
-                "timezone": inp.timezone,
-                "meeting_type": inp.meeting_type,
-            },
-        )
+        try:
+            self._confirmations.consume(
+                inp.confirmation_token,
+                ConfirmationAction.BOOK_CALENDAR_SLOT,
+                {
+                    "quote_id": quote.quote_id,
+                    "client_email": inp.client_email,
+                    "start_iso": inp.start_iso,
+                    "end_iso": inp.end_iso,
+                    "timezone": inp.timezone,
+                    "meeting_type": inp.meeting_type,
+                },
+            )
+        except ForbiddenError as err:
+            self._audit.record(
+                "book_calendar_slot",
+                "booking",
+                quote.quote_id,
+                AuditStatus.REJECTED,
+                data_mode,
+                err.message,
+            )
+            raise
         if inp.dispatch_to_n8n:
             # Integrations component owns real dispatch. Node's
             # failure semantics: token already consumed, 502, and no
             # booking record — never a local save dressed as success.
+            self._audit.record(
+                "book_calendar_slot",
+                "booking",
+                quote.quote_id,
+                AuditStatus.ERROR,
+                DataMode.LIVE,
+                "Calendar booking via n8n failed: n8n dispatch is "
+                "not available in the Python backend yet",
+            )
             raise IntegrationError(
                 N8N_UNAVAILABLE_ERROR, code=ErrorCode.CALENDAR_BOOKING_FAILED
             )
@@ -359,6 +391,16 @@ class BookingService:
             ),
         )
         sync = sheets_sync_body(sheets_configured)
+        self._audit.record(
+            "book_calendar_slot",
+            "booking",
+            booking.booking_id,
+            AuditStatus.SUCCESS if sync["ok"] else AuditStatus.ERROR,
+            DataMode.DEMO,
+            f"Booked {booking.meeting_type} for {client.full_name} "
+            f"({booking.start_iso}) [event={booking.calendar_event_id}, "
+            f"sheets={'skipped' if sync.get('skipped') else 'failed'}]",
+        )
         message = LOCAL_BOOKING_MESSAGE
         if sheets_configured:
             message = (

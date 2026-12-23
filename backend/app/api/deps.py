@@ -9,6 +9,7 @@ from app.core.constants import DataMode
 from app.core.security import read_data_mode, resolve_owner
 from app.domain.models import OwnerId
 from app.repositories.file_store import FileStore
+from app.services.audit import AuditLog
 from app.services.confirmations import ConfirmationService
 from app.services.idempotency import IdempotencyStore
 
@@ -45,6 +46,12 @@ def get_idempotency(request: Request) -> IdempotencyStore:
     """App-wide idempotency cache/locks (in-memory, Node parity)."""
     store: IdempotencyStore = request.app.state.idempotency
     return store
+
+
+def get_audit(request: Request) -> AuditLog:
+    """App-wide audit trail (in-memory, Node parity)."""
+    audit: AuditLog = request.app.state.audit
+    return audit
 
 
 def body_or_empty(request: Request, payload: Any) -> Any:
