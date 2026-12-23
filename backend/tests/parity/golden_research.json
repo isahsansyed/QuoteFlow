@@ -1,0 +1,779 @@
+{
+ "captured_at_ms": 1798025144891,
+ "demo": [
+  {
+   "name": "research_guard",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "body": {
+     "service_id": "SRV-01"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "DEMO_MODE_READ_ONLY",
+    "error": "Demo mode is active: server writes and external actions (Sheets, Gmail, Calendar, n8n) are disabled. Use the interactive browser demo instead."
+   }
+  },
+  {
+   "name": "research_guard_key",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "body": {
+     "service_id": "SRV-01"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "DEMO_MODE_READ_ONLY",
+    "error": "Demo mode is active: server writes and external actions (Sheets, Gmail, Calendar, n8n) are disabled. Use the interactive browser demo instead."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "research_guard_wrong",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "body": {
+     "service_id": "SRV-01"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "DEMO_MODE_READ_ONLY",
+    "error": "Demo mode is active: server writes and external actions (Sheets, Gmail, Calendar, n8n) are disabled. Use the interactive browser demo instead."
+   },
+   "auth": "wrong"
+  }
+ ],
+ "live_no_key_configured": [
+  {
+   "name": "research_guard",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "body": {
+     "service_id": "SRV-01"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "ADMIN_KEY_NOT_CONFIGURED",
+    "error": "Live mode requires ADMIN_API_KEY to be configured on the server. Rejecting request to protect live data."
+   }
+  },
+  {
+   "name": "research_guard_any_key",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "body": {
+     "service_id": "SRV-01"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "ADMIN_KEY_NOT_CONFIGURED",
+    "error": "Live mode requires ADMIN_API_KEY to be configured on the server. Rejecting request to protect live data."
+   },
+   "auth": "key"
+  }
+ ],
+ "live": [
+  {
+   "name": "research_none",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "body": {
+     "service_id": "SRV-01"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "DEMO_MODE_READ_ONLY",
+    "error": "Demo mode is active: a valid X-Admin-Key is required for live writes and external actions."
+   }
+  },
+  {
+   "name": "research_wrong",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "body": {
+     "service_id": "SRV-01"
+    }
+   },
+   "status": 403,
+   "body": {
+    "ok": false,
+    "code": "ADMIN_AUTH_FORBIDDEN",
+    "error": "Invalid administrative access key."
+   },
+   "auth": "wrong"
+  },
+  {
+   "name": "validation_missing",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "body": {}
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Invalid input: expected string, received undefined"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_empty_id",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "body": {
+     "service_id": ""
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Too small: expected string to have >=1 characters"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_blank_id",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "body": {
+     "service_id": "   "
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Too small: expected string to have >=1 characters"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_id_number",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "body": {
+     "service_id": 5
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Invalid input: expected string, received number"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_id_null",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "body": {
+     "service_id": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Invalid input: expected string, received null"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_region_long",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "body": {
+     "service_id": "SRV-01",
+     "region_context": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Too big: expected string to have <=200 characters"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_notes_long",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "body": {
+     "service_id": "SRV-01",
+     "notes": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Too big: expected string to have <=1000 characters"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_region_number",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "body": {
+     "service_id": "SRV-01",
+     "region_context": 7
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Invalid input: expected string, received number"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_notes_null",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "body": {
+     "service_id": "SRV-01",
+     "notes": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Invalid input: expected string, received null"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_first_issue",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "body": {
+     "region_context": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Invalid input: expected string, received undefined"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_array",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "raw": "[1,2]"
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Invalid input: expected object, received array"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_malformed",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "raw": "{nope"
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Malformed JSON request body."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_null_body",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "raw": "null"
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Malformed JSON request body."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "validation_no_body",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate"
+   },
+   "status": 400,
+   "body": {
+    "ok": false,
+    "error": "Invalid input: expected string, received undefined"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "service_missing",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "body": {
+     "service_id": "SRV-99"
+    }
+   },
+   "status": 404,
+   "body": {
+    "ok": false,
+    "error": "Service \"SRV-99\" not found."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "service_missing_unknown_fields",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "body": {
+     "service_id": "SRV-99",
+     "extra": true
+    }
+   },
+   "status": 404,
+   "body": {
+    "ok": false,
+    "error": "Service \"SRV-99\" not found."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "unconfigured",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "body": {
+     "service_id": "SRV-01"
+    }
+   },
+   "status": 503,
+   "body": {
+    "ok": false,
+    "error": "Live Tavily market research via n8n failed: n8n is not configured. Set N8N_WEBHOOK_URL in your server environment variables.. QuoteFlow will not fabricate market rates or sources."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "unconfigured_lowercase_trim",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "body": {
+     "service_id": " srv-01 "
+    }
+   },
+   "status": 503,
+   "body": {
+    "ok": false,
+    "error": "Live Tavily market research via n8n failed: n8n is not configured. Set N8N_WEBHOOK_URL in your server environment variables.. QuoteFlow will not fabricate market rates or sources."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "unconfigured_region_notes",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "body": {
+     "service_id": "SRV-02",
+     "region_context": "Pakistan / remote",
+     "notes": "SMB clients"
+    }
+   },
+   "status": 503,
+   "body": {
+    "ok": false,
+    "error": "Live Tavily market research via n8n failed: n8n is not configured. Set N8N_WEBHOOK_URL in your server environment variables.. QuoteFlow will not fabricate market rates or sources."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "unconfigured_empty_region",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "body": {
+     "service_id": "SRV-01",
+     "region_context": "",
+     "notes": ""
+    }
+   },
+   "status": 503,
+   "body": {
+    "ok": false,
+    "error": "Live Tavily market research via n8n failed: n8n is not configured. Set N8N_WEBHOOK_URL in your server environment variables.. QuoteFlow will not fabricate market rates or sources."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "integrations_status_after",
+   "request": {
+    "method": "GET",
+    "path": "/api/integrations/status"
+   },
+   "status": 200,
+   "body": {
+    "ok": true,
+    "data_mode": "demo",
+    "request_mode": "live",
+    "integrations": [
+     {
+      "id": "google_sheets",
+      "name": "Google Sheets",
+      "description": "Rate card, clients, quotes, and bookings records.",
+      "status": "Not configured",
+      "last_checked_at": null,
+      "config_summary": "Set GOOGLE_SPREADSHEET_ID and the Google service account in server environment variables.",
+      "supports_test": true,
+      "configured": false
+     },
+     {
+      "id": "n8n_mcp_client",
+      "name": "n8n",
+      "description": "Workflow automation for quote, email, and calendar actions.",
+      "status": "Not configured",
+      "last_checked_at": null,
+      "config_summary": "N8N_WEBHOOK_URL missing in server environment",
+      "supports_test": true,
+      "configured": false
+     },
+     {
+      "id": "gmail",
+      "name": "Gmail",
+      "description": "Proposal email delivery after your confirmation.",
+      "status": "Not configured",
+      "last_checked_at": null,
+      "config_summary": "Connect n8n to enable proposal email delivery.",
+      "supports_test": false,
+      "configured": false
+     },
+     {
+      "id": "google_calendar",
+      "name": "Google Calendar",
+      "description": "Kickoff call availability and event scheduling.",
+      "status": "Not configured",
+      "last_checked_at": null,
+      "config_summary": "Connect Google Calendar or n8n to create calendar events.",
+      "supports_test": true,
+      "configured": false
+     },
+     {
+      "id": "gemini",
+      "name": "AI provider",
+      "description": "AI model behind the assistant and automations.",
+      "status": "Not configured",
+      "last_checked_at": null,
+      "config_summary": "Connect the AI provider or n8n to use the assistant.",
+      "supports_test": false,
+      "configured": false
+     },
+     {
+      "id": "google_docs",
+      "name": "Google Docs",
+      "description": "Template-based proposal document generation.",
+      "status": "Not configured",
+      "last_checked_at": null,
+      "config_summary": "Set GOOGLE_PROPOSAL_TEMPLATE_ID and the Google service account in server environment variables.",
+      "supports_test": false,
+      "configured": false
+     },
+     {
+      "id": "tavily",
+      "name": "Tavily Market Research",
+      "description": "Market rate benchmarking for pricing adjustments.",
+      "status": "Not configured",
+      "last_checked_at": null,
+      "config_summary": "Connect Tavily Market Research or n8n to run market research.",
+      "supports_test": false,
+      "configured": false
+     }
+    ],
+    "checked_at": "2026-12-23T11:25:55.200Z"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "audit_logs",
+   "request": {
+    "method": "GET",
+    "path": "/api/audit-logs"
+   },
+   "status": 200,
+   "body": {
+    "ok": true,
+    "logs": [
+     {
+      "id": "AUD-3D1EDAD6",
+      "timestamp": "2026-12-23T11:25:55.197Z",
+      "action": "research_market_rate",
+      "resource_type": "service",
+      "resource_id": "SRV-01",
+      "status": "error",
+      "mode": "live",
+      "summary": "n8n is not configured. Set N8N_WEBHOOK_URL in your server environment variables."
+     },
+     {
+      "id": "AUD-23B92638",
+      "timestamp": "2026-12-23T11:25:55.181Z",
+      "action": "research_market_rate",
+      "resource_type": "service",
+      "resource_id": "SRV-02",
+      "status": "error",
+      "mode": "live",
+      "summary": "n8n is not configured. Set N8N_WEBHOOK_URL in your server environment variables."
+     },
+     {
+      "id": "AUD-FF290F21",
+      "timestamp": "2026-12-23T11:25:55.168Z",
+      "action": "research_market_rate",
+      "resource_type": "service",
+      "resource_id": "SRV-01",
+      "status": "error",
+      "mode": "live",
+      "summary": "n8n is not configured. Set N8N_WEBHOOK_URL in your server environment variables."
+     },
+     {
+      "id": "AUD-EC6F9ACF",
+      "timestamp": "2026-12-23T11:25:55.089Z",
+      "action": "research_market_rate",
+      "resource_type": "service",
+      "resource_id": "SRV-01",
+      "status": "error",
+      "mode": "live",
+      "summary": "n8n is not configured. Set N8N_WEBHOOK_URL in your server environment variables."
+     },
+     {
+      "id": "AUD-7F4962E8",
+      "timestamp": "2026-12-23T11:25:53.913Z",
+      "action": "POST /research/market-rate",
+      "resource_type": "auth",
+      "resource_id": "admin_guard",
+      "status": "rejected",
+      "mode": "demo",
+      "summary": "Blocked write/action request with invalid X-Admin-Key"
+     },
+     {
+      "id": "AUD-085C2B10",
+      "timestamp": "2026-12-23T11:25:53.903Z",
+      "action": "POST /research/market-rate",
+      "resource_type": "auth",
+      "resource_id": "admin_guard",
+      "status": "rejected",
+      "mode": "demo",
+      "summary": "Blocked write/action request missing X-Admin-Key header"
+     }
+    ]
+   },
+   "auth": "key"
+  }
+ ],
+ "live_dummy_unreachable": [
+  {
+   "name": "unreachable",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "body": {
+     "service_id": "SRV-01"
+    }
+   },
+   "status": 502,
+   "body": {
+    "ok": false,
+    "error": "Live Tavily market research via n8n failed: Network error reaching n8n webhook. Verify the workflow URL is reachable and active.. QuoteFlow will not fabricate market rates or sources."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "integrations_status_after",
+   "request": {
+    "method": "GET",
+    "path": "/api/integrations/status"
+   },
+   "status": 200,
+   "body": {
+    "ok": true,
+    "data_mode": "demo",
+    "request_mode": "live",
+    "integrations": [
+     {
+      "id": "google_sheets",
+      "name": "Google Sheets",
+      "description": "Rate card, clients, quotes, and bookings records.",
+      "status": "Not configured",
+      "last_checked_at": null,
+      "config_summary": "Set GOOGLE_SPREADSHEET_ID and the Google service account in server environment variables.",
+      "supports_test": true,
+      "configured": false
+     },
+     {
+      "id": "n8n_mcp_client",
+      "name": "n8n",
+      "description": "Workflow automation for quote, email, and calendar actions.",
+      "status": "Connection error",
+      "last_checked_at": null,
+      "config_summary": "Webhook host: https://127.0.0.1:9/webhook/••••••",
+      "supports_test": true,
+      "configured": true,
+      "latency_ms": 6,
+      "last_error": "Network error reaching n8n webhook. Verify the workflow URL is reachable and active."
+     },
+     {
+      "id": "gmail",
+      "name": "Gmail",
+      "description": "Proposal email delivery after your confirmation.",
+      "status": "Connection error",
+      "last_checked_at": null,
+      "config_summary": "Email delivery runs through the n8n workflow after your confirmation.",
+      "supports_test": false,
+      "configured": true,
+      "last_error": "Network error reaching n8n webhook. Verify the workflow URL is reachable and active."
+     },
+     {
+      "id": "google_calendar",
+      "name": "Google Calendar",
+      "description": "Kickoff call availability and event scheduling.",
+      "status": "Connection error",
+      "last_checked_at": null,
+      "config_summary": "Calendar events are created through the n8n workflow after your confirmation.",
+      "supports_test": true,
+      "configured": true,
+      "last_error": "Network error reaching n8n webhook. Verify the workflow URL is reachable and active."
+     },
+     {
+      "id": "gemini",
+      "name": "AI provider",
+      "description": "AI model behind the assistant and automations.",
+      "status": "Connection error",
+      "last_checked_at": null,
+      "config_summary": "AI model runs inside the n8n workflow.",
+      "supports_test": false,
+      "configured": true
+     },
+     {
+      "id": "google_docs",
+      "name": "Google Docs",
+      "description": "Template-based proposal document generation.",
+      "status": "Not configured",
+      "last_checked_at": null,
+      "config_summary": "Set GOOGLE_PROPOSAL_TEMPLATE_ID and the Google service account in server environment variables.",
+      "supports_test": false,
+      "configured": false
+     },
+     {
+      "id": "tavily",
+      "name": "Tavily Market Research",
+      "description": "Market rate benchmarking for pricing adjustments.",
+      "status": "Connection error",
+      "last_checked_at": null,
+      "config_summary": "Market research runs through the n8n workflow.",
+      "supports_test": false,
+      "configured": true
+     }
+    ],
+    "checked_at": "2026-12-23T11:25:58.142Z"
+   },
+   "auth": "key"
+  },
+  {
+   "name": "audit_logs",
+   "request": {
+    "method": "GET",
+    "path": "/api/audit-logs"
+   },
+   "status": 200,
+   "body": {
+    "ok": true,
+    "logs": [
+     {
+      "id": "AUD-49C8FB33",
+      "timestamp": "2026-12-23T11:25:58.040Z",
+      "action": "research_market_rate",
+      "resource_type": "service",
+      "resource_id": "SRV-01",
+      "status": "error",
+      "mode": "live",
+      "summary": "Network error reaching n8n webhook. Verify the workflow URL is reachable and active."
+     }
+    ]
+   },
+   "auth": "key"
+  }
+ ],
+ "live_invalid_url": [
+  {
+   "name": "invalid_url",
+   "request": {
+    "method": "POST",
+    "path": "/api/research/market-rate",
+    "body": {
+     "service_id": "SRV-01"
+    }
+   },
+   "status": 502,
+   "body": {
+    "ok": false,
+    "error": "Live Tavily market research via n8n failed: Configured N8N_WEBHOOK_URL is not a valid URL.. QuoteFlow will not fabricate market rates or sources."
+   },
+   "auth": "key"
+  },
+  {
+   "name": "audit_logs",
+   "request": {
+    "method": "GET",
+    "path": "/api/audit-logs"
+   },
+   "status": 200,
+   "body": {
+    "ok": true,
+    "logs": [
+     {
+      "id": "AUD-A2FDD54C",
+      "timestamp": "2026-12-23T11:26:00.687Z",
+      "action": "research_market_rate",
+      "resource_type": "service",
+      "resource_id": "SRV-01",
+      "status": "error",
+      "mode": "live",
+      "summary": "Configured N8N_WEBHOOK_URL is not a valid URL."
+     }
+    ]
+   },
+   "auth": "key"
+  }
+ ]
+}

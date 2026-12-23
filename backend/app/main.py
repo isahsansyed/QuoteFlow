@@ -16,6 +16,7 @@ from app.api.routes import (
     health,
     integrations,
     quotes,
+    research,
     services,
     settings,
 )
@@ -73,6 +74,7 @@ def create_app(store: FileStore | None = None) -> FastAPI:
     app.include_router(audit.router, prefix=API_PREFIX)
     app.include_router(integrations.router, prefix=API_PREFIX)
     app.include_router(agent.router, prefix=API_PREFIX)
+    app.include_router(research.router, prefix=API_PREFIX)
     app.add_exception_handler(QuoteFlowError, quoteflow_error_handler)  # type: ignore[arg-type]
     app.add_exception_handler(
         RequestValidationError,

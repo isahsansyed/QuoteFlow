@@ -603,6 +603,42 @@ class IntegrationsService:
         does. Unconfigured answers 503, timeout 504, anything else
         502 — the route maps N8nAgentError.http_status verbatim.
         """
+        reply, response_session, latency = await self._call_agent_full(
+            settings, session_id, message, settings.n8n_timeout_ms / 1000
+        )
+        return {
+            "ok": True,
+            "session_id": response_session,
+            "reply": reply,
+            "source": "n8n_live",
+            "latency_ms": latency,
+        }
+
+    async def call_agent_reply(
+        self,
+        settings: Settings,
+        session_id: str,
+        message: str,
+        timeout_s: float,
+    ) -> str:
+        """Node callN8nAgent with a timeout override; reply only.
+
+        Market research (45s) and, later, send/booking dispatch use
+        this seam; failure mapping matches call_agent exactly.
+        """
+        reply, _session, _latency = await self._call_agent_full(
+            settings, session_id, message, timeout_s
+        )
+        return reply
+
+    async def _call_agent_full(
+        self,
+        settings: Settings,
+        session_id: str,
+        message: str,
+        timeout_s: float,
+    ) -> tuple[str, str, int]:
+        """Shared Node callN8nAgent body: reply/session/latency."""
         if not settings.n8n_configured:
             self._n8n = ProbeState(
                 IntegrationStatus.NOT_CONFIGURED,
@@ -615,21 +651,9 @@ class IntegrationsService:
                 503,
             )
         try:
-            reply, response_session, latency = await self._call_n8n(
-                settings,
-                session_id,
-                message,
-                settings.n8n_timeout_ms / 1000,
-            )
+            return await self._call_n8n(settings, session_id, message, timeout_s)
         except _ProbeError as err:
             raise N8nAgentError(str(err), err.http_status) from None
-        return {
-            "ok": True,
-            "session_id": response_session,
-            "reply": reply,
-            "source": "n8n_live",
-            "latency_ms": latency,
-        }
 
     async def _call_n8n(
         self, settings: Settings, session_id: str, message: str, timeout_s: float
