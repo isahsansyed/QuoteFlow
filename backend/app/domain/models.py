@@ -9,6 +9,7 @@ percentages are Decimal; timestamps stay ISO strings, as in Node.
 from dataclasses import dataclass, field
 from decimal import Decimal
 from enum import StrEnum
+from math import isfinite
 from typing import Any, NewType
 
 OwnerId = NewType("OwnerId", str)
@@ -182,7 +183,9 @@ class SecuritySettings:
     """Security toggles; env-derived values are overlaid by config later."""
 
     admin_key_enforced: bool = False
-    rate_limit_max_per_min: int = 120
+    # Env-derived in Node (Number(RATE_LIMIT_MAX_REQUESTS) || 120), so
+    # a fractional or negative env value survives verbatim.
+    rate_limit_max_per_min: int | float = 120
     require_email_confirmation: bool = True
     require_booking_confirmation: bool = True
     audit_logging_enabled: bool = True
@@ -292,4 +295,48 @@ def service_record(service: RateCardService) -> dict[str, Any]:
         "tax_rate_pct": json_number(service.tax_rate_pct),
         "default_duration_hrs": json_number(service.default_duration_hrs),
         "active": service.active,
+    }
+
+
+def portal_settings_record(settings: PortalSettings) -> dict[str, Any]:
+    """Settings as Node's PortalSettings JSON: same keys, same order."""
+    rate = settings.security.rate_limit_max_per_min
+    return {
+        "general": {
+            "app_name": settings.general.app_name,
+            "default_currency": settings.general.default_currency,
+            "default_timezone": settings.general.default_timezone,
+            "default_quote_validity_days": (
+                settings.general.default_quote_validity_days
+            ),
+            "show_tax_breakdown": settings.general.show_tax_breakdown,
+        },
+        "quotes": {
+            "default_discount_pct": json_number(settings.quotes.default_discount_pct),
+            "currency_locale": settings.quotes.currency_locale,
+            "auto_flag_expired": settings.quotes.auto_flag_expired,
+            "max_positive_market_adj_usd": json_number(
+                settings.quotes.max_positive_market_adj_usd
+            ),
+            "max_negative_market_adj_usd": json_number(
+                settings.quotes.max_negative_market_adj_usd
+            ),
+        },
+        "ai": {
+            "assistant_enabled": settings.ai.assistant_enabled,
+            "persist_session_in_browser": settings.ai.persist_session_in_browser,
+            "allow_drawer_shortcut": settings.ai.allow_drawer_shortcut,
+        },
+        "security": {
+            "admin_key_enforced": settings.security.admin_key_enforced,
+            # Node JSON.stringify turns a non-finite env rate into null.
+            "rate_limit_max_per_min": rate if isfinite(rate) else None,
+            "require_email_confirmation": (
+                settings.security.require_email_confirmation
+            ),
+            "require_booking_confirmation": (
+                settings.security.require_booking_confirmation
+            ),
+            "audit_logging_enabled": settings.security.audit_logging_enabled,
+        },
     }

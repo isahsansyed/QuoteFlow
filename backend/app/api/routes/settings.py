@@ -1,0 +1,62 @@
+"""Settings endpoints — thin routes over SettingsService (Node parity).
+
+GET is demo-readable (seed settings for demo visitors, live settings
+for a live request) and reports data_mode/request_mode; PATCH is
+live-guarded and answers only {ok, settings}, with no data_mode or
+sheets_sync field, exactly as Node. Sync endpoints: they do work
+and wait on nothing (architecture doc §2, rule 11).
+"""
+
+from typing import Annotated, Any
+
+from fastapi import APIRouter, Body, Depends, Request
+
+from app.api.deps import body_or_empty, get_owner, get_read_mode, get_store
+from app.core.config import Settings, get_settings
+from app.core.constants import DataMode
+from app.core.security import is_live_request, require_live_access
+from app.domain.models import OwnerId, portal_settings_record
+from app.repositories.file_store import FileStore
+from app.schemas.settings import parse_settings_patch
+from app.services.settings import SettingsService
+
+router = APIRouter(tags=["settings"])
+
+
+@router.get("/settings")
+def get_settings_route(
+    request: Request,
+    store: Annotated[FileStore, Depends(get_store)],
+    owner_id: Annotated[OwnerId, Depends(get_owner)],
+    mode: Annotated[DataMode, Depends(get_read_mode)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> dict[str, Any]:
+    """Settings for this request's dataset, env overlay applied."""
+    current = SettingsService(store.settings).get_settings(
+        owner_id, settings.admin_key_configured, settings.rate_limit_max_per_min
+    )
+    return {
+        "ok": True,
+        "data_mode": mode.value,
+        "request_mode": "live" if is_live_request(request, settings) else "demo",
+        "settings": portal_settings_record(current),
+    }
+
+
+@router.patch("/settings")
+def update_settings_route(
+    request: Request,
+    store: Annotated[FileStore, Depends(get_store)],
+    owner_id: Annotated[OwnerId, Depends(require_live_access)],
+    settings: Annotated[Settings, Depends(get_settings)],
+    payload: Annotated[Any, Body()] = None,
+) -> dict[str, Any]:
+    """Grouped partial update (live only); Node guard runs first."""
+    parsed = parse_settings_patch(body_or_empty(request, payload))
+    updated = SettingsService(store.settings).update_settings(
+        owner_id,
+        parsed.changes(),
+        settings.admin_key_configured,
+        settings.rate_limit_max_per_min,
+    )
+    return {"ok": True, "settings": portal_settings_record(updated)}

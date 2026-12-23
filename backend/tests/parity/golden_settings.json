@@ -1,0 +1,1595 @@
+{
+  "demo": [
+    {
+      "name": "demo_get_no_key",
+      "auth": "none",
+      "request": {
+        "method": "GET",
+        "path": "/api/settings"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "demo",
+        "settings": {
+          "general": {
+            "app_name": "QuoteFlow",
+            "default_currency": "USD",
+            "default_timezone": "America/New_York",
+            "default_quote_validity_days": 30,
+            "show_tax_breakdown": true
+          },
+          "quotes": {
+            "default_discount_pct": 0,
+            "currency_locale": "en-US",
+            "auto_flag_expired": true,
+            "max_positive_market_adj_usd": 10000,
+            "max_negative_market_adj_usd": -5000
+          },
+          "ai": {
+            "assistant_enabled": true,
+            "persist_session_in_browser": true,
+            "allow_drawer_shortcut": true
+          },
+          "security": {
+            "admin_key_enforced": true,
+            "rate_limit_max_per_min": 450,
+            "require_email_confirmation": true,
+            "require_booking_confirmation": true,
+            "audit_logging_enabled": true
+          }
+        }
+      }
+    },
+    {
+      "name": "demo_get_with_key",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/settings"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "demo",
+        "settings": {
+          "general": {
+            "app_name": "QuoteFlow",
+            "default_currency": "USD",
+            "default_timezone": "America/New_York",
+            "default_quote_validity_days": 30,
+            "show_tax_breakdown": true
+          },
+          "quotes": {
+            "default_discount_pct": 0,
+            "currency_locale": "en-US",
+            "auto_flag_expired": true,
+            "max_positive_market_adj_usd": 10000,
+            "max_negative_market_adj_usd": -5000
+          },
+          "ai": {
+            "assistant_enabled": true,
+            "persist_session_in_browser": true,
+            "allow_drawer_shortcut": true
+          },
+          "security": {
+            "admin_key_enforced": true,
+            "rate_limit_max_per_min": 450,
+            "require_email_confirmation": true,
+            "require_booking_confirmation": true,
+            "audit_logging_enabled": true
+          }
+        }
+      }
+    },
+    {
+      "name": "demo_get_wrong_key",
+      "auth": "wrong",
+      "request": {
+        "method": "GET",
+        "path": "/api/settings"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "demo",
+        "settings": {
+          "general": {
+            "app_name": "QuoteFlow",
+            "default_currency": "USD",
+            "default_timezone": "America/New_York",
+            "default_quote_validity_days": 30,
+            "show_tax_breakdown": true
+          },
+          "quotes": {
+            "default_discount_pct": 0,
+            "currency_locale": "en-US",
+            "auto_flag_expired": true,
+            "max_positive_market_adj_usd": 10000,
+            "max_negative_market_adj_usd": -5000
+          },
+          "ai": {
+            "assistant_enabled": true,
+            "persist_session_in_browser": true,
+            "allow_drawer_shortcut": true
+          },
+          "security": {
+            "admin_key_enforced": true,
+            "rate_limit_max_per_min": 450,
+            "require_email_confirmation": true,
+            "require_booking_confirmation": true,
+            "audit_logging_enabled": true
+          }
+        }
+      }
+    },
+    {
+      "name": "demo_patch_no_key",
+      "auth": "none",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {}
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "DEMO_MODE_READ_ONLY",
+        "error": "Demo mode is active: server writes and external actions (Sheets, Gmail, Calendar, n8n) are disabled. Use the interactive browser demo instead."
+      }
+    },
+    {
+      "name": "demo_patch_with_key_invalid_body",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "general": {
+            "app_name": ""
+          }
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "DEMO_MODE_READ_ONLY",
+        "error": "Demo mode is active: server writes and external actions (Sheets, Gmail, Calendar, n8n) are disabled. Use the interactive browser demo instead."
+      }
+    },
+    {
+      "name": "demo_patch_malformed",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "raw_body": "{"
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Malformed JSON request body."
+      }
+    }
+  ],
+  "live_no_key_configured": [
+    {
+      "name": "live_no_key_get_no_key",
+      "auth": "none",
+      "request": {
+        "method": "GET",
+        "path": "/api/settings"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "demo",
+        "settings": {
+          "general": {
+            "app_name": "QuoteFlow",
+            "default_currency": "USD",
+            "default_timezone": "America/New_York",
+            "default_quote_validity_days": 30,
+            "show_tax_breakdown": true
+          },
+          "quotes": {
+            "default_discount_pct": 0,
+            "currency_locale": "en-US",
+            "auto_flag_expired": true,
+            "max_positive_market_adj_usd": 10000,
+            "max_negative_market_adj_usd": -5000
+          },
+          "ai": {
+            "assistant_enabled": true,
+            "persist_session_in_browser": true,
+            "allow_drawer_shortcut": true
+          },
+          "security": {
+            "admin_key_enforced": false,
+            "rate_limit_max_per_min": 120,
+            "require_email_confirmation": true,
+            "require_booking_confirmation": true,
+            "audit_logging_enabled": true
+          }
+        }
+      }
+    },
+    {
+      "name": "live_no_key_get_wrong_key",
+      "auth": "wrong",
+      "request": {
+        "method": "GET",
+        "path": "/api/settings"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "demo",
+        "settings": {
+          "general": {
+            "app_name": "QuoteFlow",
+            "default_currency": "USD",
+            "default_timezone": "America/New_York",
+            "default_quote_validity_days": 30,
+            "show_tax_breakdown": true
+          },
+          "quotes": {
+            "default_discount_pct": 0,
+            "currency_locale": "en-US",
+            "auto_flag_expired": true,
+            "max_positive_market_adj_usd": 10000,
+            "max_negative_market_adj_usd": -5000
+          },
+          "ai": {
+            "assistant_enabled": true,
+            "persist_session_in_browser": true,
+            "allow_drawer_shortcut": true
+          },
+          "security": {
+            "admin_key_enforced": false,
+            "rate_limit_max_per_min": 120,
+            "require_email_confirmation": true,
+            "require_booking_confirmation": true,
+            "audit_logging_enabled": true
+          }
+        }
+      }
+    },
+    {
+      "name": "live_no_key_patch_no_key",
+      "auth": "none",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {}
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "ADMIN_KEY_NOT_CONFIGURED",
+        "error": "Live mode requires ADMIN_API_KEY to be configured on the server. Rejecting request to protect live data."
+      }
+    },
+    {
+      "name": "live_no_key_patch_wrong_key",
+      "auth": "wrong",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {}
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "ADMIN_KEY_NOT_CONFIGURED",
+        "error": "Live mode requires ADMIN_API_KEY to be configured on the server. Rejecting request to protect live data."
+      }
+    },
+    {
+      "name": "live_no_key_patch_malformed",
+      "auth": "none",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "raw_body": "{"
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Malformed JSON request body."
+      }
+    }
+  ],
+  "live": [
+    {
+      "name": "live_get_no_key_seed",
+      "auth": "none",
+      "request": {
+        "method": "GET",
+        "path": "/api/settings"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "demo",
+        "settings": {
+          "general": {
+            "app_name": "QuoteFlow",
+            "default_currency": "USD",
+            "default_timezone": "America/New_York",
+            "default_quote_validity_days": 30,
+            "show_tax_breakdown": true
+          },
+          "quotes": {
+            "default_discount_pct": 0,
+            "currency_locale": "en-US",
+            "auto_flag_expired": true,
+            "max_positive_market_adj_usd": 10000,
+            "max_negative_market_adj_usd": -5000
+          },
+          "ai": {
+            "assistant_enabled": true,
+            "persist_session_in_browser": true,
+            "allow_drawer_shortcut": true
+          },
+          "security": {
+            "admin_key_enforced": true,
+            "rate_limit_max_per_min": 450,
+            "require_email_confirmation": true,
+            "require_booking_confirmation": true,
+            "audit_logging_enabled": true
+          }
+        }
+      }
+    },
+    {
+      "name": "live_get_wrong_key_seed",
+      "auth": "wrong",
+      "request": {
+        "method": "GET",
+        "path": "/api/settings"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "demo",
+        "settings": {
+          "general": {
+            "app_name": "QuoteFlow",
+            "default_currency": "USD",
+            "default_timezone": "America/New_York",
+            "default_quote_validity_days": 30,
+            "show_tax_breakdown": true
+          },
+          "quotes": {
+            "default_discount_pct": 0,
+            "currency_locale": "en-US",
+            "auto_flag_expired": true,
+            "max_positive_market_adj_usd": 10000,
+            "max_negative_market_adj_usd": -5000
+          },
+          "ai": {
+            "assistant_enabled": true,
+            "persist_session_in_browser": true,
+            "allow_drawer_shortcut": true
+          },
+          "security": {
+            "admin_key_enforced": true,
+            "rate_limit_max_per_min": 450,
+            "require_email_confirmation": true,
+            "require_booking_confirmation": true,
+            "audit_logging_enabled": true
+          }
+        }
+      }
+    },
+    {
+      "name": "live_get_with_key",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/settings"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "live",
+        "settings": {
+          "general": {
+            "app_name": "QuoteFlow",
+            "default_currency": "USD",
+            "default_timezone": "America/New_York",
+            "default_quote_validity_days": 30,
+            "show_tax_breakdown": true
+          },
+          "quotes": {
+            "default_discount_pct": 0,
+            "currency_locale": "en-US",
+            "auto_flag_expired": true,
+            "max_positive_market_adj_usd": 10000,
+            "max_negative_market_adj_usd": -5000
+          },
+          "ai": {
+            "assistant_enabled": true,
+            "persist_session_in_browser": true,
+            "allow_drawer_shortcut": true
+          },
+          "security": {
+            "admin_key_enforced": true,
+            "rate_limit_max_per_min": 450,
+            "require_email_confirmation": true,
+            "require_booking_confirmation": true,
+            "audit_logging_enabled": true
+          }
+        }
+      }
+    },
+    {
+      "name": "live_patch_no_key",
+      "auth": "none",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {}
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "DEMO_MODE_READ_ONLY",
+        "error": "Demo mode is active: a valid X-Admin-Key is required for live writes and external actions."
+      }
+    },
+    {
+      "name": "live_patch_wrong_key",
+      "auth": "wrong",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {}
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "ADMIN_AUTH_FORBIDDEN",
+        "error": "Invalid administrative access key."
+      }
+    },
+    {
+      "name": "live_patch_malformed",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "raw_body": "{"
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Malformed JSON request body."
+      }
+    },
+    {
+      "name": "live_patch_empty",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {}
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "settings": {
+          "general": {
+            "app_name": "QuoteFlow",
+            "default_currency": "USD",
+            "default_timezone": "America/New_York",
+            "default_quote_validity_days": 30,
+            "show_tax_breakdown": true
+          },
+          "quotes": {
+            "default_discount_pct": 0,
+            "currency_locale": "en-US",
+            "auto_flag_expired": true,
+            "max_positive_market_adj_usd": 10000,
+            "max_negative_market_adj_usd": -5000
+          },
+          "ai": {
+            "assistant_enabled": true,
+            "persist_session_in_browser": true,
+            "allow_drawer_shortcut": true
+          },
+          "security": {
+            "admin_key_enforced": true,
+            "rate_limit_max_per_min": 450,
+            "require_email_confirmation": true,
+            "require_booking_confirmation": true,
+            "audit_logging_enabled": true
+          }
+        }
+      }
+    },
+    {
+      "name": "live_patch_no_body",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "no_body": true
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "settings": {
+          "general": {
+            "app_name": "QuoteFlow",
+            "default_currency": "USD",
+            "default_timezone": "America/New_York",
+            "default_quote_validity_days": 30,
+            "show_tax_breakdown": true
+          },
+          "quotes": {
+            "default_discount_pct": 0,
+            "currency_locale": "en-US",
+            "auto_flag_expired": true,
+            "max_positive_market_adj_usd": 10000,
+            "max_negative_market_adj_usd": -5000
+          },
+          "ai": {
+            "assistant_enabled": true,
+            "persist_session_in_browser": true,
+            "allow_drawer_shortcut": true
+          },
+          "security": {
+            "admin_key_enforced": true,
+            "rate_limit_max_per_min": 450,
+            "require_email_confirmation": true,
+            "require_booking_confirmation": true,
+            "audit_logging_enabled": true
+          }
+        }
+      }
+    },
+    {
+      "name": "live_patch_unknown_only",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "bogus": 1,
+          "general": {
+            "bogus": 2
+          },
+          "security": {
+            "admin_key_enforced": false,
+            "rate_limit_max_per_min": 999
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "settings": {
+          "general": {
+            "app_name": "QuoteFlow",
+            "default_currency": "USD",
+            "default_timezone": "America/New_York",
+            "default_quote_validity_days": 30,
+            "show_tax_breakdown": true
+          },
+          "quotes": {
+            "default_discount_pct": 0,
+            "currency_locale": "en-US",
+            "auto_flag_expired": true,
+            "max_positive_market_adj_usd": 10000,
+            "max_negative_market_adj_usd": -5000
+          },
+          "ai": {
+            "assistant_enabled": true,
+            "persist_session_in_browser": true,
+            "allow_drawer_shortcut": true
+          },
+          "security": {
+            "admin_key_enforced": true,
+            "rate_limit_max_per_min": 450,
+            "require_email_confirmation": true,
+            "require_booking_confirmation": true,
+            "audit_logging_enabled": true
+          }
+        }
+      }
+    },
+    {
+      "name": "live_patch_partial_general_trim",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "general": {
+            "app_name": "  Acme Ops  ",
+            "default_quote_validity_days": 45
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "settings": {
+          "general": {
+            "app_name": "Acme Ops",
+            "default_currency": "USD",
+            "default_timezone": "America/New_York",
+            "default_quote_validity_days": 45,
+            "show_tax_breakdown": true
+          },
+          "quotes": {
+            "default_discount_pct": 0,
+            "currency_locale": "en-US",
+            "auto_flag_expired": true,
+            "max_positive_market_adj_usd": 10000,
+            "max_negative_market_adj_usd": -5000
+          },
+          "ai": {
+            "assistant_enabled": true,
+            "persist_session_in_browser": true,
+            "allow_drawer_shortcut": true
+          },
+          "security": {
+            "admin_key_enforced": true,
+            "rate_limit_max_per_min": 450,
+            "require_email_confirmation": true,
+            "require_booking_confirmation": true,
+            "audit_logging_enabled": true
+          }
+        }
+      }
+    },
+    {
+      "name": "live_get_with_key_after_partial",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/settings"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "live",
+        "settings": {
+          "general": {
+            "app_name": "Acme Ops",
+            "default_currency": "USD",
+            "default_timezone": "America/New_York",
+            "default_quote_validity_days": 45,
+            "show_tax_breakdown": true
+          },
+          "quotes": {
+            "default_discount_pct": 0,
+            "currency_locale": "en-US",
+            "auto_flag_expired": true,
+            "max_positive_market_adj_usd": 10000,
+            "max_negative_market_adj_usd": -5000
+          },
+          "ai": {
+            "assistant_enabled": true,
+            "persist_session_in_browser": true,
+            "allow_drawer_shortcut": true
+          },
+          "security": {
+            "admin_key_enforced": true,
+            "rate_limit_max_per_min": 450,
+            "require_email_confirmation": true,
+            "require_booking_confirmation": true,
+            "audit_logging_enabled": true
+          }
+        }
+      }
+    },
+    {
+      "name": "live_get_no_key_still_seed",
+      "auth": "none",
+      "request": {
+        "method": "GET",
+        "path": "/api/settings"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "demo",
+        "settings": {
+          "general": {
+            "app_name": "QuoteFlow",
+            "default_currency": "USD",
+            "default_timezone": "America/New_York",
+            "default_quote_validity_days": 30,
+            "show_tax_breakdown": true
+          },
+          "quotes": {
+            "default_discount_pct": 0,
+            "currency_locale": "en-US",
+            "auto_flag_expired": true,
+            "max_positive_market_adj_usd": 10000,
+            "max_negative_market_adj_usd": -5000
+          },
+          "ai": {
+            "assistant_enabled": true,
+            "persist_session_in_browser": true,
+            "allow_drawer_shortcut": true
+          },
+          "security": {
+            "admin_key_enforced": true,
+            "rate_limit_max_per_min": 450,
+            "require_email_confirmation": true,
+            "require_booking_confirmation": true,
+            "audit_logging_enabled": true
+          }
+        }
+      }
+    },
+    {
+      "name": "live_patch_all_groups",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "general": {
+            "default_currency": "PKR",
+            "default_timezone": "Asia/Karachi",
+            "show_tax_breakdown": false
+          },
+          "quotes": {
+            "default_discount_pct": 2.5,
+            "currency_locale": "en-PK",
+            "auto_flag_expired": false,
+            "max_positive_market_adj_usd": 250.5,
+            "max_negative_market_adj_usd": -100
+          },
+          "ai": {
+            "assistant_enabled": false
+          },
+          "security": {
+            "require_email_confirmation": false,
+            "audit_logging_enabled": false
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "settings": {
+          "general": {
+            "app_name": "Acme Ops",
+            "default_currency": "PKR",
+            "default_timezone": "Asia/Karachi",
+            "default_quote_validity_days": 45,
+            "show_tax_breakdown": false
+          },
+          "quotes": {
+            "default_discount_pct": 2.5,
+            "currency_locale": "en-PK",
+            "auto_flag_expired": false,
+            "max_positive_market_adj_usd": 250.5,
+            "max_negative_market_adj_usd": -100
+          },
+          "ai": {
+            "assistant_enabled": false,
+            "persist_session_in_browser": true,
+            "allow_drawer_shortcut": true
+          },
+          "security": {
+            "admin_key_enforced": true,
+            "rate_limit_max_per_min": 450,
+            "require_email_confirmation": false,
+            "require_booking_confirmation": true,
+            "audit_logging_enabled": false
+          }
+        }
+      }
+    },
+    {
+      "name": "live_get_with_key_after_all_groups",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/settings"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "live",
+        "settings": {
+          "general": {
+            "app_name": "Acme Ops",
+            "default_currency": "PKR",
+            "default_timezone": "Asia/Karachi",
+            "default_quote_validity_days": 45,
+            "show_tax_breakdown": false
+          },
+          "quotes": {
+            "default_discount_pct": 2.5,
+            "currency_locale": "en-PK",
+            "auto_flag_expired": false,
+            "max_positive_market_adj_usd": 250.5,
+            "max_negative_market_adj_usd": -100
+          },
+          "ai": {
+            "assistant_enabled": false,
+            "persist_session_in_browser": true,
+            "allow_drawer_shortcut": true
+          },
+          "security": {
+            "admin_key_enforced": true,
+            "rate_limit_max_per_min": 450,
+            "require_email_confirmation": false,
+            "require_booking_confirmation": true,
+            "audit_logging_enabled": false
+          }
+        }
+      }
+    },
+    {
+      "name": "live_patch_empty_groups",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "general": {},
+          "quotes": {}
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "settings": {
+          "general": {
+            "app_name": "Acme Ops",
+            "default_currency": "PKR",
+            "default_timezone": "Asia/Karachi",
+            "default_quote_validity_days": 45,
+            "show_tax_breakdown": false
+          },
+          "quotes": {
+            "default_discount_pct": 2.5,
+            "currency_locale": "en-PK",
+            "auto_flag_expired": false,
+            "max_positive_market_adj_usd": 250.5,
+            "max_negative_market_adj_usd": -100
+          },
+          "ai": {
+            "assistant_enabled": false,
+            "persist_session_in_browser": true,
+            "allow_drawer_shortcut": true
+          },
+          "security": {
+            "admin_key_enforced": true,
+            "rate_limit_max_per_min": 450,
+            "require_email_confirmation": false,
+            "require_booking_confirmation": true,
+            "audit_logging_enabled": false
+          }
+        }
+      }
+    },
+    {
+      "name": "live_calculate_over_new_cap_with_key",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes/calculate",
+        "body": {
+          "service_id": "SRV-02",
+          "units": 1,
+          "market_adj_usd": 251
+        }
+      },
+      "status": 422,
+      "body": {
+        "ok": false,
+        "error": "Market adjustment must be within configured business limits (-100 to +250.5 USD)."
+      }
+    },
+    {
+      "name": "live_calculate_at_new_cap_with_key",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes/calculate",
+        "body": {
+          "service_id": "SRV-02",
+          "units": 1,
+          "market_adj_usd": 250.5
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "service": {
+          "service_id": "SRV-02",
+          "service_name": "AI Automation Workflow (n8n)",
+          "category": "Automation",
+          "unit": "project",
+          "base_rate_usd": 1200,
+          "min_units": 1,
+          "tax_rate_pct": 10,
+          "default_duration_hrs": 16,
+          "active": true
+        },
+        "calculation": {
+          "base_rate_usd": 1200,
+          "units": 1,
+          "base_amount_usd": 1200,
+          "market_adj_usd": 250.5,
+          "gross_usd": 1450.5,
+          "discount_pct": 0,
+          "discount_amt_usd": 0,
+          "subtotal_usd": 1450.5,
+          "tax_rate_pct": 10,
+          "tax_usd": 145.05,
+          "total_usd": 1595.55
+        }
+      }
+    },
+    {
+      "name": "live_calculate_over_new_cap_no_key_seed_caps",
+      "auth": "none",
+      "request": {
+        "method": "POST",
+        "path": "/api/quotes/calculate",
+        "body": {
+          "service_id": "SRV-02",
+          "units": 1,
+          "market_adj_usd": 251
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "service": {
+          "service_id": "SRV-02",
+          "service_name": "AI Automation Workflow (n8n)",
+          "category": "Automation",
+          "unit": "project",
+          "base_rate_usd": 1200,
+          "min_units": 1,
+          "tax_rate_pct": 10,
+          "default_duration_hrs": 16,
+          "active": true
+        },
+        "calculation": {
+          "base_rate_usd": 1200,
+          "units": 1,
+          "base_amount_usd": 1200,
+          "market_adj_usd": 251,
+          "gross_usd": 1451,
+          "discount_pct": 0,
+          "discount_amt_usd": 0,
+          "subtotal_usd": 1451,
+          "tax_rate_pct": 10,
+          "tax_usd": 145.1,
+          "total_usd": 1596.1
+        }
+      }
+    },
+    {
+      "name": "live_patch_general_null",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "general": null
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected object, received null"
+      }
+    },
+    {
+      "name": "live_patch_general_array",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "general": []
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected object, received array"
+      }
+    },
+    {
+      "name": "live_patch_general_string",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "general": "x"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected object, received string"
+      }
+    },
+    {
+      "name": "live_patch_app_name_blank",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "general": {
+            "app_name": "   "
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too small: expected string to have >=1 characters"
+      }
+    },
+    {
+      "name": "live_patch_app_name_too_long",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "general": {
+            "app_name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too big: expected string to have <=60 characters"
+      }
+    },
+    {
+      "name": "live_patch_app_name_number",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "general": {
+            "app_name": 5
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected string, received number"
+      }
+    },
+    {
+      "name": "live_patch_app_name_null",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "general": {
+            "app_name": null
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected string, received null"
+      }
+    },
+    {
+      "name": "live_patch_currency_too_short",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "general": {
+            "default_currency": "US"
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too small: expected string to have >=3 characters"
+      }
+    },
+    {
+      "name": "live_patch_currency_too_long",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "general": {
+            "default_currency": "xxxxxxxxx"
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too big: expected string to have <=8 characters"
+      }
+    },
+    {
+      "name": "live_patch_timezone_too_short",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "general": {
+            "default_timezone": "X"
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too small: expected string to have >=2 characters"
+      }
+    },
+    {
+      "name": "live_patch_validity_zero",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "general": {
+            "default_quote_validity_days": 0
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too small: expected number to be >=1"
+      }
+    },
+    {
+      "name": "live_patch_validity_366",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "general": {
+            "default_quote_validity_days": 366
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too big: expected number to be <=365"
+      }
+    },
+    {
+      "name": "live_patch_validity_fraction",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "general": {
+            "default_quote_validity_days": 1.5
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected int, received number"
+      }
+    },
+    {
+      "name": "live_patch_validity_string",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "general": {
+            "default_quote_validity_days": "30"
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected number, received string"
+      }
+    },
+    {
+      "name": "live_patch_validity_bool",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "general": {
+            "default_quote_validity_days": true
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected number, received boolean"
+      }
+    },
+    {
+      "name": "live_patch_show_tax_string",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "general": {
+            "show_tax_breakdown": "yes"
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected boolean, received string"
+      }
+    },
+    {
+      "name": "live_patch_discount_negative",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "quotes": {
+            "default_discount_pct": -1
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too small: expected number to be >=0"
+      }
+    },
+    {
+      "name": "live_patch_discount_over_100",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "quotes": {
+            "default_discount_pct": 101
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too big: expected number to be <=100"
+      }
+    },
+    {
+      "name": "live_patch_discount_string",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "quotes": {
+            "default_discount_pct": "5"
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected number, received string"
+      }
+    },
+    {
+      "name": "live_patch_locale_too_short",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "quotes": {
+            "currency_locale": "e"
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too small: expected string to have >=2 characters"
+      }
+    },
+    {
+      "name": "live_patch_locale_too_long",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "quotes": {
+            "currency_locale": "xxxxxxxxxxxxxxxxxxxxx"
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too big: expected string to have <=20 characters"
+      }
+    },
+    {
+      "name": "live_patch_max_positive_negative",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "quotes": {
+            "max_positive_market_adj_usd": -1
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too small: expected number to be >=0"
+      }
+    },
+    {
+      "name": "live_patch_max_positive_too_big",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "quotes": {
+            "max_positive_market_adj_usd": 100001
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too big: expected number to be <=100000"
+      }
+    },
+    {
+      "name": "live_patch_max_negative_positive",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "quotes": {
+            "max_negative_market_adj_usd": 1
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too big: expected number to be <=0"
+      }
+    },
+    {
+      "name": "live_patch_max_negative_too_small",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "quotes": {
+            "max_negative_market_adj_usd": -100001
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too small: expected number to be >=-100000"
+      }
+    },
+    {
+      "name": "live_patch_ai_bool_null",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "ai": {
+            "assistant_enabled": null
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected boolean, received null"
+      }
+    },
+    {
+      "name": "live_patch_security_bool_number",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "security": {
+            "require_booking_confirmation": 1
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected boolean, received number"
+      }
+    },
+    {
+      "name": "live_patch_top_array",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": []
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected object, received array"
+      }
+    },
+    {
+      "name": "live_patch_top_string_raw",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "raw_body": "\"x\""
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Malformed JSON request body."
+      }
+    },
+    {
+      "name": "live_patch_top_null_raw",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "raw_body": "null"
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Malformed JSON request body."
+      }
+    },
+    {
+      "name": "live_patch_first_issue_group_order",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "quotes": {
+            "default_discount_pct": 101
+          },
+          "general": {
+            "app_name": ""
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too small: expected string to have >=1 characters"
+      }
+    },
+    {
+      "name": "live_patch_first_issue_field_order",
+      "auth": "key",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/settings",
+        "body": {
+          "general": {
+            "show_tax_breakdown": "x",
+            "app_name": ""
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too small: expected string to have >=1 characters"
+      }
+    },
+    {
+      "name": "live_get_with_key_final",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/settings"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "live",
+        "settings": {
+          "general": {
+            "app_name": "Acme Ops",
+            "default_currency": "PKR",
+            "default_timezone": "Asia/Karachi",
+            "default_quote_validity_days": 45,
+            "show_tax_breakdown": false
+          },
+          "quotes": {
+            "default_discount_pct": 2.5,
+            "currency_locale": "en-PK",
+            "auto_flag_expired": false,
+            "max_positive_market_adj_usd": 250.5,
+            "max_negative_market_adj_usd": -100
+          },
+          "ai": {
+            "assistant_enabled": false,
+            "persist_session_in_browser": true,
+            "allow_drawer_shortcut": true
+          },
+          "security": {
+            "admin_key_enforced": true,
+            "rate_limit_max_per_min": 450,
+            "require_email_confirmation": false,
+            "require_booking_confirmation": true,
+            "audit_logging_enabled": false
+          }
+        }
+      }
+    }
+  ]
+}

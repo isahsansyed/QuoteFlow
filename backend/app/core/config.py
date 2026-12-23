@@ -32,6 +32,9 @@ class Settings(BaseSettings):
     google_service_account_file: str | None = Field(
         default=None, alias="GOOGLE_SERVICE_ACCOUNT_FILE"
     )
+    rate_limit_max_requests: str | None = Field(
+        default=None, alias="RATE_LIMIT_MAX_REQUESTS"
+    )
 
     @property
     def live_mode_enabled_by_env(self) -> bool:
@@ -72,6 +75,27 @@ class Settings(BaseSettings):
             bool((self.google_calendar_id or "").strip())
             and self._service_account_configured
         )
+
+    @property
+    def rate_limit_max_per_min(self) -> int | float:
+        """Node: Number(RATE_LIMIT_MAX_REQUESTS) || 120, verbatim.
+
+        Unset/blank/non-numeric/zero fall back to 120; a fractional
+        or negative value survives as-is (flagged post-parity).
+        """
+        raw = (self.rate_limit_max_requests or "").strip()
+        if not raw:
+            return 120
+        try:
+            value = float(raw)
+        except ValueError:
+            try:
+                value = float(int(raw, 16)) if raw.lower().startswith("0x") else 0.0
+            except ValueError:
+                return 120
+        if value == 0 or value != value:  # Node || treats 0/NaN as unset
+            return 120
+        return int(value) if value.is_integer() else value
 
     @property
     def data_mode(self) -> DataMode:
