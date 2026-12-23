@@ -1,0 +1,1610 @@
+{
+  "_recorded_from": "Node backend (server.ts bookings read/availability routes), captured live 2026-12-22: demo DEMO_MODE=true; live DEMO_MODE=false with throwaway ADMIN_API_KEY, Sheets/Calendar/n8n unconfigured. No booking create cases (Option B scope).",
+  "demo": [
+    {
+      "name": "demo_list",
+      "request": {
+        "method": "GET",
+        "path": "/api/bookings",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "bookings": [
+          {
+            "booking_id": "BK-2026-001",
+            "quote_id": "QT-2026-001",
+            "client_id": "CLI-001",
+            "calendar_event_id": "demo-event-901a4f",
+            "start_iso": "2026-12-22T17:00:00.000Z",
+            "end_iso": "2026-12-22T18:00:00.000Z",
+            "timezone": "America/Los_Angeles",
+            "meeting_type": "Northstar Logistics — Project Kickoff",
+            "status": "Confirmed",
+            "deposit_paid": true,
+            "notes": "Review n8n credentials and Sheets schema mapping.",
+            "created_at": "2026-12-14T16:10:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
+            "quote_total_usd": 2664.75,
+            "quote_status": "Approved"
+          },
+          {
+            "booking_id": "BK-2026-002",
+            "quote_id": "QT-2026-005",
+            "client_id": "CLI-005",
+            "calendar_event_id": "demo-event-482c1d",
+            "start_iso": "2026-12-24T14:00:00.000Z",
+            "end_iso": "2026-12-24T14:45:00.000Z",
+            "timezone": "Europe/London",
+            "meeting_type": "Solstice Commerce — Scope Walkthrough",
+            "status": "Pending",
+            "deposit_paid": false,
+            "notes": "Walk through MVP milestones and confirm final pricing.",
+            "created_at": "2026-12-16T11:30:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Priya Nair",
+            "client_company": "Solstice Commerce",
+            "client_email": "priya@solsticecommerce.example",
+            "quote_total_usd": 2717,
+            "quote_status": "Sent"
+          },
+          {
+            "booking_id": "BK-2026-003",
+            "quote_id": "QT-2026-003",
+            "client_id": "CLI-004",
+            "calendar_event_id": "demo-event-773b2e",
+            "start_iso": "2026-12-29T16:30:00.000Z",
+            "end_iso": "2026-12-29T17:15:00.000Z",
+            "timezone": "America/Chicago",
+            "meeting_type": "Cinder Analytics — Monthly Architecture Sync",
+            "status": "Confirmed",
+            "deposit_paid": true,
+            "notes": "Review Q1 API throughput metrics and upcoming automation tasks.",
+            "created_at": "2026-12-18T10:05:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Devon Brooks",
+            "client_company": "Cinder Analytics",
+            "client_email": "devon@cinderanalytics.example",
+            "quote_total_usd": 2376,
+            "quote_status": "Approved"
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_list_query_ignored",
+      "request": {
+        "method": "GET",
+        "path": "/api/bookings?search=Northstar&status=Pending&sort=desc",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "bookings": [
+          {
+            "booking_id": "BK-2026-001",
+            "quote_id": "QT-2026-001",
+            "client_id": "CLI-001",
+            "calendar_event_id": "demo-event-901a4f",
+            "start_iso": "2026-12-22T17:00:00.000Z",
+            "end_iso": "2026-12-22T18:00:00.000Z",
+            "timezone": "America/Los_Angeles",
+            "meeting_type": "Northstar Logistics — Project Kickoff",
+            "status": "Confirmed",
+            "deposit_paid": true,
+            "notes": "Review n8n credentials and Sheets schema mapping.",
+            "created_at": "2026-12-14T16:10:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
+            "quote_total_usd": 2664.75,
+            "quote_status": "Approved"
+          },
+          {
+            "booking_id": "BK-2026-002",
+            "quote_id": "QT-2026-005",
+            "client_id": "CLI-005",
+            "calendar_event_id": "demo-event-482c1d",
+            "start_iso": "2026-12-24T14:00:00.000Z",
+            "end_iso": "2026-12-24T14:45:00.000Z",
+            "timezone": "Europe/London",
+            "meeting_type": "Solstice Commerce — Scope Walkthrough",
+            "status": "Pending",
+            "deposit_paid": false,
+            "notes": "Walk through MVP milestones and confirm final pricing.",
+            "created_at": "2026-12-16T11:30:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Priya Nair",
+            "client_company": "Solstice Commerce",
+            "client_email": "priya@solsticecommerce.example",
+            "quote_total_usd": 2717,
+            "quote_status": "Sent"
+          },
+          {
+            "booking_id": "BK-2026-003",
+            "quote_id": "QT-2026-003",
+            "client_id": "CLI-004",
+            "calendar_event_id": "demo-event-773b2e",
+            "start_iso": "2026-12-29T16:30:00.000Z",
+            "end_iso": "2026-12-29T17:15:00.000Z",
+            "timezone": "America/Chicago",
+            "meeting_type": "Cinder Analytics — Monthly Architecture Sync",
+            "status": "Confirmed",
+            "deposit_paid": true,
+            "notes": "Review Q1 API throughput metrics and upcoming automation tasks.",
+            "created_at": "2026-12-18T10:05:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Devon Brooks",
+            "client_company": "Cinder Analytics",
+            "client_email": "devon@cinderanalytics.example",
+            "quote_total_usd": 2376,
+            "quote_status": "Approved"
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_get",
+      "request": {
+        "method": "GET",
+        "path": "/api/bookings/BK-2026-002",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "booking": {
+          "booking_id": "BK-2026-002",
+          "quote_id": "QT-2026-005",
+          "client_id": "CLI-005",
+          "calendar_event_id": "demo-event-482c1d",
+          "start_iso": "2026-12-24T14:00:00.000Z",
+          "end_iso": "2026-12-24T14:45:00.000Z",
+          "timezone": "Europe/London",
+          "meeting_type": "Solstice Commerce — Scope Walkthrough",
+          "status": "Pending",
+          "deposit_paid": false,
+          "notes": "Walk through MVP milestones and confirm final pricing.",
+          "created_at": "2026-12-16T11:30:00.000Z",
+          "execution_mode": "demo",
+          "client_name": "Priya Nair",
+          "client_company": "Solstice Commerce",
+          "client_email": "priya@solsticecommerce.example",
+          "quote_total_usd": 2717,
+          "quote_status": "Sent"
+        }
+      }
+    },
+    {
+      "name": "demo_get_lowercase",
+      "request": {
+        "method": "GET",
+        "path": "/api/bookings/bk-2026-003",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "booking": {
+          "booking_id": "BK-2026-003",
+          "quote_id": "QT-2026-003",
+          "client_id": "CLI-004",
+          "calendar_event_id": "demo-event-773b2e",
+          "start_iso": "2026-12-29T16:30:00.000Z",
+          "end_iso": "2026-12-29T17:15:00.000Z",
+          "timezone": "America/Chicago",
+          "meeting_type": "Cinder Analytics — Monthly Architecture Sync",
+          "status": "Confirmed",
+          "deposit_paid": true,
+          "notes": "Review Q1 API throughput metrics and upcoming automation tasks.",
+          "created_at": "2026-12-18T10:05:00.000Z",
+          "execution_mode": "demo",
+          "client_name": "Devon Brooks",
+          "client_company": "Cinder Analytics",
+          "client_email": "devon@cinderanalytics.example",
+          "quote_total_usd": 2376,
+          "quote_status": "Approved"
+        }
+      }
+    },
+    {
+      "name": "demo_get_missing",
+      "request": {
+        "method": "GET",
+        "path": "/api/bookings/BK-2026-999",
+        "body": null
+      },
+      "status": 404,
+      "body": {
+        "ok": false,
+        "error": "Booking \"BK-2026-999\" not found."
+      }
+    },
+    {
+      "name": "demo_get_availability_as_id",
+      "request": {
+        "method": "GET",
+        "path": "/api/bookings/availability",
+        "body": null
+      },
+      "status": 404,
+      "body": {
+        "ok": false,
+        "error": "Booking \"availability\" not found."
+      }
+    },
+    {
+      "name": "demo_availability_guard",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2026-12-22T16:00:00.000Z",
+          "end_iso": "2026-12-22T17:00:00.000Z",
+          "timezone": "UTC"
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "DEMO_MODE_READ_ONLY",
+        "error": "Demo mode is active: server writes and external actions (Sheets, Gmail, Calendar, n8n) are disabled. Use the interactive browser demo instead."
+      }
+    },
+    {
+      "name": "demo_availability_guard_before_validation",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "bogus": true
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "DEMO_MODE_READ_ONLY",
+        "error": "Demo mode is active: server writes and external actions (Sheets, Gmail, Calendar, n8n) are disabled. Use the interactive browser demo instead."
+      },
+      "auth": "key"
+    }
+  ],
+  "live_no_key_configured": [
+    {
+      "name": "live_no_config_list",
+      "request": {
+        "method": "GET",
+        "path": "/api/bookings",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "bookings": [
+          {
+            "booking_id": "BK-2026-001",
+            "quote_id": "QT-2026-001",
+            "client_id": "CLI-001",
+            "calendar_event_id": "demo-event-901a4f",
+            "start_iso": "2026-12-22T17:00:00.000Z",
+            "end_iso": "2026-12-22T18:00:00.000Z",
+            "timezone": "America/Los_Angeles",
+            "meeting_type": "Northstar Logistics — Project Kickoff",
+            "status": "Confirmed",
+            "deposit_paid": true,
+            "notes": "Review n8n credentials and Sheets schema mapping.",
+            "created_at": "2026-12-14T16:10:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
+            "quote_total_usd": 2664.75,
+            "quote_status": "Approved"
+          },
+          {
+            "booking_id": "BK-2026-002",
+            "quote_id": "QT-2026-005",
+            "client_id": "CLI-005",
+            "calendar_event_id": "demo-event-482c1d",
+            "start_iso": "2026-12-24T14:00:00.000Z",
+            "end_iso": "2026-12-24T14:45:00.000Z",
+            "timezone": "Europe/London",
+            "meeting_type": "Solstice Commerce — Scope Walkthrough",
+            "status": "Pending",
+            "deposit_paid": false,
+            "notes": "Walk through MVP milestones and confirm final pricing.",
+            "created_at": "2026-12-16T11:30:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Priya Nair",
+            "client_company": "Solstice Commerce",
+            "client_email": "priya@solsticecommerce.example",
+            "quote_total_usd": 2717,
+            "quote_status": "Sent"
+          },
+          {
+            "booking_id": "BK-2026-003",
+            "quote_id": "QT-2026-003",
+            "client_id": "CLI-004",
+            "calendar_event_id": "demo-event-773b2e",
+            "start_iso": "2026-12-29T16:30:00.000Z",
+            "end_iso": "2026-12-29T17:15:00.000Z",
+            "timezone": "America/Chicago",
+            "meeting_type": "Cinder Analytics — Monthly Architecture Sync",
+            "status": "Confirmed",
+            "deposit_paid": true,
+            "notes": "Review Q1 API throughput metrics and upcoming automation tasks.",
+            "created_at": "2026-12-18T10:05:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Devon Brooks",
+            "client_company": "Cinder Analytics",
+            "client_email": "devon@cinderanalytics.example",
+            "quote_total_usd": 2376,
+            "quote_status": "Approved"
+          }
+        ]
+      }
+    },
+    {
+      "name": "live_no_config_list_wrong_key",
+      "request": {
+        "method": "GET",
+        "path": "/api/bookings",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "bookings": [
+          {
+            "booking_id": "BK-2026-001",
+            "quote_id": "QT-2026-001",
+            "client_id": "CLI-001",
+            "calendar_event_id": "demo-event-901a4f",
+            "start_iso": "2026-12-22T17:00:00.000Z",
+            "end_iso": "2026-12-22T18:00:00.000Z",
+            "timezone": "America/Los_Angeles",
+            "meeting_type": "Northstar Logistics — Project Kickoff",
+            "status": "Confirmed",
+            "deposit_paid": true,
+            "notes": "Review n8n credentials and Sheets schema mapping.",
+            "created_at": "2026-12-14T16:10:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
+            "quote_total_usd": 2664.75,
+            "quote_status": "Approved"
+          },
+          {
+            "booking_id": "BK-2026-002",
+            "quote_id": "QT-2026-005",
+            "client_id": "CLI-005",
+            "calendar_event_id": "demo-event-482c1d",
+            "start_iso": "2026-12-24T14:00:00.000Z",
+            "end_iso": "2026-12-24T14:45:00.000Z",
+            "timezone": "Europe/London",
+            "meeting_type": "Solstice Commerce — Scope Walkthrough",
+            "status": "Pending",
+            "deposit_paid": false,
+            "notes": "Walk through MVP milestones and confirm final pricing.",
+            "created_at": "2026-12-16T11:30:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Priya Nair",
+            "client_company": "Solstice Commerce",
+            "client_email": "priya@solsticecommerce.example",
+            "quote_total_usd": 2717,
+            "quote_status": "Sent"
+          },
+          {
+            "booking_id": "BK-2026-003",
+            "quote_id": "QT-2026-003",
+            "client_id": "CLI-004",
+            "calendar_event_id": "demo-event-773b2e",
+            "start_iso": "2026-12-29T16:30:00.000Z",
+            "end_iso": "2026-12-29T17:15:00.000Z",
+            "timezone": "America/Chicago",
+            "meeting_type": "Cinder Analytics — Monthly Architecture Sync",
+            "status": "Confirmed",
+            "deposit_paid": true,
+            "notes": "Review Q1 API throughput metrics and upcoming automation tasks.",
+            "created_at": "2026-12-18T10:05:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Devon Brooks",
+            "client_company": "Cinder Analytics",
+            "client_email": "devon@cinderanalytics.example",
+            "quote_total_usd": 2376,
+            "quote_status": "Approved"
+          }
+        ]
+      },
+      "auth": "wrong"
+    },
+    {
+      "name": "live_no_config_get",
+      "request": {
+        "method": "GET",
+        "path": "/api/bookings/BK-2026-001",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "booking": {
+          "booking_id": "BK-2026-001",
+          "quote_id": "QT-2026-001",
+          "client_id": "CLI-001",
+          "calendar_event_id": "demo-event-901a4f",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "America/Los_Angeles",
+          "meeting_type": "Northstar Logistics — Project Kickoff",
+          "status": "Confirmed",
+          "deposit_paid": true,
+          "notes": "Review n8n credentials and Sheets schema mapping.",
+          "created_at": "2026-12-14T16:10:00.000Z",
+          "execution_mode": "demo",
+          "client_name": "Elena Rostova",
+          "client_company": "Northstar Logistics",
+          "client_email": "elena@northstarlogistics.example",
+          "quote_total_usd": 2664.75,
+          "quote_status": "Approved"
+        }
+      }
+    },
+    {
+      "name": "live_no_config_availability",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2026-12-22T16:00:00.000Z",
+          "end_iso": "2026-12-22T17:00:00.000Z",
+          "timezone": "UTC"
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "ADMIN_KEY_NOT_CONFIGURED",
+        "error": "Live mode requires ADMIN_API_KEY to be configured on the server. Rejecting request to protect live data."
+      }
+    },
+    {
+      "name": "live_no_config_availability_wrong",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2026-12-22T16:00:00.000Z",
+          "end_iso": "2026-12-22T17:00:00.000Z",
+          "timezone": "UTC"
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "ADMIN_KEY_NOT_CONFIGURED",
+        "error": "Live mode requires ADMIN_API_KEY to be configured on the server. Rejecting request to protect live data."
+      },
+      "auth": "wrong"
+    }
+  ],
+  "live": [
+    {
+      "name": "live_list_no_key",
+      "request": {
+        "method": "GET",
+        "path": "/api/bookings",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "bookings": [
+          {
+            "booking_id": "BK-2026-001",
+            "quote_id": "QT-2026-001",
+            "client_id": "CLI-001",
+            "calendar_event_id": "demo-event-901a4f",
+            "start_iso": "2026-12-22T17:00:00.000Z",
+            "end_iso": "2026-12-22T18:00:00.000Z",
+            "timezone": "America/Los_Angeles",
+            "meeting_type": "Northstar Logistics — Project Kickoff",
+            "status": "Confirmed",
+            "deposit_paid": true,
+            "notes": "Review n8n credentials and Sheets schema mapping.",
+            "created_at": "2026-12-14T16:10:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
+            "quote_total_usd": 2664.75,
+            "quote_status": "Approved"
+          },
+          {
+            "booking_id": "BK-2026-002",
+            "quote_id": "QT-2026-005",
+            "client_id": "CLI-005",
+            "calendar_event_id": "demo-event-482c1d",
+            "start_iso": "2026-12-24T14:00:00.000Z",
+            "end_iso": "2026-12-24T14:45:00.000Z",
+            "timezone": "Europe/London",
+            "meeting_type": "Solstice Commerce — Scope Walkthrough",
+            "status": "Pending",
+            "deposit_paid": false,
+            "notes": "Walk through MVP milestones and confirm final pricing.",
+            "created_at": "2026-12-16T11:30:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Priya Nair",
+            "client_company": "Solstice Commerce",
+            "client_email": "priya@solsticecommerce.example",
+            "quote_total_usd": 2717,
+            "quote_status": "Sent"
+          },
+          {
+            "booking_id": "BK-2026-003",
+            "quote_id": "QT-2026-003",
+            "client_id": "CLI-004",
+            "calendar_event_id": "demo-event-773b2e",
+            "start_iso": "2026-12-29T16:30:00.000Z",
+            "end_iso": "2026-12-29T17:15:00.000Z",
+            "timezone": "America/Chicago",
+            "meeting_type": "Cinder Analytics — Monthly Architecture Sync",
+            "status": "Confirmed",
+            "deposit_paid": true,
+            "notes": "Review Q1 API throughput metrics and upcoming automation tasks.",
+            "created_at": "2026-12-18T10:05:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Devon Brooks",
+            "client_company": "Cinder Analytics",
+            "client_email": "devon@cinderanalytics.example",
+            "quote_total_usd": 2376,
+            "quote_status": "Approved"
+          }
+        ]
+      }
+    },
+    {
+      "name": "live_list_wrong_key",
+      "request": {
+        "method": "GET",
+        "path": "/api/bookings",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "bookings": [
+          {
+            "booking_id": "BK-2026-001",
+            "quote_id": "QT-2026-001",
+            "client_id": "CLI-001",
+            "calendar_event_id": "demo-event-901a4f",
+            "start_iso": "2026-12-22T17:00:00.000Z",
+            "end_iso": "2026-12-22T18:00:00.000Z",
+            "timezone": "America/Los_Angeles",
+            "meeting_type": "Northstar Logistics — Project Kickoff",
+            "status": "Confirmed",
+            "deposit_paid": true,
+            "notes": "Review n8n credentials and Sheets schema mapping.",
+            "created_at": "2026-12-14T16:10:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
+            "quote_total_usd": 2664.75,
+            "quote_status": "Approved"
+          },
+          {
+            "booking_id": "BK-2026-002",
+            "quote_id": "QT-2026-005",
+            "client_id": "CLI-005",
+            "calendar_event_id": "demo-event-482c1d",
+            "start_iso": "2026-12-24T14:00:00.000Z",
+            "end_iso": "2026-12-24T14:45:00.000Z",
+            "timezone": "Europe/London",
+            "meeting_type": "Solstice Commerce — Scope Walkthrough",
+            "status": "Pending",
+            "deposit_paid": false,
+            "notes": "Walk through MVP milestones and confirm final pricing.",
+            "created_at": "2026-12-16T11:30:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Priya Nair",
+            "client_company": "Solstice Commerce",
+            "client_email": "priya@solsticecommerce.example",
+            "quote_total_usd": 2717,
+            "quote_status": "Sent"
+          },
+          {
+            "booking_id": "BK-2026-003",
+            "quote_id": "QT-2026-003",
+            "client_id": "CLI-004",
+            "calendar_event_id": "demo-event-773b2e",
+            "start_iso": "2026-12-29T16:30:00.000Z",
+            "end_iso": "2026-12-29T17:15:00.000Z",
+            "timezone": "America/Chicago",
+            "meeting_type": "Cinder Analytics — Monthly Architecture Sync",
+            "status": "Confirmed",
+            "deposit_paid": true,
+            "notes": "Review Q1 API throughput metrics and upcoming automation tasks.",
+            "created_at": "2026-12-18T10:05:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Devon Brooks",
+            "client_company": "Cinder Analytics",
+            "client_email": "devon@cinderanalytics.example",
+            "quote_total_usd": 2376,
+            "quote_status": "Approved"
+          }
+        ]
+      },
+      "auth": "wrong"
+    },
+    {
+      "name": "live_list_key",
+      "request": {
+        "method": "GET",
+        "path": "/api/bookings",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "bookings": [
+          {
+            "booking_id": "BK-2026-001",
+            "quote_id": "QT-2026-001",
+            "client_id": "CLI-001",
+            "calendar_event_id": "demo-event-901a4f",
+            "start_iso": "2026-12-22T17:00:00.000Z",
+            "end_iso": "2026-12-22T18:00:00.000Z",
+            "timezone": "America/Los_Angeles",
+            "meeting_type": "Northstar Logistics — Project Kickoff",
+            "status": "Confirmed",
+            "deposit_paid": true,
+            "notes": "Review n8n credentials and Sheets schema mapping.",
+            "created_at": "2026-12-14T16:10:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
+            "quote_total_usd": 2664.75,
+            "quote_status": "Approved"
+          },
+          {
+            "booking_id": "BK-2026-002",
+            "quote_id": "QT-2026-005",
+            "client_id": "CLI-005",
+            "calendar_event_id": "demo-event-482c1d",
+            "start_iso": "2026-12-24T14:00:00.000Z",
+            "end_iso": "2026-12-24T14:45:00.000Z",
+            "timezone": "Europe/London",
+            "meeting_type": "Solstice Commerce — Scope Walkthrough",
+            "status": "Pending",
+            "deposit_paid": false,
+            "notes": "Walk through MVP milestones and confirm final pricing.",
+            "created_at": "2026-12-16T11:30:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Priya Nair",
+            "client_company": "Solstice Commerce",
+            "client_email": "priya@solsticecommerce.example",
+            "quote_total_usd": 2717,
+            "quote_status": "Sent"
+          },
+          {
+            "booking_id": "BK-2026-003",
+            "quote_id": "QT-2026-003",
+            "client_id": "CLI-004",
+            "calendar_event_id": "demo-event-773b2e",
+            "start_iso": "2026-12-29T16:30:00.000Z",
+            "end_iso": "2026-12-29T17:15:00.000Z",
+            "timezone": "America/Chicago",
+            "meeting_type": "Cinder Analytics — Monthly Architecture Sync",
+            "status": "Confirmed",
+            "deposit_paid": true,
+            "notes": "Review Q1 API throughput metrics and upcoming automation tasks.",
+            "created_at": "2026-12-18T10:05:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Devon Brooks",
+            "client_company": "Cinder Analytics",
+            "client_email": "devon@cinderanalytics.example",
+            "quote_total_usd": 2376,
+            "quote_status": "Approved"
+          }
+        ]
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_get_key",
+      "request": {
+        "method": "GET",
+        "path": "/api/bookings/bk-2026-001",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "booking": {
+          "booking_id": "BK-2026-001",
+          "quote_id": "QT-2026-001",
+          "client_id": "CLI-001",
+          "calendar_event_id": "demo-event-901a4f",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "America/Los_Angeles",
+          "meeting_type": "Northstar Logistics — Project Kickoff",
+          "status": "Confirmed",
+          "deposit_paid": true,
+          "notes": "Review n8n credentials and Sheets schema mapping.",
+          "created_at": "2026-12-14T16:10:00.000Z",
+          "execution_mode": "demo",
+          "client_name": "Elena Rostova",
+          "client_company": "Northstar Logistics",
+          "client_email": "elena@northstarlogistics.example",
+          "quote_total_usd": 2664.75,
+          "quote_status": "Approved"
+        }
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_get_missing_key",
+      "request": {
+        "method": "GET",
+        "path": "/api/bookings/nope",
+        "body": null
+      },
+      "status": 404,
+      "body": {
+        "ok": false,
+        "error": "Booking \"nope\" not found."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "live_availability_no_key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2026-12-22T16:00:00.000Z",
+          "end_iso": "2026-12-22T17:00:00.000Z",
+          "timezone": "UTC"
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "DEMO_MODE_READ_ONLY",
+        "error": "Demo mode is active: a valid X-Admin-Key is required for live writes and external actions."
+      }
+    },
+    {
+      "name": "live_availability_wrong_key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2026-12-22T16:00:00.000Z",
+          "end_iso": "2026-12-22T17:00:00.000Z",
+          "timezone": "UTC"
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "ADMIN_AUTH_FORBIDDEN",
+        "error": "Invalid administrative access key."
+      },
+      "auth": "wrong"
+    },
+    {
+      "name": "avail_open_before_touching_start",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2026-12-22T16:00:00.000Z",
+          "end_iso": "2026-12-22T17:00:00.000Z",
+          "timezone": "America/Los_Angeles"
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "available": true,
+        "checked_source": "local_bookings",
+        "conflicts": [],
+        "calendar_busy_count": 0,
+        "message": "Slot is open against known bookings (configure GOOGLE_CALENDAR_ID for live Google Calendar check)."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_open_after_touching_end",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2026-12-22T18:00:00.000Z",
+          "end_iso": "2026-12-22T19:00:00.000Z",
+          "timezone": "America/Los_Angeles"
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "available": true,
+        "checked_source": "local_bookings",
+        "conflicts": [],
+        "calendar_busy_count": 0,
+        "message": "Slot is open against known bookings (configure GOOGLE_CALENDAR_ID for live Google Calendar check)."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_exact_overlap",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "America/Los_Angeles"
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "available": false,
+        "checked_source": "local_bookings",
+        "conflicts": [
+          {
+            "booking_id": "BK-2026-001",
+            "quote_id": "QT-2026-001",
+            "client_id": "CLI-001",
+            "calendar_event_id": "demo-event-901a4f",
+            "start_iso": "2026-12-22T17:00:00.000Z",
+            "end_iso": "2026-12-22T18:00:00.000Z",
+            "timezone": "America/Los_Angeles",
+            "meeting_type": "Northstar Logistics — Project Kickoff",
+            "status": "Confirmed",
+            "deposit_paid": true,
+            "notes": "Review n8n credentials and Sheets schema mapping.",
+            "created_at": "2026-12-14T16:10:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
+            "quote_total_usd": 2664.75,
+            "quote_status": "Approved"
+          }
+        ],
+        "calendar_busy_count": 0,
+        "message": "Found 1 local booking overlap(s) in this time window."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_partial_overlap",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2026-12-22T17:59:59.999Z",
+          "end_iso": "2026-12-22T18:30:00.000Z",
+          "timezone": "UTC"
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "available": false,
+        "checked_source": "local_bookings",
+        "conflicts": [
+          {
+            "booking_id": "BK-2026-001",
+            "quote_id": "QT-2026-001",
+            "client_id": "CLI-001",
+            "calendar_event_id": "demo-event-901a4f",
+            "start_iso": "2026-12-22T17:00:00.000Z",
+            "end_iso": "2026-12-22T18:00:00.000Z",
+            "timezone": "America/Los_Angeles",
+            "meeting_type": "Northstar Logistics — Project Kickoff",
+            "status": "Confirmed",
+            "deposit_paid": true,
+            "notes": "Review n8n credentials and Sheets schema mapping.",
+            "created_at": "2026-12-14T16:10:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
+            "quote_total_usd": 2664.75,
+            "quote_status": "Approved"
+          }
+        ],
+        "calendar_busy_count": 0,
+        "message": "Found 1 local booking overlap(s) in this time window."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_inside_pending",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2026-12-24T14:10:00.000Z",
+          "end_iso": "2026-12-24T14:20:00.000Z",
+          "timezone": "Europe/London"
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "available": false,
+        "checked_source": "local_bookings",
+        "conflicts": [
+          {
+            "booking_id": "BK-2026-002",
+            "quote_id": "QT-2026-005",
+            "client_id": "CLI-005",
+            "calendar_event_id": "demo-event-482c1d",
+            "start_iso": "2026-12-24T14:00:00.000Z",
+            "end_iso": "2026-12-24T14:45:00.000Z",
+            "timezone": "Europe/London",
+            "meeting_type": "Solstice Commerce — Scope Walkthrough",
+            "status": "Pending",
+            "deposit_paid": false,
+            "notes": "Walk through MVP milestones and confirm final pricing.",
+            "created_at": "2026-12-16T11:30:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Priya Nair",
+            "client_company": "Solstice Commerce",
+            "client_email": "priya@solsticecommerce.example",
+            "quote_total_usd": 2717,
+            "quote_status": "Sent"
+          }
+        ],
+        "calendar_busy_count": 0,
+        "message": "Found 1 local booking overlap(s) in this time window."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_encompasses_all",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2026-12-22T00:00:00.000Z",
+          "end_iso": "2026-12-30T00:00:00.000Z",
+          "timezone": "UTC"
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "available": false,
+        "checked_source": "local_bookings",
+        "conflicts": [
+          {
+            "booking_id": "BK-2026-001",
+            "quote_id": "QT-2026-001",
+            "client_id": "CLI-001",
+            "calendar_event_id": "demo-event-901a4f",
+            "start_iso": "2026-12-22T17:00:00.000Z",
+            "end_iso": "2026-12-22T18:00:00.000Z",
+            "timezone": "America/Los_Angeles",
+            "meeting_type": "Northstar Logistics — Project Kickoff",
+            "status": "Confirmed",
+            "deposit_paid": true,
+            "notes": "Review n8n credentials and Sheets schema mapping.",
+            "created_at": "2026-12-14T16:10:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
+            "quote_total_usd": 2664.75,
+            "quote_status": "Approved"
+          },
+          {
+            "booking_id": "BK-2026-002",
+            "quote_id": "QT-2026-005",
+            "client_id": "CLI-005",
+            "calendar_event_id": "demo-event-482c1d",
+            "start_iso": "2026-12-24T14:00:00.000Z",
+            "end_iso": "2026-12-24T14:45:00.000Z",
+            "timezone": "Europe/London",
+            "meeting_type": "Solstice Commerce — Scope Walkthrough",
+            "status": "Pending",
+            "deposit_paid": false,
+            "notes": "Walk through MVP milestones and confirm final pricing.",
+            "created_at": "2026-12-16T11:30:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Priya Nair",
+            "client_company": "Solstice Commerce",
+            "client_email": "priya@solsticecommerce.example",
+            "quote_total_usd": 2717,
+            "quote_status": "Sent"
+          },
+          {
+            "booking_id": "BK-2026-003",
+            "quote_id": "QT-2026-003",
+            "client_id": "CLI-004",
+            "calendar_event_id": "demo-event-773b2e",
+            "start_iso": "2026-12-29T16:30:00.000Z",
+            "end_iso": "2026-12-29T17:15:00.000Z",
+            "timezone": "America/Chicago",
+            "meeting_type": "Cinder Analytics — Monthly Architecture Sync",
+            "status": "Confirmed",
+            "deposit_paid": true,
+            "notes": "Review Q1 API throughput metrics and upcoming automation tasks.",
+            "created_at": "2026-12-18T10:05:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Devon Brooks",
+            "client_company": "Cinder Analytics",
+            "client_email": "devon@cinderanalytics.example",
+            "quote_total_usd": 2376,
+            "quote_status": "Approved"
+          }
+        ],
+        "calendar_busy_count": 0,
+        "message": "Found 3 local booking overlap(s) in this time window."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_offset_same_instant",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2026-12-22T22:00:00+05:00",
+          "end_iso": "2026-12-22T23:00:00+05:00",
+          "timezone": "Asia/Karachi"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid ISO datetime"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_offset_open_touching",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2026-12-22T21:00:00+05:00",
+          "end_iso": "2026-12-22T22:00:00+05:00",
+          "timezone": "Asia/Karachi"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid ISO datetime"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_bogus_timezone_accepted",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2027-01-01T10:00:00Z",
+          "end_iso": "2027-01-01T11:00:00Z",
+          "timezone": "Not/AZone"
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "available": true,
+        "checked_source": "local_bookings",
+        "conflicts": [],
+        "calendar_busy_count": 0,
+        "message": "Slot is open against known bookings (configure GOOGLE_CALENDAR_ID for live Google Calendar check)."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_timezone_trimmed",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2027-01-01T10:00:00Z",
+          "end_iso": "2027-01-01T11:00:00Z",
+          "timezone": " UTC "
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "available": true,
+        "checked_source": "local_bookings",
+        "conflicts": [],
+        "calendar_busy_count": 0,
+        "message": "Slot is open against known bookings (configure GOOGLE_CALENDAR_ID for live Google Calendar check)."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_unknown_fields_ignored",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2027-01-01T10:00:00Z",
+          "end_iso": "2027-01-01T11:00:00Z",
+          "timezone": "UTC",
+          "extra": 123
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "available": true,
+        "checked_source": "local_bookings",
+        "conflicts": [],
+        "calendar_busy_count": 0,
+        "message": "Slot is open against known bookings (configure GOOGLE_CALENDAR_ID for live Google Calendar check)."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_equal_range",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2027-01-01T11:00:00Z",
+          "end_iso": "2027-01-01T11:00:00Z",
+          "timezone": "UTC"
+        }
+      },
+      "status": 422,
+      "body": {
+        "ok": false,
+        "error": "End date/time must be strictly after start date/time."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_reverse_range",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2027-01-01T12:00:00Z",
+          "end_iso": "2027-01-01T11:00:00Z",
+          "timezone": "UTC"
+        }
+      },
+      "status": 422,
+      "body": {
+        "ok": false,
+        "error": "End date/time must be strictly after start date/time."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_missing_start",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "end_iso": "2027-01-01T11:00:00Z",
+          "timezone": "UTC"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected string, received undefined"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_missing_end",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2027-01-01T10:00:00Z",
+          "timezone": "UTC"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected string, received undefined"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_missing_timezone",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2027-01-01T10:00:00Z",
+          "end_iso": "2027-01-01T11:00:00Z"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected string, received undefined"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_empty_body",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {}
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected string, received undefined"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_null_start",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": null,
+          "end_iso": "2027-01-01T11:00:00Z",
+          "timezone": "UTC"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected string, received null"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_number_start",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": 123,
+          "end_iso": "2027-01-01T11:00:00Z",
+          "timezone": "UTC"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected string, received number"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_date_only",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2027-01-01",
+          "end_iso": "2027-01-01T11:00:00Z",
+          "timezone": "UTC"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid ISO datetime"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_no_offset",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2027-01-01T10:00:00",
+          "end_iso": "2027-01-01T11:00:00Z",
+          "timezone": "UTC"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid ISO datetime"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_space_separator",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2027-01-01 10:00:00Z",
+          "end_iso": "2027-01-01T11:00:00Z",
+          "timezone": "UTC"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid ISO datetime"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_whitespace_datetime",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": " 2027-01-01T10:00:00Z ",
+          "end_iso": "2027-01-01T11:00:00Z",
+          "timezone": "UTC"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid ISO datetime"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_impossible_date",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2027-02-30T10:00:00Z",
+          "end_iso": "2027-03-01T11:00:00Z",
+          "timezone": "UTC"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid ISO datetime"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_invalid_month",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2027-13-01T10:00:00Z",
+          "end_iso": "2028-01-01T11:00:00Z",
+          "timezone": "UTC"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid ISO datetime"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_lowercase_z",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2027-01-01T10:00:00z",
+          "end_iso": "2027-01-01T11:00:00Z",
+          "timezone": "UTC"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid ISO datetime"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_offset_no_colon",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2027-01-01T15:00:00+0500",
+          "end_iso": "2027-01-01T16:00:00+0500",
+          "timezone": "Asia/Karachi"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid ISO datetime"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_fractional",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2027-01-01T10:00:00.123456Z",
+          "end_iso": "2027-01-01T11:00:00.123456Z",
+          "timezone": "UTC"
+        }
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "available": true,
+        "checked_source": "local_bookings",
+        "conflicts": [],
+        "calendar_busy_count": 0,
+        "message": "Slot is open against known bookings (configure GOOGLE_CALENDAR_ID for live Google Calendar check)."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_timezone_one_char",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2027-01-01T10:00:00Z",
+          "end_iso": "2027-01-01T11:00:00Z",
+          "timezone": "U"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too small: expected string to have >=2 characters"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_timezone_too_long",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2027-01-01T10:00:00Z",
+          "end_iso": "2027-01-01T11:00:00Z",
+          "timezone": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too big: expected string to have <=64 characters"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_timezone_null",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2027-01-01T10:00:00Z",
+          "end_iso": "2027-01-01T11:00:00Z",
+          "timezone": null
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected string, received null"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_timezone_number",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": {
+          "start_iso": "2027-01-01T10:00:00Z",
+          "end_iso": "2027-01-01T11:00:00Z",
+          "timezone": 123
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected string, received number"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_array_body",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": []
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected object, received array"
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_string_body",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": "hello"
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Malformed JSON request body."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_null_body",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": null
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Malformed JSON request body."
+      },
+      "auth": "key"
+    },
+    {
+      "name": "avail_malformed_json",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings/availability",
+        "body": null,
+        "raw_body": "{bad json"
+      },
+      "auth": "key",
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Malformed JSON request body."
+      }
+    }
+  ]
+}

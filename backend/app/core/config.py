@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     google_spreadsheet_id: str | None = Field(
         default=None, alias="GOOGLE_SPREADSHEET_ID"
     )
+    google_calendar_id: str | None = Field(default=None, alias="GOOGLE_CALENDAR_ID")
     google_service_account_json: SecretStr | None = Field(
         default=None, alias="GOOGLE_SERVICE_ACCOUNT_JSON"
     )
@@ -45,17 +46,32 @@ class Settings(BaseSettings):
         )
 
     @property
-    def sheets_configured(self) -> bool:
-        """True when Sheets has a spreadsheet ID and credentials (Node parity)."""
+    def _service_account_configured(self) -> bool:
+        """True when a Google service account is supplied either way."""
         json_credentials = (
             self.google_service_account_json.get_secret_value().strip()
             if self.google_service_account_json
             else ""
         )
-        has_credentials = bool(json_credentials) or bool(
+        return bool(json_credentials) or bool(
             (self.google_service_account_file or "").strip()
         )
-        return bool((self.google_spreadsheet_id or "").strip()) and has_credentials
+
+    @property
+    def sheets_configured(self) -> bool:
+        """True when Sheets has a spreadsheet ID and credentials (Node parity)."""
+        return (
+            bool((self.google_spreadsheet_id or "").strip())
+            and self._service_account_configured
+        )
+
+    @property
+    def calendar_configured(self) -> bool:
+        """True when Calendar has an ID and credentials (Node parity)."""
+        return (
+            bool((self.google_calendar_id or "").strip())
+            and self._service_account_configured
+        )
 
     @property
     def data_mode(self) -> DataMode:

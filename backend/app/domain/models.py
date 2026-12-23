@@ -261,6 +261,25 @@ def quote_record(quote: Quote) -> dict[str, Any]:
     return record
 
 
+def booking_record(booking: Booking) -> dict[str, Any]:
+    """Booking as Node's BookingRecord JSON: same keys, same order."""
+    return {
+        "booking_id": booking.booking_id,
+        "quote_id": booking.quote_id,
+        "client_id": booking.client_id,
+        "calendar_event_id": booking.calendar_event_id,
+        "start_iso": booking.start_iso,
+        "end_iso": booking.end_iso,
+        "timezone": booking.timezone,
+        "meeting_type": booking.meeting_type,
+        "status": booking.status.value,
+        "deposit_paid": booking.deposit_paid,
+        "notes": booking.notes,
+        "created_at": booking.created_at,
+        "execution_mode": booking.execution_mode.value,
+    }
+
+
 def service_record(service: RateCardService) -> dict[str, Any]:
     """Service as Node's RateCardService JSON: same keys, same order."""
     return {

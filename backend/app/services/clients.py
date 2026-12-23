@@ -18,6 +18,7 @@ from app.domain.models import (
     Quote,
     QuoteStatus,
     RateCardService,
+    booking_record,
     client_record,
     json_number,
     quote_record,
@@ -171,19 +172,7 @@ class ClientService:
         """Node enrichBookingFrom fields, appended in Node's order."""
         quote = self._quotes.get(owner_id, booking.quote_id)
         return {
-            "booking_id": booking.booking_id,
-            "quote_id": booking.quote_id,
-            "client_id": booking.client_id,
-            "calendar_event_id": booking.calendar_event_id,
-            "start_iso": booking.start_iso,
-            "end_iso": booking.end_iso,
-            "timezone": booking.timezone,
-            "meeting_type": booking.meeting_type,
-            "status": booking.status.value,
-            "deposit_paid": booking.deposit_paid,
-            "notes": booking.notes,
-            "created_at": booking.created_at,
-            "execution_mode": booking.execution_mode.value,
+            **booking_record(booking),
             "client_name": client.full_name,
             "client_company": client.company,
             "client_email": client.email,
