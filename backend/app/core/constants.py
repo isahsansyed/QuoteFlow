@@ -4,6 +4,7 @@ Anything compared, branched on, or reused lives here exactly once
 (architecture doc §2, rule 4) — never as a hardcoded string elsewhere.
 """
 
+from decimal import Decimal
 from enum import StrEnum
 
 SERVICE_NAME = "QuoteFlow API"
@@ -14,6 +15,12 @@ ADMIN_KEY_HEADER = "x-admin-key"
 # (server/security.ts isLiveModeEnabledByEnv). Anything else — unset,
 # "true", a typo — keeps demo mode enforced.
 LIVE_MODE_VALUES = frozenset({"false", "0", "off"})
+
+# Market-adjustment guardrail defaults, mirroring Node's settings seed
+# (server/store.ts quotes settings). Settings may override per owner;
+# the calculator itself never widens them.
+DEFAULT_MAX_POSITIVE_ADJ_USD = Decimal(10000)
+DEFAULT_MAX_NEGATIVE_ADJ_USD = Decimal(-5000)
 
 
 class DataMode(StrEnum):
