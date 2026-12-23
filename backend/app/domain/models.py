@@ -1,0 +1,194 @@
+"""Core entities as frozen dataclasses, mirroring Node's store records.
+
+Field names match server/store.ts exactly so JSON shapes stay at parity.
+Enriched API fields Node computes per request (client_name, is_expired,
+quotes_count, ...) are not stored and do not live here. Money and
+percentages are Decimal; timestamps stay ISO strings, as in Node.
+"""
+
+from dataclasses import dataclass, field
+from decimal import Decimal
+from enum import StrEnum
+from typing import NewType
+
+OwnerId = NewType("OwnerId", str)
+"""Whose workspace a record belongs to; in every repository signature."""
+
+
+class ClientStatus(StrEnum):
+    """Client lifecycle states (Node: 'Active' | 'Lead')."""
+
+    ACTIVE = "Active"
+    LEAD = "Lead"
+
+
+class QuoteStatus(StrEnum):
+    """Quote pipeline states (Node: 'Draft' | 'Sent' | 'Approved')."""
+
+    DRAFT = "Draft"
+    SENT = "Sent"
+    APPROVED = "Approved"
+
+
+class BookingStatus(StrEnum):
+    """Booking states (Node: 'Confirmed' | 'Pending' | 'Cancelled')."""
+
+    CONFIRMED = "Confirmed"
+    PENDING = "Pending"
+    CANCELLED = "Cancelled"
+
+
+class ExecutionMode(StrEnum):
+    """Whether a record was created in demo or via live n8n."""
+
+    DEMO = "demo"
+    N8N_LIVE = "n8n_live"
+
+
+class ActivityType(StrEnum):
+    """Dashboard activity event kinds (derived in Node, stored here)."""
+
+    CLIENT_ADDED = "client_added"
+    QUOTE_CREATED = "quote_created"
+    QUOTE_SENT = "quote_sent"
+    QUOTE_APPROVED = "quote_approved"
+    BOOKING_CONFIRMED = "booking_confirmed"
+
+
+@dataclass(frozen=True)
+class RateCardService:
+    """One sellable service on the owner's rate card (SRV-xx)."""
+
+    service_id: str
+    service_name: str
+    category: str
+    unit: str
+    base_rate_usd: Decimal
+    min_units: Decimal
+    tax_rate_pct: Decimal
+    default_duration_hrs: Decimal
+    active: bool = True
+
+
+@dataclass(frozen=True)
+class Client:
+    """A client or lead (CLI-xxx)."""
+
+    client_id: str
+    full_name: str
+    company: str
+    email: str
+    phone: str
+    timezone: str
+    preferred_currency: str
+    status: ClientStatus
+    notes: str
+    created_at: str
+
+
+@dataclass(frozen=True)
+class Quote:
+    """A priced quote (QT-YYYY-xxx); totals come from pricing service."""
+
+    quote_id: str
+    created_at: str
+    client_id: str
+    service_id: str
+    units: Decimal
+    discount_pct: Decimal
+    market_adj_usd: Decimal
+    subtotal_usd: Decimal
+    tax_usd: Decimal
+    total_usd: Decimal
+    status: QuoteStatus
+    valid_until: str
+    doc_url: str
+    notes: str
+    execution_mode: ExecutionMode
+    market_notes: str | None = None
+    sent_at: str | None = None
+    approved_at: str | None = None
+
+
+@dataclass(frozen=True)
+class Booking:
+    """A booked meeting against a quote (BK-YYYY-xxx)."""
+
+    booking_id: str
+    quote_id: str
+    client_id: str
+    calendar_event_id: str
+    start_iso: str
+    end_iso: str
+    timezone: str
+    meeting_type: str
+    status: BookingStatus
+    deposit_paid: bool
+    notes: str
+    created_at: str
+    execution_mode: ExecutionMode
+
+
+@dataclass(frozen=True)
+class ActivityEvent:
+    """One dashboard activity entry (Node derives these from records)."""
+
+    id: str
+    type: ActivityType
+    title: str
+    detail: str
+    timestamp: str
+    resource_id: str
+    route: str
+
+
+@dataclass(frozen=True)
+class GeneralSettings:
+    """Portal-wide defaults."""
+
+    app_name: str = "QuoteFlow"
+    default_currency: str = "USD"
+    default_timezone: str = "America/New_York"
+    default_quote_validity_days: int = 30
+    show_tax_breakdown: bool = True
+
+
+@dataclass(frozen=True)
+class QuoteSettings:
+    """Quote defaults and market-adjustment guardrail caps."""
+
+    default_discount_pct: Decimal = Decimal(0)
+    currency_locale: str = "en-US"
+    auto_flag_expired: bool = True
+    max_positive_market_adj_usd: Decimal = Decimal(10000)
+    max_negative_market_adj_usd: Decimal = Decimal(-5000)
+
+
+@dataclass(frozen=True)
+class AiSettings:
+    """Assistant behaviour toggles."""
+
+    assistant_enabled: bool = True
+    persist_session_in_browser: bool = True
+    allow_drawer_shortcut: bool = True
+
+
+@dataclass(frozen=True)
+class SecuritySettings:
+    """Security toggles; env-derived values are overlaid by config later."""
+
+    admin_key_enforced: bool = False
+    rate_limit_max_per_min: int = 120
+    require_email_confirmation: bool = True
+    require_booking_confirmation: bool = True
+    audit_logging_enabled: bool = True
+
+
+@dataclass(frozen=True)
+class PortalSettings:
+    """All owner settings, grouped exactly as Node's PortalSettings."""
+
+    general: GeneralSettings = field(default_factory=GeneralSettings)
+    quotes: QuoteSettings = field(default_factory=QuoteSettings)
+    ai: AiSettings = field(default_factory=AiSettings)
+    security: SecuritySettings = field(default_factory=SecuritySettings)

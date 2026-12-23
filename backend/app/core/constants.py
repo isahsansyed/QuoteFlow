@@ -11,6 +11,11 @@ SERVICE_NAME = "QuoteFlow API"
 API_PREFIX = "/api"
 ADMIN_KEY_HEADER = "x-admin-key"
 
+# Phase 1 has one real workspace plus the public demo workspace;
+# Phase 2 replaces these with the logged-in user's id (doc §5).
+SINGLE_OWNER_ID = "owner"
+DEMO_OWNER_ID = "demo"
+
 # DEMO_MODE values that enable live mode, mirroring Node exactly
 # (server/security.ts isLiveModeEnabledByEnv). Anything else — unset,
 # "true", a typo — keeps demo mode enforced.
