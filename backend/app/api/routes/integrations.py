@@ -1,0 +1,159 @@
+"""Sheets/integrations status + test routes — Node parity.
+
+Status reads are sync (config + last probe state only); sync/test
+are async because probes wait on the network (decision #5).
+"""
+
+from typing import Annotated, Any
+
+from fastapi import APIRouter, Depends, Request
+from fastapi.responses import JSONResponse
+
+from app.api.deps import get_audit, get_integrations, get_store
+from app.core.clock import now_iso
+from app.core.config import Settings, get_settings
+from app.core.constants import DEMO_OWNER_ID, SINGLE_OWNER_ID, DataMode
+from app.core.security import is_live_request, require_live_access
+from app.domain.models import OwnerId
+from app.repositories.file_store import FileStore
+from app.services.audit import AuditLog, AuditStatus
+from app.services.integrations import IntegrationsService
+
+router = APIRouter(tags=["integrations"])
+
+
+def _counts(store: FileStore, owner: str) -> dict[str, int]:
+    """Node currentCounts / seed row_counts."""
+    oid = OwnerId(owner)
+    return {
+        "services": len(store.services.list(oid)),
+        "clients": len(store.clients.list(oid)),
+        "quotes": len(store.quotes.list(oid)),
+        "bookings": len(store.bookings.list(oid)),
+    }
+
+
+@router.get("/sheets/status")
+def sheets_status(
+    request: Request,
+    settings: Annotated[Settings, Depends(get_settings)],
+    store: Annotated[FileStore, Depends(get_store)],
+    integrations: Annotated[IntegrationsService, Depends(get_integrations)],
+) -> dict[str, Any]:
+    """Demo shape for non-live callers; live shape otherwise (Node)."""
+    if not is_live_request(request, settings):
+        return {
+            "ok": True,
+            "data_mode": "demo",
+            "request_mode": "demo",
+            "configured": False,
+            "status": "Demo Mode",
+            "spreadsheet_id_masked": "",
+            "credential_source": "none",
+            "cache_ttl_seconds": 0,
+            "last_synced_at": None,
+            "last_error": None,
+            "row_counts": _counts(store, DEMO_OWNER_ID),
+        }
+    return {
+        "ok": True,
+        "data_mode": settings.data_mode.value,
+        "request_mode": "live",
+        **integrations.sheets_status(settings),
+    }
+
+
+@router.post("/sheets/sync")
+async def sheets_sync(
+    _owner: Annotated[OwnerId, Depends(require_live_access)],
+    settings: Annotated[Settings, Depends(get_settings)],
+    store: Annotated[FileStore, Depends(get_store)],
+    integrations: Annotated[IntegrationsService, Depends(get_integrations)],
+    audit: Annotated[AuditLog, Depends(get_audit)],
+) -> JSONResponse:
+    """Forced sync; 200 ok / 503 not configured / 502 error (Node)."""
+    result = await integrations.sync_sheets(settings, _counts(store, SINGLE_OWNER_ID))
+    audit.record(
+        "sync_google_sheets",
+        "integration",
+        "google_sheets",
+        AuditStatus.SUCCESS if result["ok"] else AuditStatus.ERROR,
+        DataMode.LIVE if result["ok"] else settings.data_mode,
+        result["message"],
+    )
+    code = (
+        200 if result["ok"] else (503 if result["status"] == "Not configured" else 502)
+    )
+    return JSONResponse(
+        status_code=code,
+        content={**result, "data_mode": settings.data_mode.value},
+    )
+
+
+@router.get("/integrations/status")
+def integrations_status(
+    request: Request,
+    settings: Annotated[Settings, Depends(get_settings)],
+    integrations: Annotated[IntegrationsService, Depends(get_integrations)],
+) -> dict[str, Any]:
+    """Demo list + checked_at null; live list + response time (Node)."""
+    if not is_live_request(request, settings):
+        return {
+            "ok": True,
+            "data_mode": "demo",
+            "request_mode": "demo",
+            "integrations": integrations.demo_status_list(),
+            "checked_at": None,
+        }
+    return {
+        "ok": True,
+        "data_mode": settings.data_mode.value,
+        "request_mode": "live",
+        "integrations": integrations.status_list(settings),
+        "checked_at": now_iso(),
+    }
+
+
+@router.post("/integrations/test/{integration_id}")
+async def test_integration(
+    integration_id: str,
+    _owner: Annotated[OwnerId, Depends(require_live_access)],
+    settings: Annotated[Settings, Depends(get_settings)],
+    store: Annotated[FileStore, Depends(get_store)],
+    integrations: Annotated[IntegrationsService, Depends(get_integrations)],
+    audit: Annotated[AuditLog, Depends(get_audit)],
+) -> JSONResponse:
+    """Probe one integration; unsupported ids 400, no audit (Node)."""
+    if integration_id in ("n8n_mcp_client", "n8n_mcp_server"):
+        result = await integrations.test_n8n(settings)
+        mode = DataMode.LIVE
+    elif integration_id == "google_sheets":
+        result = await integrations.test_sheets(
+            settings, _counts(store, SINGLE_OWNER_ID)
+        )
+        mode = DataMode.LIVE if result.status.value == "Connected" else DataMode.DEMO
+    elif integration_id == "google_calendar":
+        result = await integrations.test_calendar(settings)
+        mode = DataMode.LIVE if result.status.value == "Connected" else DataMode.DEMO
+    else:
+        return JSONResponse(
+            status_code=400,
+            content={
+                "ok": False,
+                "error": (
+                    "Direct connection test is not supported for "
+                    f'integration "{integration_id}".'
+                ),
+            },
+        )
+    audit.record(
+        f"test_integration:{integration_id}",
+        "integration",
+        integration_id,
+        AuditStatus.SUCCESS
+        if result.status.value == "Connected"
+        else AuditStatus.ERROR,
+        mode,
+        result.message,
+    )
+    return JSONResponse(content=result.body(integration_id))

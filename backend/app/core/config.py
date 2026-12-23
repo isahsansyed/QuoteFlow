@@ -35,6 +35,17 @@ class Settings(BaseSettings):
     rate_limit_max_requests: str | None = Field(
         default=None, alias="RATE_LIMIT_MAX_REQUESTS"
     )
+    # Integration config detection only (names mirror Node env reads);
+    # values are secrets/identifiers and are never returned raw.
+    n8n_webhook_url: SecretStr | None = Field(default=None, alias="N8N_WEBHOOK_URL")
+    n8n_api_key: SecretStr | None = Field(default=None, alias="N8N_API_KEY")
+    google_proposal_template_id: str | None = Field(
+        default=None, alias="GOOGLE_PROPOSAL_TEMPLATE_ID"
+    )
+    tavily_api_key: SecretStr | None = Field(default=None, alias="TAVILY_API_KEY")
+    gemini_api_key: SecretStr | None = Field(default=None, alias="GEMINI_API_KEY")
+    sheets_cache_ttl_ms: str | None = Field(default=None, alias="SHEETS_CACHE_TTL_MS")
+    app_env: str | None = Field(default=None, alias="APP_ENV")
 
     @property
     def live_mode_enabled_by_env(self) -> bool:
@@ -75,6 +86,62 @@ class Settings(BaseSettings):
             bool((self.google_calendar_id or "").strip())
             and self._service_account_configured
         )
+
+    @property
+    def service_account_configured(self) -> bool:
+        """True when a Google service account env var is set (Node)."""
+        return self._service_account_configured
+
+    @property
+    def credential_source(self) -> str:
+        """Which env var supplied Google credentials (Node getSheetsStatus)."""
+        if (
+            self.google_service_account_json
+            and self.google_service_account_json.get_secret_value().strip()
+        ):
+            return "GOOGLE_SERVICE_ACCOUNT_JSON"
+        if (self.google_service_account_file or "").strip():
+            return "GOOGLE_SERVICE_ACCOUNT_FILE"
+        return "none"
+
+    @property
+    def n8n_configured(self) -> bool:
+        """True when N8N_WEBHOOK_URL is non-blank (Node getN8nWebhookUrl)."""
+        return bool(
+            self.n8n_webhook_url and self.n8n_webhook_url.get_secret_value().strip()
+        )
+
+    @property
+    def docs_configured(self) -> bool:
+        """Proposal template + service account (Node getIntegrationsStatusList)."""
+        return bool((self.google_proposal_template_id or "").strip()) and (
+            self._service_account_configured
+        )
+
+    @property
+    def tavily_direct_configured(self) -> bool:
+        """True when TAVILY_API_KEY is set directly (Node)."""
+        return bool(
+            self.tavily_api_key and self.tavily_api_key.get_secret_value().strip()
+        )
+
+    @property
+    def gemini_direct_configured(self) -> bool:
+        """True when GEMINI_API_KEY is set directly (Node)."""
+        return bool(
+            self.gemini_api_key and self.gemini_api_key.get_secret_value().strip()
+        )
+
+    @property
+    def sheets_cache_ttl(self) -> int:
+        """Node getCacheTtlMs: env 5s..600s honoured, else 90s."""
+        try:
+            value = float((self.sheets_cache_ttl_ms or "").strip())
+        except ValueError:
+            return 90_000
+        if 5_000 <= value <= 600_000:
+            return round(value)
+        return 90_000
 
     @property
     def rate_limit_max_per_min(self) -> int | float:

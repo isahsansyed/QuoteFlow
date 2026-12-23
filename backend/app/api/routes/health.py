@@ -8,10 +8,12 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Request
 
+from app.api.deps import get_integrations
 from app.core.clock import now_iso
 from app.core.config import Settings, get_settings
-from app.core.constants import SERVICE_NAME, DataMode, IntegrationStatus
+from app.core.constants import SERVICE_NAME, DataMode
 from app.core.security import is_live_request
+from app.services.integrations import IntegrationsService
 
 router = APIRouter(tags=["health"])
 
@@ -20,6 +22,7 @@ router = APIRouter(tags=["health"])
 def health(
     request: Request,
     settings: Annotated[Settings, Depends(get_settings)],
+    integrations: Annotated[IntegrationsService, Depends(get_integrations)],
 ) -> dict[str, Any]:
     """Report service, data/request mode, and demo/live flags."""
     live = is_live_request(request, settings)
@@ -36,14 +39,10 @@ def health(
         "timestamp": now_iso(),
     }
     if live:
-        # Node adds Sheets fields for live requests only. No probe has
-        # run in this skeleton, so status stays truthful: unprobed is
-        # "Checking…", unconfigured is "Not configured" — never faked.
-        body["sheets_configured"] = settings.sheets_configured
-        body["sheets_status"] = (
-            IntegrationStatus.CHECKING
-            if settings.sheets_configured
-            else IntegrationStatus.NOT_CONFIGURED
-        )
-        body["last_sheets_synced_at"] = None
+        # Node adds Sheets fields for live requests only, from the
+        # same probe state as /sheets/status — never faked Connected.
+        sheets = integrations.sheets_status(settings)
+        body["sheets_configured"] = sheets["configured"]
+        body["sheets_status"] = sheets["status"]
+        body["last_sheets_synced_at"] = sheets["last_synced_at"]
     return body

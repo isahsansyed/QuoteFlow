@@ -1,0 +1,1590 @@
+{
+  "demo": [
+    {
+      "name": "sheets_status",
+      "auth": "none",
+      "request": {
+        "method": "GET",
+        "path": "/api/sheets/status"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "demo",
+        "configured": false,
+        "status": "Demo Mode",
+        "spreadsheet_id_masked": "",
+        "credential_source": "none",
+        "cache_ttl_seconds": 0,
+        "last_synced_at": null,
+        "last_error": null,
+        "row_counts": {
+          "services": 6,
+          "clients": 5,
+          "quotes": 6,
+          "bookings": 3
+        }
+      }
+    },
+    {
+      "name": "sheets_status_key",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/sheets/status"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "demo",
+        "configured": false,
+        "status": "Demo Mode",
+        "spreadsheet_id_masked": "",
+        "credential_source": "none",
+        "cache_ttl_seconds": 0,
+        "last_synced_at": null,
+        "last_error": null,
+        "row_counts": {
+          "services": 6,
+          "clients": 5,
+          "quotes": 6,
+          "bookings": 3
+        }
+      }
+    },
+    {
+      "name": "integrations_status",
+      "auth": "none",
+      "request": {
+        "method": "GET",
+        "path": "/api/integrations/status"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "demo",
+        "integrations": [
+          {
+            "id": "google_sheets",
+            "name": "Google Sheets",
+            "description": "Rate card, clients, quotes, and bookings records.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": true,
+            "configured": false
+          },
+          {
+            "id": "n8n_mcp_client",
+            "name": "n8n",
+            "description": "Workflow automation for quote, email, and calendar actions.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": true,
+            "configured": false
+          },
+          {
+            "id": "gmail",
+            "name": "Gmail",
+            "description": "Proposal email delivery after your confirmation.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": false,
+            "configured": false
+          },
+          {
+            "id": "google_calendar",
+            "name": "Google Calendar",
+            "description": "Kickoff call availability and event scheduling.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": true,
+            "configured": false
+          },
+          {
+            "id": "gemini",
+            "name": "AI provider",
+            "description": "AI model behind the assistant and automations.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": false,
+            "configured": false
+          },
+          {
+            "id": "google_docs",
+            "name": "Google Docs",
+            "description": "Template-based proposal document generation.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": false,
+            "configured": false
+          },
+          {
+            "id": "tavily",
+            "name": "Tavily Market Research",
+            "description": "Market rate benchmarking for pricing adjustments.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": false,
+            "configured": false
+          }
+        ],
+        "checked_at": null
+      }
+    },
+    {
+      "name": "integrations_status_key",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/integrations/status"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "demo",
+        "integrations": [
+          {
+            "id": "google_sheets",
+            "name": "Google Sheets",
+            "description": "Rate card, clients, quotes, and bookings records.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": true,
+            "configured": false
+          },
+          {
+            "id": "n8n_mcp_client",
+            "name": "n8n",
+            "description": "Workflow automation for quote, email, and calendar actions.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": true,
+            "configured": false
+          },
+          {
+            "id": "gmail",
+            "name": "Gmail",
+            "description": "Proposal email delivery after your confirmation.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": false,
+            "configured": false
+          },
+          {
+            "id": "google_calendar",
+            "name": "Google Calendar",
+            "description": "Kickoff call availability and event scheduling.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": true,
+            "configured": false
+          },
+          {
+            "id": "gemini",
+            "name": "AI provider",
+            "description": "AI model behind the assistant and automations.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": false,
+            "configured": false
+          },
+          {
+            "id": "google_docs",
+            "name": "Google Docs",
+            "description": "Template-based proposal document generation.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": false,
+            "configured": false
+          },
+          {
+            "id": "tavily",
+            "name": "Tavily Market Research",
+            "description": "Market rate benchmarking for pricing adjustments.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": false,
+            "configured": false
+          }
+        ],
+        "checked_at": null
+      }
+    },
+    {
+      "name": "sheets_sync_guard",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/sheets/sync",
+        "body": {}
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "DEMO_MODE_READ_ONLY",
+        "error": "Demo mode is active: server writes and external actions (Sheets, Gmail, Calendar, n8n) are disabled. Use the interactive browser demo instead."
+      }
+    },
+    {
+      "name": "test_sheets_guard",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/integrations/test/google_sheets",
+        "body": {}
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "DEMO_MODE_READ_ONLY",
+        "error": "Demo mode is active: server writes and external actions (Sheets, Gmail, Calendar, n8n) are disabled. Use the interactive browser demo instead."
+      }
+    },
+    {
+      "name": "test_n8n_guard",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/integrations/test/n8n_mcp_client",
+        "body": {}
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "DEMO_MODE_READ_ONLY",
+        "error": "Demo mode is active: server writes and external actions (Sheets, Gmail, Calendar, n8n) are disabled. Use the interactive browser demo instead."
+      }
+    },
+    {
+      "name": "test_unknown_guard",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/integrations/test/bogus",
+        "body": {}
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "DEMO_MODE_READ_ONLY",
+        "error": "Demo mode is active: server writes and external actions (Sheets, Gmail, Calendar, n8n) are disabled. Use the interactive browser demo instead."
+      }
+    }
+  ],
+  "live_no_key_configured": [
+    {
+      "name": "sheets_status",
+      "auth": "none",
+      "request": {
+        "method": "GET",
+        "path": "/api/sheets/status"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "demo",
+        "configured": false,
+        "status": "Demo Mode",
+        "spreadsheet_id_masked": "",
+        "credential_source": "none",
+        "cache_ttl_seconds": 0,
+        "last_synced_at": null,
+        "last_error": null,
+        "row_counts": {
+          "services": 6,
+          "clients": 5,
+          "quotes": 6,
+          "bookings": 3
+        }
+      }
+    },
+    {
+      "name": "integrations_status",
+      "auth": "none",
+      "request": {
+        "method": "GET",
+        "path": "/api/integrations/status"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "demo",
+        "integrations": [
+          {
+            "id": "google_sheets",
+            "name": "Google Sheets",
+            "description": "Rate card, clients, quotes, and bookings records.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": true,
+            "configured": false
+          },
+          {
+            "id": "n8n_mcp_client",
+            "name": "n8n",
+            "description": "Workflow automation for quote, email, and calendar actions.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": true,
+            "configured": false
+          },
+          {
+            "id": "gmail",
+            "name": "Gmail",
+            "description": "Proposal email delivery after your confirmation.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": false,
+            "configured": false
+          },
+          {
+            "id": "google_calendar",
+            "name": "Google Calendar",
+            "description": "Kickoff call availability and event scheduling.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": true,
+            "configured": false
+          },
+          {
+            "id": "gemini",
+            "name": "AI provider",
+            "description": "AI model behind the assistant and automations.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": false,
+            "configured": false
+          },
+          {
+            "id": "google_docs",
+            "name": "Google Docs",
+            "description": "Template-based proposal document generation.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": false,
+            "configured": false
+          },
+          {
+            "id": "tavily",
+            "name": "Tavily Market Research",
+            "description": "Market rate benchmarking for pricing adjustments.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": false,
+            "configured": false
+          }
+        ],
+        "checked_at": null
+      }
+    },
+    {
+      "name": "sheets_sync_guard",
+      "auth": "none",
+      "request": {
+        "method": "POST",
+        "path": "/api/sheets/sync",
+        "body": {}
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "ADMIN_KEY_NOT_CONFIGURED",
+        "error": "Live mode requires ADMIN_API_KEY to be configured on the server. Rejecting request to protect live data."
+      }
+    },
+    {
+      "name": "test_sheets_guard",
+      "auth": "none",
+      "request": {
+        "method": "POST",
+        "path": "/api/integrations/test/google_sheets",
+        "body": {}
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "ADMIN_KEY_NOT_CONFIGURED",
+        "error": "Live mode requires ADMIN_API_KEY to be configured on the server. Rejecting request to protect live data."
+      }
+    }
+  ],
+  "live": [
+    {
+      "name": "sheets_status_none",
+      "auth": "none",
+      "request": {
+        "method": "GET",
+        "path": "/api/sheets/status"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "demo",
+        "configured": false,
+        "status": "Demo Mode",
+        "spreadsheet_id_masked": "",
+        "credential_source": "none",
+        "cache_ttl_seconds": 0,
+        "last_synced_at": null,
+        "last_error": null,
+        "row_counts": {
+          "services": 6,
+          "clients": 5,
+          "quotes": 6,
+          "bookings": 3
+        }
+      }
+    },
+    {
+      "name": "sheets_status_wrong",
+      "auth": "wrong",
+      "request": {
+        "method": "GET",
+        "path": "/api/sheets/status"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "demo",
+        "configured": false,
+        "status": "Demo Mode",
+        "spreadsheet_id_masked": "",
+        "credential_source": "none",
+        "cache_ttl_seconds": 0,
+        "last_synced_at": null,
+        "last_error": null,
+        "row_counts": {
+          "services": 6,
+          "clients": 5,
+          "quotes": 6,
+          "bookings": 3
+        }
+      }
+    },
+    {
+      "name": "sheets_status_key",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/sheets/status"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "live",
+        "configured": false,
+        "status": "Not configured",
+        "spreadsheet_id_masked": "Not configured",
+        "last_synced_at": null,
+        "last_checked_at": null,
+        "cache_ttl_ms": 90000,
+        "tab_headers": {},
+        "credential_source": "none"
+      }
+    },
+    {
+      "name": "integrations_status_none",
+      "auth": "none",
+      "request": {
+        "method": "GET",
+        "path": "/api/integrations/status"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "demo",
+        "integrations": [
+          {
+            "id": "google_sheets",
+            "name": "Google Sheets",
+            "description": "Rate card, clients, quotes, and bookings records.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": true,
+            "configured": false
+          },
+          {
+            "id": "n8n_mcp_client",
+            "name": "n8n",
+            "description": "Workflow automation for quote, email, and calendar actions.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": true,
+            "configured": false
+          },
+          {
+            "id": "gmail",
+            "name": "Gmail",
+            "description": "Proposal email delivery after your confirmation.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": false,
+            "configured": false
+          },
+          {
+            "id": "google_calendar",
+            "name": "Google Calendar",
+            "description": "Kickoff call availability and event scheduling.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": true,
+            "configured": false
+          },
+          {
+            "id": "gemini",
+            "name": "AI provider",
+            "description": "AI model behind the assistant and automations.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": false,
+            "configured": false
+          },
+          {
+            "id": "google_docs",
+            "name": "Google Docs",
+            "description": "Template-based proposal document generation.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": false,
+            "configured": false
+          },
+          {
+            "id": "tavily",
+            "name": "Tavily Market Research",
+            "description": "Market rate benchmarking for pricing adjustments.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": false,
+            "configured": false
+          }
+        ],
+        "checked_at": null
+      }
+    },
+    {
+      "name": "integrations_status_wrong",
+      "auth": "wrong",
+      "request": {
+        "method": "GET",
+        "path": "/api/integrations/status"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "demo",
+        "integrations": [
+          {
+            "id": "google_sheets",
+            "name": "Google Sheets",
+            "description": "Rate card, clients, quotes, and bookings records.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": true,
+            "configured": false
+          },
+          {
+            "id": "n8n_mcp_client",
+            "name": "n8n",
+            "description": "Workflow automation for quote, email, and calendar actions.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": true,
+            "configured": false
+          },
+          {
+            "id": "gmail",
+            "name": "Gmail",
+            "description": "Proposal email delivery after your confirmation.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": false,
+            "configured": false
+          },
+          {
+            "id": "google_calendar",
+            "name": "Google Calendar",
+            "description": "Kickoff call availability and event scheduling.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": true,
+            "configured": false
+          },
+          {
+            "id": "gemini",
+            "name": "AI provider",
+            "description": "AI model behind the assistant and automations.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": false,
+            "configured": false
+          },
+          {
+            "id": "google_docs",
+            "name": "Google Docs",
+            "description": "Template-based proposal document generation.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": false,
+            "configured": false
+          },
+          {
+            "id": "tavily",
+            "name": "Tavily Market Research",
+            "description": "Market rate benchmarking for pricing adjustments.",
+            "status": "Demo Mode",
+            "last_checked_at": null,
+            "config_summary": "Simulated in demo — no live connection is checked or called.",
+            "supports_test": false,
+            "configured": false
+          }
+        ],
+        "checked_at": null
+      }
+    },
+    {
+      "name": "integrations_status_key",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/integrations/status"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "live",
+        "integrations": [
+          {
+            "id": "google_sheets",
+            "name": "Google Sheets",
+            "description": "Rate card, clients, quotes, and bookings records.",
+            "status": "Not configured",
+            "last_checked_at": null,
+            "config_summary": "Set GOOGLE_SPREADSHEET_ID and the Google service account in server environment variables.",
+            "supports_test": true,
+            "configured": false
+          },
+          {
+            "id": "n8n_mcp_client",
+            "name": "n8n",
+            "description": "Workflow automation for quote, email, and calendar actions.",
+            "status": "Not configured",
+            "last_checked_at": null,
+            "config_summary": "N8N_WEBHOOK_URL missing in server environment",
+            "supports_test": true,
+            "configured": false
+          },
+          {
+            "id": "gmail",
+            "name": "Gmail",
+            "description": "Proposal email delivery after your confirmation.",
+            "status": "Not configured",
+            "last_checked_at": null,
+            "config_summary": "Connect n8n to enable proposal email delivery.",
+            "supports_test": false,
+            "configured": false
+          },
+          {
+            "id": "google_calendar",
+            "name": "Google Calendar",
+            "description": "Kickoff call availability and event scheduling.",
+            "status": "Not configured",
+            "last_checked_at": null,
+            "config_summary": "Connect Google Calendar or n8n to create calendar events.",
+            "supports_test": true,
+            "configured": false
+          },
+          {
+            "id": "gemini",
+            "name": "AI provider",
+            "description": "AI model behind the assistant and automations.",
+            "status": "Not configured",
+            "last_checked_at": null,
+            "config_summary": "Connect the AI provider or n8n to use the assistant.",
+            "supports_test": false,
+            "configured": false
+          },
+          {
+            "id": "google_docs",
+            "name": "Google Docs",
+            "description": "Template-based proposal document generation.",
+            "status": "Not configured",
+            "last_checked_at": null,
+            "config_summary": "Set GOOGLE_PROPOSAL_TEMPLATE_ID and the Google service account in server environment variables.",
+            "supports_test": false,
+            "configured": false
+          },
+          {
+            "id": "tavily",
+            "name": "Tavily Market Research",
+            "description": "Market rate benchmarking for pricing adjustments.",
+            "status": "Not configured",
+            "last_checked_at": null,
+            "config_summary": "Connect Tavily Market Research or n8n to run market research.",
+            "supports_test": false,
+            "configured": false
+          }
+        ],
+        "checked_at": "<iso>"
+      }
+    },
+    {
+      "name": "sheets_sync_none",
+      "auth": "none",
+      "request": {
+        "method": "POST",
+        "path": "/api/sheets/sync",
+        "body": {}
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "DEMO_MODE_READ_ONLY",
+        "error": "Demo mode is active: a valid X-Admin-Key is required for live writes and external actions."
+      }
+    },
+    {
+      "name": "sheets_sync_wrong",
+      "auth": "wrong",
+      "request": {
+        "method": "POST",
+        "path": "/api/sheets/sync",
+        "body": {}
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "ADMIN_AUTH_FORBIDDEN",
+        "error": "Invalid administrative access key."
+      }
+    },
+    {
+      "name": "sheets_sync_key",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/sheets/sync",
+        "body": {}
+      },
+      "status": 503,
+      "body": {
+        "ok": false,
+        "status": "Not configured",
+        "from_cache": false,
+        "last_synced_at": null,
+        "counts": {
+          "services": 6,
+          "clients": 5,
+          "quotes": 6,
+          "bookings": 3
+        },
+        "tabs_synced": [],
+        "error": "Google Sheets is not configured. Set GOOGLE_SPREADSHEET_ID and GOOGLE_SERVICE_ACCOUNT_JSON (or GOOGLE_SERVICE_ACCOUNT_FILE).",
+        "message": "Google Sheets is not configured. Set GOOGLE_SPREADSHEET_ID and GOOGLE_SERVICE_ACCOUNT_JSON (or GOOGLE_SERVICE_ACCOUNT_FILE).",
+        "data_mode": "demo"
+      }
+    },
+    {
+      "name": "sheets_status_after_sync",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/sheets/status"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "live",
+        "configured": false,
+        "status": "Not configured",
+        "spreadsheet_id_masked": "Not configured",
+        "last_synced_at": null,
+        "last_checked_at": null,
+        "cache_ttl_ms": 90000,
+        "tab_headers": {},
+        "credential_source": "none"
+      }
+    },
+    {
+      "name": "integrations_status_after_sync",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/integrations/status"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "live",
+        "integrations": [
+          {
+            "id": "google_sheets",
+            "name": "Google Sheets",
+            "description": "Rate card, clients, quotes, and bookings records.",
+            "status": "Not configured",
+            "last_checked_at": null,
+            "config_summary": "Set GOOGLE_SPREADSHEET_ID and the Google service account in server environment variables.",
+            "supports_test": true,
+            "configured": false
+          },
+          {
+            "id": "n8n_mcp_client",
+            "name": "n8n",
+            "description": "Workflow automation for quote, email, and calendar actions.",
+            "status": "Not configured",
+            "last_checked_at": null,
+            "config_summary": "N8N_WEBHOOK_URL missing in server environment",
+            "supports_test": true,
+            "configured": false
+          },
+          {
+            "id": "gmail",
+            "name": "Gmail",
+            "description": "Proposal email delivery after your confirmation.",
+            "status": "Not configured",
+            "last_checked_at": null,
+            "config_summary": "Connect n8n to enable proposal email delivery.",
+            "supports_test": false,
+            "configured": false
+          },
+          {
+            "id": "google_calendar",
+            "name": "Google Calendar",
+            "description": "Kickoff call availability and event scheduling.",
+            "status": "Not configured",
+            "last_checked_at": null,
+            "config_summary": "Connect Google Calendar or n8n to create calendar events.",
+            "supports_test": true,
+            "configured": false
+          },
+          {
+            "id": "gemini",
+            "name": "AI provider",
+            "description": "AI model behind the assistant and automations.",
+            "status": "Not configured",
+            "last_checked_at": null,
+            "config_summary": "Connect the AI provider or n8n to use the assistant.",
+            "supports_test": false,
+            "configured": false
+          },
+          {
+            "id": "google_docs",
+            "name": "Google Docs",
+            "description": "Template-based proposal document generation.",
+            "status": "Not configured",
+            "last_checked_at": null,
+            "config_summary": "Set GOOGLE_PROPOSAL_TEMPLATE_ID and the Google service account in server environment variables.",
+            "supports_test": false,
+            "configured": false
+          },
+          {
+            "id": "tavily",
+            "name": "Tavily Market Research",
+            "description": "Market rate benchmarking for pricing adjustments.",
+            "status": "Not configured",
+            "last_checked_at": null,
+            "config_summary": "Connect Tavily Market Research or n8n to run market research.",
+            "supports_test": false,
+            "configured": false
+          }
+        ],
+        "checked_at": "<iso>"
+      }
+    },
+    {
+      "name": "test_google_sheets",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/integrations/test/google_sheets",
+        "body": {}
+      },
+      "status": 200,
+      "body": {
+        "ok": false,
+        "integration_id": "google_sheets",
+        "status": "Not configured",
+        "checked_at": "<iso>",
+        "last_synced_at": null,
+        "message": "Google Sheets is not configured. Set GOOGLE_SPREADSHEET_ID and GOOGLE_SERVICE_ACCOUNT_JSON (or GOOGLE_SERVICE_ACCOUNT_FILE)."
+      }
+    },
+    {
+      "name": "test_google_calendar",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/integrations/test/google_calendar",
+        "body": {}
+      },
+      "status": 200,
+      "body": {
+        "ok": false,
+        "integration_id": "google_calendar",
+        "status": "Not configured",
+        "checked_at": "<iso>",
+        "message": "Google Calendar direct check is not configured. Add GOOGLE_SERVICE_ACCOUNT_JSON (or GOOGLE_SERVICE_ACCOUNT_FILE) and GOOGLE_CALENDAR_ID in Secrets."
+      }
+    },
+    {
+      "name": "test_n8n_client",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/integrations/test/n8n_mcp_client",
+        "body": {}
+      },
+      "status": 200,
+      "body": {
+        "ok": false,
+        "integration_id": "n8n_mcp_client",
+        "status": "Not configured",
+        "checked_at": "<iso>",
+        "message": "n8n is not configured. Set N8N_WEBHOOK_URL in server environment variables."
+      }
+    },
+    {
+      "name": "test_n8n_server",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/integrations/test/n8n_mcp_server",
+        "body": {}
+      },
+      "status": 200,
+      "body": {
+        "ok": false,
+        "integration_id": "n8n_mcp_server",
+        "status": "Not configured",
+        "checked_at": "<iso>",
+        "message": "n8n is not configured. Set N8N_WEBHOOK_URL in server environment variables."
+      }
+    },
+    {
+      "name": "test_gmail_unsupported",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/integrations/test/gmail",
+        "body": {}
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Direct connection test is not supported for integration \"gmail\"."
+      }
+    },
+    {
+      "name": "test_bogus",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/integrations/test/bogus",
+        "body": {}
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Direct connection test is not supported for integration \"bogus\"."
+      }
+    },
+    {
+      "name": "test_uppercase",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/integrations/test/GOOGLE_SHEETS",
+        "body": {}
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Direct connection test is not supported for integration \"GOOGLE_SHEETS\"."
+      }
+    },
+    {
+      "name": "integrations_status_final",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/integrations/status"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "request_mode": "live",
+        "integrations": [
+          {
+            "id": "google_sheets",
+            "name": "Google Sheets",
+            "description": "Rate card, clients, quotes, and bookings records.",
+            "status": "Not configured",
+            "last_checked_at": null,
+            "config_summary": "Set GOOGLE_SPREADSHEET_ID and the Google service account in server environment variables.",
+            "supports_test": true,
+            "configured": false
+          },
+          {
+            "id": "n8n_mcp_client",
+            "name": "n8n",
+            "description": "Workflow automation for quote, email, and calendar actions.",
+            "status": "Not configured",
+            "last_checked_at": null,
+            "config_summary": "N8N_WEBHOOK_URL missing in server environment",
+            "supports_test": true,
+            "configured": false
+          },
+          {
+            "id": "gmail",
+            "name": "Gmail",
+            "description": "Proposal email delivery after your confirmation.",
+            "status": "Not configured",
+            "last_checked_at": null,
+            "config_summary": "Connect n8n to enable proposal email delivery.",
+            "supports_test": false,
+            "configured": false
+          },
+          {
+            "id": "google_calendar",
+            "name": "Google Calendar",
+            "description": "Kickoff call availability and event scheduling.",
+            "status": "Not configured",
+            "last_checked_at": null,
+            "config_summary": "Connect Google Calendar or n8n to create calendar events.",
+            "supports_test": true,
+            "configured": false
+          },
+          {
+            "id": "gemini",
+            "name": "AI provider",
+            "description": "AI model behind the assistant and automations.",
+            "status": "Not configured",
+            "last_checked_at": null,
+            "config_summary": "Connect the AI provider or n8n to use the assistant.",
+            "supports_test": false,
+            "configured": false
+          },
+          {
+            "id": "google_docs",
+            "name": "Google Docs",
+            "description": "Template-based proposal document generation.",
+            "status": "Not configured",
+            "last_checked_at": null,
+            "config_summary": "Set GOOGLE_PROPOSAL_TEMPLATE_ID and the Google service account in server environment variables.",
+            "supports_test": false,
+            "configured": false
+          },
+          {
+            "id": "tavily",
+            "name": "Tavily Market Research",
+            "description": "Market rate benchmarking for pricing adjustments.",
+            "status": "Not configured",
+            "last_checked_at": null,
+            "config_summary": "Connect Tavily Market Research or n8n to run market research.",
+            "supports_test": false,
+            "configured": false
+          }
+        ],
+        "checked_at": "<iso>"
+      }
+    },
+    {
+      "name": "audit_logs",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/audit-logs"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "logs": [
+          {
+            "id": "<audit-id>",
+            "timestamp": "<iso>",
+            "action": "test_integration:n8n_mcp_server",
+            "resource_type": "integration",
+            "resource_id": "n8n_mcp_server",
+            "status": "error",
+            "mode": "live",
+            "summary": "n8n is not configured. Set N8N_WEBHOOK_URL in server environment variables."
+          },
+          {
+            "id": "<audit-id>",
+            "timestamp": "<iso>",
+            "action": "test_integration:n8n_mcp_client",
+            "resource_type": "integration",
+            "resource_id": "n8n_mcp_client",
+            "status": "error",
+            "mode": "live",
+            "summary": "n8n is not configured. Set N8N_WEBHOOK_URL in server environment variables."
+          },
+          {
+            "id": "<audit-id>",
+            "timestamp": "<iso>",
+            "action": "test_integration:google_calendar",
+            "resource_type": "integration",
+            "resource_id": "google_calendar",
+            "status": "error",
+            "mode": "demo",
+            "summary": "Google Calendar direct check is not configured. Add GOOGLE_SERVICE_ACCOUNT_JSON (or GOOGLE_SERVICE_ACCOUNT_FILE) and GOOGLE_CALENDAR_ID in Secrets."
+          },
+          {
+            "id": "<audit-id>",
+            "timestamp": "<iso>",
+            "action": "test_integration:google_sheets",
+            "resource_type": "integration",
+            "resource_id": "google_sheets",
+            "status": "error",
+            "mode": "demo",
+            "summary": "Google Sheets is not configured. Set GOOGLE_SPREADSHEET_ID and GOOGLE_SERVICE_ACCOUNT_JSON (or GOOGLE_SERVICE_ACCOUNT_FILE)."
+          },
+          {
+            "id": "<audit-id>",
+            "timestamp": "<iso>",
+            "action": "sync_google_sheets",
+            "resource_type": "integration",
+            "resource_id": "google_sheets",
+            "status": "error",
+            "mode": "demo",
+            "summary": "Google Sheets is not configured. Set GOOGLE_SPREADSHEET_ID and GOOGLE_SERVICE_ACCOUNT_JSON (or GOOGLE_SERVICE_ACCOUNT_FILE)."
+          },
+          {
+            "id": "<audit-id>",
+            "timestamp": "<iso>",
+            "action": "POST /sheets/sync",
+            "resource_type": "auth",
+            "resource_id": "admin_guard",
+            "status": "rejected",
+            "mode": "demo",
+            "summary": "Blocked write/action request with invalid X-Admin-Key"
+          },
+          {
+            "id": "<audit-id>",
+            "timestamp": "<iso>",
+            "action": "POST /sheets/sync",
+            "resource_type": "auth",
+            "resource_id": "admin_guard",
+            "status": "rejected",
+            "mode": "demo",
+            "summary": "Blocked write/action request missing X-Admin-Key header"
+          }
+        ]
+      }
+    }
+  ],
+  "live_dummy_configured": [
+    {
+      "name": "sheets_status_key",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/sheets/status"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "live",
+        "request_mode": "live",
+        "configured": true,
+        "status": "Checking…",
+        "spreadsheet_id_masked": "••••123456",
+        "last_synced_at": null,
+        "last_checked_at": null,
+        "cache_ttl_ms": 90000,
+        "tab_headers": {},
+        "credential_source": "GOOGLE_SERVICE_ACCOUNT_JSON"
+      }
+    },
+    {
+      "name": "integrations_status_key",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/integrations/status"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "live",
+        "request_mode": "live",
+        "integrations": [
+          {
+            "id": "google_sheets",
+            "name": "Google Sheets",
+            "description": "Rate card, clients, quotes, and bookings records.",
+            "status": "Checking…",
+            "last_checked_at": null,
+            "config_summary": "Spreadsheet ••••123456 via GOOGLE_SERVICE_ACCOUNT_JSON",
+            "supports_test": true,
+            "configured": true
+          },
+          {
+            "id": "n8n_mcp_client",
+            "name": "n8n",
+            "description": "Workflow automation for quote, email, and calendar actions.",
+            "status": "Checking…",
+            "last_checked_at": null,
+            "config_summary": "Webhook host: https://127.0.0.1:9/webhook/••••••",
+            "supports_test": true,
+            "configured": true
+          },
+          {
+            "id": "gmail",
+            "name": "Gmail",
+            "description": "Proposal email delivery after your confirmation.",
+            "status": "Checking…",
+            "last_checked_at": null,
+            "config_summary": "Email delivery runs through the n8n workflow after your confirmation.",
+            "supports_test": false,
+            "configured": true
+          },
+          {
+            "id": "google_calendar",
+            "name": "Google Calendar",
+            "description": "Kickoff call availability and event scheduling.",
+            "status": "Checking…",
+            "last_checked_at": null,
+            "config_summary": "Calendar dum••••@example.com via Service Account",
+            "supports_test": true,
+            "configured": true
+          },
+          {
+            "id": "gemini",
+            "name": "AI provider",
+            "description": "AI model behind the assistant and automations.",
+            "status": "Checking…",
+            "last_checked_at": null,
+            "config_summary": "AI provider key configured on server; not checked yet.",
+            "supports_test": false,
+            "configured": true
+          },
+          {
+            "id": "google_docs",
+            "name": "Google Docs",
+            "description": "Template-based proposal document generation.",
+            "status": "Checking…",
+            "last_checked_at": null,
+            "config_summary": "Proposal template configured; not checked yet.",
+            "supports_test": false,
+            "configured": true
+          },
+          {
+            "id": "tavily",
+            "name": "Tavily Market Research",
+            "description": "Market rate benchmarking for pricing adjustments.",
+            "status": "Checking…",
+            "last_checked_at": null,
+            "config_summary": "Market research key configured on server; not checked yet.",
+            "supports_test": false,
+            "configured": true
+          }
+        ],
+        "checked_at": "<iso>"
+      }
+    },
+    {
+      "name": "sheets_sync_key",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/sheets/sync",
+        "body": {}
+      },
+      "status": 502,
+      "body": {
+        "ok": false,
+        "status": "Connection error",
+        "from_cache": true,
+        "fallback": "store_json",
+        "last_synced_at": null,
+        "counts": {
+          "services": 6,
+          "clients": 5,
+          "quotes": 6,
+          "bookings": 3
+        },
+        "tabs_synced": [],
+        "latency_ms": "<ms>",
+        "error": "Service account credentials are missing client_email or private_key.",
+        "message": "Google Sheets sync failed (Service account credentials are missing client_email or private_key.). Serving cached/local data.",
+        "data_mode": "live"
+      }
+    },
+    {
+      "name": "sheets_status_after_sync",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/sheets/status"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "live",
+        "request_mode": "live",
+        "configured": true,
+        "status": "Connection error",
+        "spreadsheet_id_masked": "••••123456",
+        "last_synced_at": null,
+        "last_checked_at": null,
+        "latency_ms": "<ms>",
+        "last_error": "Service account credentials are missing client_email or private_key.",
+        "cache_ttl_ms": 90000,
+        "tab_headers": {},
+        "credential_source": "GOOGLE_SERVICE_ACCOUNT_JSON"
+      }
+    },
+    {
+      "name": "test_google_sheets",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/integrations/test/google_sheets",
+        "body": {}
+      },
+      "status": 200,
+      "body": {
+        "ok": false,
+        "integration_id": "google_sheets",
+        "status": "Connection error",
+        "checked_at": "<iso>",
+        "latency_ms": "<ms>",
+        "last_synced_at": null,
+        "message": "Google Sheets sync failed (Service account credentials are missing client_email or private_key.). Serving cached/local data."
+      }
+    },
+    {
+      "name": "test_google_calendar",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/integrations/test/google_calendar",
+        "body": {}
+      },
+      "status": 200,
+      "body": {
+        "ok": false,
+        "integration_id": "google_calendar",
+        "status": "Connection error",
+        "checked_at": "<iso>",
+        "latency_ms": "<ms>",
+        "message": "Service account credentials are missing client_email or private_key."
+      }
+    },
+    {
+      "name": "test_n8n_client",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/integrations/test/n8n_mcp_client",
+        "body": {}
+      },
+      "status": 200,
+      "body": {
+        "ok": false,
+        "integration_id": "n8n_mcp_client",
+        "status": "Connection error",
+        "checked_at": "<iso>",
+        "latency_ms": "<ms>",
+        "message": "Network error reaching n8n webhook. Verify the workflow URL is reachable and active."
+      }
+    },
+    {
+      "name": "integrations_status_final",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/integrations/status"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "live",
+        "request_mode": "live",
+        "integrations": [
+          {
+            "id": "google_sheets",
+            "name": "Google Sheets",
+            "description": "Rate card, clients, quotes, and bookings records.",
+            "status": "Connection error",
+            "last_checked_at": null,
+            "config_summary": "Spreadsheet ••••123456 via GOOGLE_SERVICE_ACCOUNT_JSON",
+            "supports_test": true,
+            "configured": true,
+            "latency_ms": "<ms>",
+            "last_error": "Service account credentials are missing client_email or private_key."
+          },
+          {
+            "id": "n8n_mcp_client",
+            "name": "n8n",
+            "description": "Workflow automation for quote, email, and calendar actions.",
+            "status": "Connection error",
+            "last_checked_at": null,
+            "config_summary": "Webhook host: https://127.0.0.1:9/webhook/••••••",
+            "supports_test": true,
+            "configured": true,
+            "latency_ms": "<ms>",
+            "last_error": "Network error reaching n8n webhook. Verify the workflow URL is reachable and active."
+          },
+          {
+            "id": "gmail",
+            "name": "Gmail",
+            "description": "Proposal email delivery after your confirmation.",
+            "status": "Connection error",
+            "last_checked_at": null,
+            "config_summary": "Email delivery runs through the n8n workflow after your confirmation.",
+            "supports_test": false,
+            "configured": true,
+            "last_error": "Network error reaching n8n webhook. Verify the workflow URL is reachable and active."
+          },
+          {
+            "id": "google_calendar",
+            "name": "Google Calendar",
+            "description": "Kickoff call availability and event scheduling.",
+            "status": "Connection error",
+            "last_checked_at": null,
+            "config_summary": "Calendar dum••••@example.com via Service Account",
+            "supports_test": true,
+            "configured": true,
+            "latency_ms": "<ms>",
+            "last_error": "Service account credentials are missing client_email or private_key."
+          },
+          {
+            "id": "gemini",
+            "name": "AI provider",
+            "description": "AI model behind the assistant and automations.",
+            "status": "Checking…",
+            "last_checked_at": null,
+            "config_summary": "AI provider key configured on server; not checked yet.",
+            "supports_test": false,
+            "configured": true
+          },
+          {
+            "id": "google_docs",
+            "name": "Google Docs",
+            "description": "Template-based proposal document generation.",
+            "status": "Checking…",
+            "last_checked_at": null,
+            "config_summary": "Proposal template configured; not checked yet.",
+            "supports_test": false,
+            "configured": true
+          },
+          {
+            "id": "tavily",
+            "name": "Tavily Market Research",
+            "description": "Market rate benchmarking for pricing adjustments.",
+            "status": "Checking…",
+            "last_checked_at": null,
+            "config_summary": "Market research key configured on server; not checked yet.",
+            "supports_test": false,
+            "configured": true
+          }
+        ],
+        "checked_at": "<iso>"
+      }
+    },
+    {
+      "name": "audit_logs",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/audit-logs"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "logs": [
+          {
+            "id": "<audit-id>",
+            "timestamp": "<iso>",
+            "action": "test_integration:n8n_mcp_client",
+            "resource_type": "integration",
+            "resource_id": "n8n_mcp_client",
+            "status": "error",
+            "mode": "live",
+            "summary": "Network error reaching n8n webhook. Verify the workflow URL is reachable and active."
+          },
+          {
+            "id": "<audit-id>",
+            "timestamp": "<iso>",
+            "action": "test_integration:google_calendar",
+            "resource_type": "integration",
+            "resource_id": "google_calendar",
+            "status": "error",
+            "mode": "demo",
+            "summary": "Service account credentials are missing client_email or private_key."
+          },
+          {
+            "id": "<audit-id>",
+            "timestamp": "<iso>",
+            "action": "test_integration:google_sheets",
+            "resource_type": "integration",
+            "resource_id": "google_sheets",
+            "status": "error",
+            "mode": "demo",
+            "summary": "Google Sheets sync failed (Service account credentials are missing client_email or private_key.). Serving cached/local data."
+          },
+          {
+            "id": "<audit-id>",
+            "timestamp": "<iso>",
+            "action": "sync_google_sheets",
+            "resource_type": "integration",
+            "resource_id": "google_sheets",
+            "status": "error",
+            "mode": "live",
+            "summary": "Google Sheets sync failed (Service account credentials are missing client_email or private_key.). Serving cached/local data."
+          }
+        ]
+      }
+    }
+  ]
+}

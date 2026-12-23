@@ -12,6 +12,7 @@ from app.repositories.file_store import FileStore
 from app.services.audit import AuditLog
 from app.services.confirmations import ConfirmationService
 from app.services.idempotency import IdempotencyStore
+from app.services.integrations import IntegrationsService
 
 
 def get_store(request: Request) -> FileStore:
@@ -60,3 +61,9 @@ def body_or_empty(request: Request, payload: Any) -> Any:
     if payload is None and (length is None or length == "0"):
         return {}
     return payload
+
+
+def get_integrations(request: Request) -> IntegrationsService:
+    """App-wide integration probe state (in-memory, Node parity)."""
+    service: IntegrationsService = request.app.state.integrations
+    return service
