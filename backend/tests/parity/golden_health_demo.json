@@ -1,0 +1,14 @@
+{
+  "_recorded_from": "Node backend (server.ts GET /api/health), DEMO_MODE=true, no ADMIN_API_KEY, captured live 2026-12-22",
+  "_status_code": 200,
+  "body": {
+    "ok": true,
+    "service": "QuoteFlow API",
+    "data_mode": "demo",
+    "request_mode": "demo",
+    "demo_mode_enforced": true,
+    "live_mode_available": false,
+    "admin_key_enforced": false,
+    "timestamp": "2026-12-22T11:40:19.088Z"
+  }
+}
