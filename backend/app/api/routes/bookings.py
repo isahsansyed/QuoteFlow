@@ -1,30 +1,41 @@
-"""Bookings read/availability endpoints — thin routes (Node parity).
+"""Bookings endpoints — thin routes over BookingService (Node parity).
 
-List/get are demo-readable; availability requires live access in
-Node even though it only reads, so the guard stays. Booking create
-is a later component and is intentionally absent from this slice.
-Sync endpoints: they do work and wait on nothing (doc §2).
+List/get are demo-readable; availability and create require live
+access. Create checks idempotency before body validation, exactly as
+Node. Sync endpoints: they do work and wait on nothing (doc §2).
 """
 
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Body, Depends
+from fastapi import APIRouter, Body, Depends, Header, Request
+from fastapi.responses import JSONResponse
 
-from app.api.deps import get_owner, get_read_mode, get_store
+from app.api.deps import (
+    body_or_empty,
+    get_confirmations,
+    get_idempotency,
+    get_owner,
+    get_read_mode,
+    get_store,
+)
 from app.core.config import Settings, get_settings
 from app.core.constants import DataMode
 from app.core.security import require_live_access
 from app.domain.models import OwnerId
 from app.repositories.file_store import FileStore
-from app.schemas.bookings import parse_availability
-from app.services.bookings import BookingService
+from app.schemas.bookings import parse_availability, parse_create_booking
+from app.services.bookings import BookingService, CreateBookingInput
+from app.services.confirmations import ConfirmationService
+from app.services.idempotency import IdempotencyStore
 
 router = APIRouter(tags=["bookings"])
 
 
-def _service(store: FileStore) -> BookingService:
+def _service(
+    store: FileStore, confirmations: ConfirmationService | None = None
+) -> BookingService:
     """Wire the service to the store's repositories."""
-    return BookingService(store.bookings, store.clients, store.quotes)
+    return BookingService(store.bookings, store.clients, store.quotes, confirmations)
 
 
 @router.get("/bookings")
@@ -79,3 +90,54 @@ def check_availability(
         "calendar_busy_count": result.calendar_busy_count,
         "message": result.message,
     }
+
+
+@router.post("/bookings", status_code=201)
+def create_booking(
+    request: Request,
+    store: Annotated[FileStore, Depends(get_store)],
+    owner_id: Annotated[OwnerId, Depends(require_live_access)],
+    settings: Annotated[Settings, Depends(get_settings)],
+    confirmations: Annotated[ConfirmationService, Depends(get_confirmations)],
+    idempotency: Annotated[IdempotencyStore, Depends(get_idempotency)],
+    payload: Annotated[Any, Body()] = None,
+    idempotency_key: Annotated[str | None, Header()] = None,
+) -> JSONResponse:
+    """Create a booking (live only); Idempotency-Key replays first."""
+    cached = idempotency.begin(
+        "create_booking",
+        idempotency_key,
+        "A duplicate booking request with this Idempotency-Key is already in progress.",
+    )
+    if cached is not None:
+        return JSONResponse(status_code=cached.status_code, content=cached.body)
+    try:
+        parsed = parse_create_booking(body_or_empty(request, payload))
+        created = _service(store, confirmations).create_booking(
+            owner_id,
+            CreateBookingInput(
+                confirmation_token=parsed.confirmation_token,
+                client_id=parsed.client_id,
+                client_email=parsed.client_email,
+                quote_id=parsed.quote_id,
+                start_iso=parsed.start_iso,
+                end_iso=parsed.end_iso,
+                timezone=parsed.timezone,
+                meeting_type=parsed.meeting_type,
+                deposit_paid=parsed.deposit_paid,
+                notes=parsed.notes,
+                dispatch_to_n8n=parsed.dispatch_to_n8n,
+            ),
+            settings.sheets_configured,
+        )
+        body: dict[str, Any] = {
+            "ok": True,
+            "execution_mode": created.execution_mode,
+            "booking": created.booking,
+            "sheets_sync": created.sheets_sync,
+            "message": created.message,
+        }
+        idempotency.save("create_booking", idempotency_key, 201, body)
+        return JSONResponse(status_code=201, content=body)
+    finally:
+        idempotency.release("create_booking", idempotency_key)

@@ -6,11 +6,13 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.api.routes import bookings, clients, health, quotes, services
+from app.api.routes import bookings, clients, confirmations, health, quotes, services
 from app.core.config import get_settings
 from app.core.constants import API_PREFIX, SERVICE_NAME
 from app.core.exceptions import QuoteFlowError
 from app.repositories.file_store import FileStore
+from app.services.confirmations import ConfirmationService
+from app.services.idempotency import IdempotencyStore
 
 
 async def quoteflow_error_handler(
@@ -40,11 +42,14 @@ def create_app(store: FileStore | None = None) -> FastAPI:
     """Build the app; tests inject a temp file store."""
     app = FastAPI(title=SERVICE_NAME)
     app.state.store = store or FileStore(get_settings().store_path)
+    app.state.confirmations = ConfirmationService()
+    app.state.idempotency = IdempotencyStore()
     app.include_router(health.router, prefix=API_PREFIX)
     app.include_router(clients.router, prefix=API_PREFIX)
     app.include_router(services.router, prefix=API_PREFIX)
     app.include_router(quotes.router, prefix=API_PREFIX)
     app.include_router(bookings.router, prefix=API_PREFIX)
+    app.include_router(confirmations.router, prefix=API_PREFIX)
     app.add_exception_handler(QuoteFlowError, quoteflow_error_handler)  # type: ignore[arg-type]
     app.add_exception_handler(
         RequestValidationError,

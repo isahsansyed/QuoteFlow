@@ -1,8 +1,8 @@
 """Parity: FastAPI bookings read/availability must match Node.
 
 Golden fixture captured live from Node (demo + live, Sheets/Calendar
-unconfigured). No case mutates state — booking create is out of this
-slice — so nothing needs normalising.
+unconfigured). No case mutates state, so nothing needs normalising.
+Create parity lives in test_booking_create_parity.py.
 """
 
 import json
@@ -117,10 +117,3 @@ def test_configured_calendar_reports_unavailable_honestly(
     assert body["checked_source"] == "local_bookings"
     assert body["calendar_busy_count"] == 0
     assert "not available in the Python backend yet" in body["message"]
-
-
-def test_booking_create_route_absent_in_this_slice(tmp_path: Path) -> None:
-    """Option B scope: no POST /bookings until the create component."""
-    client = _client(tmp_path, Settings(DEMO_MODE="false", ADMIN_API_KEY=TEST_KEY))
-    response = client.post("/api/bookings", json={}, headers={"x-admin-key": TEST_KEY})
-    assert response.status_code == 405

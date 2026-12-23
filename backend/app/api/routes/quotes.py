@@ -5,17 +5,14 @@ access. Sync endpoints: they do work and wait on nothing (doc §2).
 Proposal/send/research routes are separate components, not here.
 """
 
-import threading
-import time
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Body, Depends, Header, Request
+from fastapi import APIRouter, Body, Depends, Header
 from fastapi.responses import JSONResponse
 
-from app.api.deps import get_owner, get_read_mode, get_store
+from app.api.deps import get_idempotency, get_owner, get_read_mode, get_store
 from app.core.config import Settings, get_settings
-from app.core.constants import DataMode, ErrorCode
-from app.core.exceptions import ConflictError
+from app.core.constants import DataMode
 from app.core.security import require_live_access
 from app.domain.models import OwnerId, QuoteStatus, service_record
 from app.repositories.file_store import FileStore
@@ -25,11 +22,10 @@ from app.schemas.quotes import (
     parse_create_quote,
     parse_update_quote_status,
 )
+from app.services.idempotency import IdempotencyStore
 from app.services.quotes import CreateQuoteInput, QuoteService
 
 router = APIRouter(tags=["quotes"])
-
-_IDEMPOTENCY_TTL_SECONDS = 24 * 60 * 60
 
 
 def _service(store: FileStore) -> QuoteService:
@@ -88,40 +84,24 @@ def calculate_quote(
     }
 
 
-def _idempotency_state(request: Request) -> tuple[threading.Lock, dict[str, Any]]:
-    """App-wide idempotency cache + in-flight set (Node in-memory)."""
-    state = request.app.state
-    if not hasattr(state, "idempotency_lock"):
-        state.idempotency_lock = threading.Lock()
-        state.idempotency_cache = {}
-        state.idempotency_in_flight = set()
-    return state.idempotency_lock, state.idempotency_cache
-
-
 @router.post("/quotes", status_code=201)
 def create_quote(
-    request: Request,
     store: Annotated[FileStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(require_live_access)],
     settings: Annotated[Settings, Depends(get_settings)],
+    idempotency: Annotated[IdempotencyStore, Depends(get_idempotency)],
     payload: Annotated[Any, Body()] = None,
     idempotency_key: Annotated[str | None, Header()] = None,
 ) -> JSONResponse:
     """Create a Draft quote (live only); Idempotency-Key replays."""
-    lock, cache = _idempotency_state(request)
-    cache_key = f"create_quote:{idempotency_key}" if idempotency_key else None
-    if cache_key:
-        with lock:
-            cached = cache.get(cache_key)
-            if cached and time.time() - cached[0] < _IDEMPOTENCY_TTL_SECONDS:
-                return JSONResponse(status_code=cached[1], content=cached[2])
-            if cache_key in request.app.state.idempotency_in_flight:
-                raise ConflictError(
-                    "A duplicate quote creation request with this "
-                    "Idempotency-Key is already in progress.",
-                    code=ErrorCode.REQUEST_IN_PROGRESS,
-                )
-            request.app.state.idempotency_in_flight.add(cache_key)
+    cached = idempotency.begin(
+        "create_quote",
+        idempotency_key,
+        "A duplicate quote creation request with this "
+        "Idempotency-Key is already in progress.",
+    )
+    if cached is not None:
+        return JSONResponse(status_code=cached.status_code, content=cached.body)
     try:
         parsed = parse_create_quote(payload)
         created = _service(store).create_quote(
@@ -155,14 +135,10 @@ def create_quote(
         if created.n8n_verification is not None:
             body["n8n_verification"] = created.n8n_verification
         body["notice"] = created.notice
-        if cache_key:
-            with lock:
-                cache[cache_key] = (time.time(), 201, body)
+        idempotency.save("create_quote", idempotency_key, 201, body)
         return JSONResponse(status_code=201, content=body)
     finally:
-        if cache_key:
-            with lock:
-                request.app.state.idempotency_in_flight.discard(cache_key)
+        idempotency.release("create_quote", idempotency_key)
 
 
 @router.patch("/quotes/{quote_id}/status")

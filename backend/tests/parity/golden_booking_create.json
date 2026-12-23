@@ -1,0 +1,2025 @@
+{
+  "demo": [
+    {
+      "name": "demo_confirmations_guard",
+      "auth": "none",
+      "request": {
+        "method": "POST",
+        "path": "/api/confirmations",
+        "body": {
+          "action": "book_calendar_slot",
+          "payload": {
+            "quote_id": "QT-2026-006",
+            "client_email": "elena@northstarlogistics.example",
+            "start_iso": "2026-12-22T17:00:00.000Z",
+            "end_iso": "2026-12-22T18:00:00.000Z",
+            "timezone": "Asia/Karachi",
+            "meeting_type": "Kickoff Call"
+          }
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "DEMO_MODE_READ_ONLY",
+        "error": "Demo mode is active: server writes and external actions (Sheets, Gmail, Calendar, n8n) are disabled. Use the interactive browser demo instead."
+      }
+    },
+    {
+      "name": "demo_booking_create_guard",
+      "auth": "none",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "cfm_invalid",
+          "quote_id": "QT-2026-006",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call"
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "DEMO_MODE_READ_ONLY",
+        "error": "Demo mode is active: server writes and external actions (Sheets, Gmail, Calendar, n8n) are disabled. Use the interactive browser demo instead."
+      }
+    },
+    {
+      "name": "demo_confirmations_malformed_before_guard",
+      "auth": "none",
+      "request": {
+        "method": "POST",
+        "path": "/api/confirmations",
+        "raw_body": "{bad json"
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Malformed JSON request body."
+      }
+    },
+    {
+      "name": "demo_booking_malformed_before_guard",
+      "auth": "none",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "raw_body": "{bad json"
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Malformed JSON request body."
+      }
+    }
+  ],
+  "live_no_key_configured": [
+    {
+      "name": "live_no_key_confirmations_guard",
+      "auth": "none",
+      "request": {
+        "method": "POST",
+        "path": "/api/confirmations",
+        "body": {
+          "action": "book_calendar_slot",
+          "payload": {
+            "quote_id": "QT-2026-006",
+            "client_email": "elena@northstarlogistics.example",
+            "start_iso": "2026-12-22T17:00:00.000Z",
+            "end_iso": "2026-12-22T18:00:00.000Z",
+            "timezone": "Asia/Karachi",
+            "meeting_type": "Kickoff Call"
+          }
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "ADMIN_KEY_NOT_CONFIGURED",
+        "error": "Live mode requires ADMIN_API_KEY to be configured on the server. Rejecting request to protect live data."
+      }
+    },
+    {
+      "name": "live_no_key_booking_create_guard",
+      "auth": "none",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "cfm_invalid",
+          "quote_id": "QT-2026-006",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call"
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "ADMIN_KEY_NOT_CONFIGURED",
+        "error": "Live mode requires ADMIN_API_KEY to be configured on the server. Rejecting request to protect live data."
+      }
+    },
+    {
+      "name": "live_no_key_confirmations_wrong_header_still_unconfigured",
+      "auth": "wrong",
+      "request": {
+        "method": "POST",
+        "path": "/api/confirmations",
+        "body": {
+          "action": "book_calendar_slot",
+          "payload": {
+            "quote_id": "QT-2026-006",
+            "client_email": "elena@northstarlogistics.example",
+            "start_iso": "2026-12-22T17:00:00.000Z",
+            "end_iso": "2026-12-22T18:00:00.000Z",
+            "timezone": "Asia/Karachi",
+            "meeting_type": "Kickoff Call"
+          }
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "ADMIN_KEY_NOT_CONFIGURED",
+        "error": "Live mode requires ADMIN_API_KEY to be configured on the server. Rejecting request to protect live data."
+      }
+    },
+    {
+      "name": "live_no_key_booking_wrong_header_still_unconfigured",
+      "auth": "wrong",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "cfm_invalid",
+          "quote_id": "QT-2026-006",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call"
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "ADMIN_KEY_NOT_CONFIGURED",
+        "error": "Live mode requires ADMIN_API_KEY to be configured on the server. Rejecting request to protect live data."
+      }
+    }
+  ],
+  "live": [
+    {
+      "name": "confirmations_missing_key_guard",
+      "auth": "none",
+      "request": {
+        "method": "POST",
+        "path": "/api/confirmations",
+        "body": {
+          "action": "book_calendar_slot",
+          "payload": {
+            "quote_id": "QT-2026-006",
+            "client_email": "elena@northstarlogistics.example",
+            "start_iso": "2026-12-22T17:00:00.000Z",
+            "end_iso": "2026-12-22T18:00:00.000Z",
+            "timezone": "Asia/Karachi",
+            "meeting_type": "Kickoff Call"
+          }
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "DEMO_MODE_READ_ONLY",
+        "error": "Demo mode is active: a valid X-Admin-Key is required for live writes and external actions."
+      }
+    },
+    {
+      "name": "confirmations_wrong_key_guard",
+      "auth": "wrong",
+      "request": {
+        "method": "POST",
+        "path": "/api/confirmations",
+        "body": {
+          "action": "book_calendar_slot",
+          "payload": {
+            "quote_id": "QT-2026-006",
+            "client_email": "elena@northstarlogistics.example",
+            "start_iso": "2026-12-22T17:00:00.000Z",
+            "end_iso": "2026-12-22T18:00:00.000Z",
+            "timezone": "Asia/Karachi",
+            "meeting_type": "Kickoff Call"
+          }
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "ADMIN_AUTH_FORBIDDEN",
+        "error": "Invalid administrative access key."
+      }
+    },
+    {
+      "name": "booking_missing_key_guard",
+      "auth": "none",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "cfm_invalid",
+          "quote_id": "QT-2026-006",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call"
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "DEMO_MODE_READ_ONLY",
+        "error": "Demo mode is active: a valid X-Admin-Key is required for live writes and external actions."
+      }
+    },
+    {
+      "name": "booking_wrong_key_guard",
+      "auth": "wrong",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "cfm_invalid",
+          "quote_id": "QT-2026-006",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call"
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "ADMIN_AUTH_FORBIDDEN",
+        "error": "Invalid administrative access key."
+      }
+    },
+    {
+      "name": "confirmations_empty_body",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/confirmations",
+        "body": {}
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid option: expected one of \"send_quote_email\"|\"book_calendar_slot\"|\"agent_action\""
+      }
+    },
+    {
+      "name": "confirmations_invalid_action",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/confirmations",
+        "body": {
+          "action": "delete_everything",
+          "payload": {}
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid option: expected one of \"send_quote_email\"|\"book_calendar_slot\"|\"agent_action\""
+      }
+    },
+    {
+      "name": "confirmations_missing_payload",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/confirmations",
+        "body": {
+          "action": "book_calendar_slot"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected record, received undefined"
+      }
+    },
+    {
+      "name": "confirmations_payload_array",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/confirmations",
+        "body": {
+          "action": "book_calendar_slot",
+          "payload": []
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected record, received array"
+      }
+    },
+    {
+      "name": "confirmations_payload_string",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/confirmations",
+        "body": {
+          "action": "book_calendar_slot",
+          "payload": "x"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected record, received string"
+      }
+    },
+    {
+      "name": "confirmations_payload_null",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/confirmations",
+        "body": {
+          "action": "book_calendar_slot",
+          "payload": null
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected record, received null"
+      }
+    },
+    {
+      "name": "confirmations_array_body",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/confirmations",
+        "body": []
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected object, received array"
+      }
+    },
+    {
+      "name": "confirmations_string_body",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/confirmations",
+        "raw_body": "\"x\""
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Malformed JSON request body."
+      }
+    },
+    {
+      "name": "confirmations_null_body",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/confirmations",
+        "raw_body": "null"
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Malformed JSON request body."
+      }
+    },
+    {
+      "name": "confirmations_malformed",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/confirmations",
+        "raw_body": "{bad json"
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Malformed JSON request body."
+      }
+    },
+    {
+      "name": "confirmations_send_email_issue",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/confirmations",
+        "body": {
+          "action": "send_quote_email",
+          "payload": {
+            "quote_id": "QT-2026-004",
+            "recipient_email": "hannah@klarastudio.example",
+            "total_usd": 1540,
+            "subject": "Quote Proposal QT-2026-004"
+          }
+        }
+      },
+      "save_token": "send",
+      "status": 201,
+      "body": {
+        "ok": true,
+        "confirmation_token": "<confirmation-token>",
+        "verification_code": "<verification-code>",
+        "expires_at": "<expires-at>",
+        "action": "send_quote_email",
+        "bound_summary": {
+          "quote_id": "QT-2026-004",
+          "recipient_email": "hannah@klarastudio.example",
+          "total_usd": 1540,
+          "subject": "Quote Proposal QT-2026-004"
+        }
+      }
+    },
+    {
+      "name": "confirmations_agent_action_issue",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/confirmations",
+        "body": {
+          "action": "agent_action",
+          "payload": {
+            "nested": {
+              "b": 2,
+              "a": [
+                true,
+                null,
+                1.5
+              ]
+            },
+            "label": "review"
+          },
+          "ignored_extra": "strip-me"
+        }
+      },
+      "save_token": "agent",
+      "status": 201,
+      "body": {
+        "ok": true,
+        "confirmation_token": "<confirmation-token>",
+        "expires_at": "<expires-at>",
+        "action": "agent_action",
+        "bound_summary": {
+          "nested": {
+            "b": 2,
+            "a": [
+              true,
+              null,
+              1.5
+            ]
+          },
+          "label": "review"
+        }
+      }
+    },
+    {
+      "name": "booking_empty_body",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {}
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected string, received undefined"
+      }
+    },
+    {
+      "name": "booking_blank_token",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "   ",
+          "quote_id": "QT-2026-006",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too small: expected string to have >=1 characters"
+      }
+    },
+    {
+      "name": "booking_token_number",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": 123,
+          "quote_id": "QT-2026-006",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected string, received number"
+      }
+    },
+    {
+      "name": "booking_client_id_null",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "cfm_invalid",
+          "quote_id": "QT-2026-006",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call",
+          "client_id": null
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected string, received null"
+      }
+    },
+    {
+      "name": "booking_invalid_email",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "cfm_invalid",
+          "quote_id": "QT-2026-006",
+          "client_email": "not-an-email",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid email address"
+      }
+    },
+    {
+      "name": "booking_blank_quote",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "cfm_invalid",
+          "quote_id": "  ",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too small: expected string to have >=1 characters"
+      }
+    },
+    {
+      "name": "booking_offset_start_rejected",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "cfm_invalid",
+          "quote_id": "QT-2026-006",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T22:00:00+05:00",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid ISO datetime"
+      }
+    },
+    {
+      "name": "booking_timezone_too_short",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "cfm_invalid",
+          "quote_id": "QT-2026-006",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "x",
+          "meeting_type": "Kickoff Call"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too small: expected string to have >=2 characters"
+      }
+    },
+    {
+      "name": "booking_timezone_too_long",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "cfm_invalid",
+          "quote_id": "QT-2026-006",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "meeting_type": "Kickoff Call"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too big: expected string to have <=64 characters"
+      }
+    },
+    {
+      "name": "booking_meeting_too_short",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "cfm_invalid",
+          "quote_id": "QT-2026-006",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "x"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too small: expected string to have >=2 characters"
+      }
+    },
+    {
+      "name": "booking_meeting_too_long",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "cfm_invalid",
+          "quote_id": "QT-2026-006",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too big: expected string to have <=100 characters"
+      }
+    },
+    {
+      "name": "booking_deposit_string",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "cfm_invalid",
+          "quote_id": "QT-2026-006",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call",
+          "deposit_paid": "yes"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected boolean, received string"
+      }
+    },
+    {
+      "name": "booking_deposit_null",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "cfm_invalid",
+          "quote_id": "QT-2026-006",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call",
+          "deposit_paid": null
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected boolean, received null"
+      }
+    },
+    {
+      "name": "booking_notes_null",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "cfm_invalid",
+          "quote_id": "QT-2026-006",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call",
+          "notes": null
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected string, received null"
+      }
+    },
+    {
+      "name": "booking_notes_too_long",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "cfm_invalid",
+          "quote_id": "QT-2026-006",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call",
+          "notes": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Too big: expected string to have <=2000 characters"
+      }
+    },
+    {
+      "name": "booking_dispatch_string",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "cfm_invalid",
+          "quote_id": "QT-2026-006",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call",
+          "dispatch_to_n8n": "false"
+        }
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected boolean, received string"
+      }
+    },
+    {
+      "name": "booking_array_body",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": []
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid input: expected object, received array"
+      }
+    },
+    {
+      "name": "booking_string_body",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "raw_body": "\"x\""
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Malformed JSON request body."
+      }
+    },
+    {
+      "name": "booking_null_body",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "raw_body": "null"
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Malformed JSON request body."
+      }
+    },
+    {
+      "name": "booking_malformed",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "raw_body": "{bad json"
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Malformed JSON request body."
+      }
+    },
+    {
+      "name": "booking_end_equal_start",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "cfm_invalid",
+          "quote_id": "QT-2026-006",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T17:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call"
+        }
+      },
+      "status": 422,
+      "body": {
+        "ok": false,
+        "error": "End date/time must be after start date/time."
+      }
+    },
+    {
+      "name": "booking_end_before_start",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "cfm_invalid",
+          "quote_id": "QT-2026-006",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T16:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call"
+        }
+      },
+      "status": 422,
+      "body": {
+        "ok": false,
+        "error": "End date/time must be after start date/time."
+      }
+    },
+    {
+      "name": "booking_unknown_quote",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "cfm_invalid",
+          "quote_id": "QT-2026-999",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call"
+        }
+      },
+      "status": 404,
+      "body": {
+        "ok": false,
+        "error": "Associated quote \"QT-2026-999\" not found."
+      }
+    },
+    {
+      "name": "booking_invalid_token",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "cfm_invalid",
+          "quote_id": "QT-2026-006",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call"
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "CONFIRMATION_REQUIRED",
+        "error": "Confirmation token is invalid or has expired. Please re-confirm."
+      }
+    },
+    {
+      "name": "booking_agent_token_action_mismatch",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "$token:agent",
+          "quote_id": "QT-2026-006",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call"
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "CONFIRMATION_REQUIRED",
+        "error": "Confirmation token does not match the requested action type."
+      }
+    },
+    {
+      "name": "booking_send_token_action_mismatch",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "$token:send",
+          "quote_id": "QT-2026-006",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call"
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "CONFIRMATION_REQUIRED",
+        "error": "Confirmation token does not match the requested action type."
+      }
+    },
+    {
+      "name": "confirmations_booking_issue_shuffled_payload",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/confirmations",
+        "body": {
+          "action": "book_calendar_slot",
+          "payload": {
+            "meeting_type": "Kickoff Call",
+            "timezone": "Asia/Karachi",
+            "end_iso": "2026-12-22T18:00:00.000Z",
+            "start_iso": "2026-12-22T17:00:00.000Z",
+            "client_email": "elena@northstarlogistics.example",
+            "quote_id": "QT-2026-006"
+          }
+        }
+      },
+      "save_token": "happy",
+      "status": 201,
+      "body": {
+        "ok": true,
+        "confirmation_token": "<confirmation-token>",
+        "expires_at": "<expires-at>",
+        "action": "book_calendar_slot",
+        "bound_summary": {
+          "meeting_type": "Kickoff Call",
+          "timezone": "Asia/Karachi",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "client_email": "elena@northstarlogistics.example",
+          "quote_id": "QT-2026-006"
+        }
+      }
+    },
+    {
+      "name": "booking_create_happy_draft_overlap_defaults",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "$token:happy",
+          "quote_id": "QT-2026-006",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call",
+          "unknown_field": "ignored"
+        }
+      },
+      "idempotency_key": "booking-happy-1",
+      "status": 201,
+      "body": {
+        "ok": true,
+        "execution_mode": "demo",
+        "booking": {
+          "booking_id": "BK-2026-004",
+          "quote_id": "QT-2026-006",
+          "client_id": "CLI-001",
+          "calendar_event_id": "demo-event-mxztz8kj",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call",
+          "status": "Pending",
+          "deposit_paid": false,
+          "notes": "",
+          "created_at": "2026-12-23T07:48:16.292Z",
+          "execution_mode": "demo",
+          "client_name": "Elena Rostova",
+          "client_company": "Northstar Logistics",
+          "client_email": "elena@northstarlogistics.example",
+          "quote_total_usd": 627,
+          "quote_status": "Draft"
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        },
+        "message": "Booking recorded locally (not written to Google Calendar)."
+      }
+    },
+    {
+      "name": "booking_idempotent_replay_empty_body",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {}
+      },
+      "idempotency_key": "booking-happy-1",
+      "status": 201,
+      "body": {
+        "ok": true,
+        "execution_mode": "demo",
+        "booking": {
+          "booking_id": "BK-2026-004",
+          "quote_id": "QT-2026-006",
+          "client_id": "CLI-001",
+          "calendar_event_id": "demo-event-mxztz8kj",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call",
+          "status": "Pending",
+          "deposit_paid": false,
+          "notes": "",
+          "created_at": "2026-12-23T07:48:16.292Z",
+          "execution_mode": "demo",
+          "client_name": "Elena Rostova",
+          "client_company": "Northstar Logistics",
+          "client_email": "elena@northstarlogistics.example",
+          "quote_total_usd": 627,
+          "quote_status": "Draft"
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        },
+        "message": "Booking recorded locally (not written to Google Calendar)."
+      }
+    },
+    {
+      "name": "booking_idempotent_replay_different_body",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "cfm_invalid",
+          "quote_id": "QT-2026-999",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call"
+        }
+      },
+      "idempotency_key": "booking-happy-1",
+      "status": 201,
+      "body": {
+        "ok": true,
+        "execution_mode": "demo",
+        "booking": {
+          "booking_id": "BK-2026-004",
+          "quote_id": "QT-2026-006",
+          "client_id": "CLI-001",
+          "calendar_event_id": "demo-event-mxztz8kj",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call",
+          "status": "Pending",
+          "deposit_paid": false,
+          "notes": "",
+          "created_at": "2026-12-23T07:48:16.292Z",
+          "execution_mode": "demo",
+          "client_name": "Elena Rostova",
+          "client_company": "Northstar Logistics",
+          "client_email": "elena@northstarlogistics.example",
+          "quote_total_usd": 627,
+          "quote_status": "Draft"
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        },
+        "message": "Booking recorded locally (not written to Google Calendar)."
+      }
+    },
+    {
+      "name": "booking_idempotent_replay_wrong_key_guard",
+      "auth": "wrong",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {}
+      },
+      "idempotency_key": "booking-happy-1",
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "ADMIN_AUTH_FORBIDDEN",
+        "error": "Invalid administrative access key."
+      }
+    },
+    {
+      "name": "booking_token_reuse_after_success",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "$token:happy",
+          "quote_id": "QT-2026-006",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call"
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "CONFIRMATION_REQUIRED",
+        "error": "Confirmation token is invalid or has expired. Please re-confirm."
+      }
+    },
+    {
+      "name": "confirmations_issue_identity_mismatch",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/confirmations",
+        "body": {
+          "action": "book_calendar_slot",
+          "payload": {
+            "quote_id": "QT-2026-001",
+            "client_email": "elena@northstarlogistics.example",
+            "start_iso": "2027-01-05T10:00:00.000Z",
+            "end_iso": "2027-01-05T11:00:00.000Z",
+            "timezone": "Asia/Karachi",
+            "meeting_type": "Strategy Session"
+          }
+        }
+      },
+      "save_token": "identity",
+      "status": 201,
+      "body": {
+        "ok": true,
+        "confirmation_token": "<confirmation-token>",
+        "expires_at": "<expires-at>",
+        "action": "book_calendar_slot",
+        "bound_summary": {
+          "quote_id": "QT-2026-001",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2027-01-05T10:00:00.000Z",
+          "end_iso": "2027-01-05T11:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Strategy Session"
+        }
+      }
+    },
+    {
+      "name": "booking_create_client_id_wins",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "$token:identity",
+          "quote_id": "QT-2026-001",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2027-01-05T10:00:00.000Z",
+          "end_iso": "2027-01-05T11:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Strategy Session",
+          "client_id": "cli-002",
+          "deposit_paid": true,
+          "notes": "  Bring roadmap  ",
+          "dispatch_to_n8n": false
+        }
+      },
+      "status": 201,
+      "body": {
+        "ok": true,
+        "execution_mode": "demo",
+        "booking": {
+          "booking_id": "BK-2026-005",
+          "quote_id": "QT-2026-001",
+          "client_id": "CLI-002",
+          "calendar_event_id": "demo-event-mxztz8ll",
+          "start_iso": "2027-01-05T10:00:00.000Z",
+          "end_iso": "2027-01-05T11:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Strategy Session",
+          "status": "Pending",
+          "deposit_paid": true,
+          "notes": "Bring roadmap",
+          "created_at": "2026-12-23T07:48:16.329Z",
+          "execution_mode": "demo",
+          "client_name": "Marcus Chen",
+          "client_company": "Veridian Health Systems",
+          "client_email": "m.chen@veridianhealth.example",
+          "quote_total_usd": 2664.75,
+          "quote_status": "Approved"
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        },
+        "message": "Booking recorded locally (not written to Google Calendar)."
+      }
+    },
+    {
+      "name": "confirmations_issue_email_resolution",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/confirmations",
+        "body": {
+          "action": "book_calendar_slot",
+          "payload": {
+            "quote_id": "QT-2026-001",
+            "client_email": "M.CHEN@VERIDIANHEALTH.EXAMPLE",
+            "start_iso": "2027-01-06T10:00:00.000Z",
+            "end_iso": "2027-01-06T10:45:00.000Z",
+            "timezone": "Asia/Karachi",
+            "meeting_type": "Discovery Call"
+          }
+        }
+      },
+      "save_token": "email",
+      "status": 201,
+      "body": {
+        "ok": true,
+        "confirmation_token": "<confirmation-token>",
+        "expires_at": "<expires-at>",
+        "action": "book_calendar_slot",
+        "bound_summary": {
+          "quote_id": "QT-2026-001",
+          "client_email": "M.CHEN@VERIDIANHEALTH.EXAMPLE",
+          "start_iso": "2027-01-06T10:00:00.000Z",
+          "end_iso": "2027-01-06T10:45:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Discovery Call"
+        }
+      }
+    },
+    {
+      "name": "booking_create_email_resolution_uppercase",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "$token:email",
+          "quote_id": "QT-2026-001",
+          "client_email": "M.CHEN@VERIDIANHEALTH.EXAMPLE",
+          "start_iso": "2027-01-06T10:00:00.000Z",
+          "end_iso": "2027-01-06T10:45:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Discovery Call"
+        }
+      },
+      "status": 201,
+      "body": {
+        "ok": true,
+        "execution_mode": "demo",
+        "booking": {
+          "booking_id": "BK-2026-006",
+          "quote_id": "QT-2026-001",
+          "client_id": "CLI-002",
+          "calendar_event_id": "demo-event-mxztz8lo",
+          "start_iso": "2027-01-06T10:00:00.000Z",
+          "end_iso": "2027-01-06T10:45:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Discovery Call",
+          "status": "Pending",
+          "deposit_paid": false,
+          "notes": "",
+          "created_at": "2026-12-23T07:48:16.333Z",
+          "execution_mode": "demo",
+          "client_name": "Marcus Chen",
+          "client_company": "Veridian Health Systems",
+          "client_email": "m.chen@veridianhealth.example",
+          "quote_total_usd": 2664.75,
+          "quote_status": "Approved"
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        },
+        "message": "Booking recorded locally (not written to Google Calendar)."
+      }
+    },
+    {
+      "name": "confirmations_issue_quote_client_fallback",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/confirmations",
+        "body": {
+          "action": "book_calendar_slot",
+          "payload": {
+            "quote_id": "QT-2026-003",
+            "client_email": "nobody@unknown.example",
+            "start_iso": "2027-01-07T10:00:00.000Z",
+            "end_iso": "2027-01-07T11:00:00.000Z",
+            "timezone": "Asia/Karachi",
+            "meeting_type": "Technical Review"
+          }
+        }
+      },
+      "save_token": "fallback",
+      "status": 201,
+      "body": {
+        "ok": true,
+        "confirmation_token": "<confirmation-token>",
+        "expires_at": "<expires-at>",
+        "action": "book_calendar_slot",
+        "bound_summary": {
+          "quote_id": "QT-2026-003",
+          "client_email": "nobody@unknown.example",
+          "start_iso": "2027-01-07T10:00:00.000Z",
+          "end_iso": "2027-01-07T11:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Technical Review"
+        }
+      }
+    },
+    {
+      "name": "booking_create_quote_client_fallback",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "$token:fallback",
+          "quote_id": "QT-2026-003",
+          "client_email": "nobody@unknown.example",
+          "start_iso": "2027-01-07T10:00:00.000Z",
+          "end_iso": "2027-01-07T11:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Technical Review",
+          "client_id": "CLI-999"
+        }
+      },
+      "status": 201,
+      "body": {
+        "ok": true,
+        "execution_mode": "demo",
+        "booking": {
+          "booking_id": "BK-2026-007",
+          "quote_id": "QT-2026-003",
+          "client_id": "CLI-004",
+          "calendar_event_id": "demo-event-mxztz8lt",
+          "start_iso": "2027-01-07T10:00:00.000Z",
+          "end_iso": "2027-01-07T11:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Technical Review",
+          "status": "Pending",
+          "deposit_paid": false,
+          "notes": "",
+          "created_at": "2026-12-23T07:48:16.337Z",
+          "execution_mode": "demo",
+          "client_name": "Devon Brooks",
+          "client_company": "Cinder Analytics",
+          "client_email": "devon@cinderanalytics.example",
+          "quote_total_usd": 2376,
+          "quote_status": "Approved"
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        },
+        "message": "Booking recorded locally (not written to Google Calendar)."
+      }
+    },
+    {
+      "name": "confirmations_issue_lowercase_quote",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/confirmations",
+        "body": {
+          "action": "book_calendar_slot",
+          "payload": {
+            "quote_id": "QT-2026-004",
+            "client_email": "hannah@klarastudio.example",
+            "start_iso": "2027-01-08T10:00:00.000Z",
+            "end_iso": "2027-01-08T11:00:00.000Z",
+            "timezone": "Asia/Karachi",
+            "meeting_type": "Design Review"
+          }
+        }
+      },
+      "save_token": "lower",
+      "status": 201,
+      "body": {
+        "ok": true,
+        "confirmation_token": "<confirmation-token>",
+        "expires_at": "<expires-at>",
+        "action": "book_calendar_slot",
+        "bound_summary": {
+          "quote_id": "QT-2026-004",
+          "client_email": "hannah@klarastudio.example",
+          "start_iso": "2027-01-08T10:00:00.000Z",
+          "end_iso": "2027-01-08T11:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Design Review"
+        }
+      }
+    },
+    {
+      "name": "booking_create_lowercase_quote_trimmed_fields",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "  $token:lower  ",
+          "quote_id": "  qt-2026-004  ",
+          "client_email": "  hannah@klarastudio.example  ",
+          "start_iso": "2027-01-08T10:00:00.000Z",
+          "end_iso": "2027-01-08T11:00:00.000Z",
+          "timezone": "  Asia/Karachi  ",
+          "meeting_type": "  Design Review  ",
+          "notes": "  padded note  "
+        }
+      },
+      "status": 201,
+      "body": {
+        "ok": true,
+        "execution_mode": "demo",
+        "booking": {
+          "booking_id": "BK-2026-008",
+          "quote_id": "QT-2026-004",
+          "client_id": "CLI-003",
+          "calendar_event_id": "demo-event-mxztz8m4",
+          "start_iso": "2027-01-08T10:00:00.000Z",
+          "end_iso": "2027-01-08T11:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Design Review",
+          "status": "Pending",
+          "deposit_paid": false,
+          "notes": "padded note",
+          "created_at": "2026-12-23T07:48:16.349Z",
+          "execution_mode": "demo",
+          "client_name": "Hannah Lindqvist",
+          "client_company": "Klara Studio AB",
+          "client_email": "hannah@klarastudio.example",
+          "quote_total_usd": 1540,
+          "quote_status": "Sent"
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        },
+        "message": "Booking recorded locally (not written to Google Calendar)."
+      }
+    },
+    {
+      "name": "confirmations_issue_payload_mismatch",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/confirmations",
+        "body": {
+          "action": "book_calendar_slot",
+          "payload": {
+            "quote_id": "QT-2026-005",
+            "client_email": "priya@solsticecommerce.example",
+            "start_iso": "2027-01-09T10:00:00.000Z",
+            "end_iso": "2027-01-09T11:00:00.000Z",
+            "timezone": "Asia/Karachi",
+            "meeting_type": "Planning Call"
+          }
+        }
+      },
+      "save_token": "mismatch",
+      "status": 201,
+      "body": {
+        "ok": true,
+        "confirmation_token": "<confirmation-token>",
+        "expires_at": "<expires-at>",
+        "action": "book_calendar_slot",
+        "bound_summary": {
+          "quote_id": "QT-2026-005",
+          "client_email": "priya@solsticecommerce.example",
+          "start_iso": "2027-01-09T10:00:00.000Z",
+          "end_iso": "2027-01-09T11:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Planning Call"
+        }
+      }
+    },
+    {
+      "name": "booking_token_payload_mismatch",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "$token:mismatch",
+          "quote_id": "QT-2026-005",
+          "client_email": "priya@solsticecommerce.example",
+          "start_iso": "2027-01-09T10:00:00.000Z",
+          "end_iso": "2027-01-09T11:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Changed Meeting"
+        }
+      },
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "CONFIRMATION_REQUIRED",
+        "error": "Action parameters changed after confirmation. Please confirm the updated details."
+      }
+    },
+    {
+      "name": "booking_create_after_mismatch_same_token",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "$token:mismatch",
+          "quote_id": "QT-2026-005",
+          "client_email": "priya@solsticecommerce.example",
+          "start_iso": "2027-01-09T10:00:00.000Z",
+          "end_iso": "2027-01-09T11:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Planning Call"
+        }
+      },
+      "status": 201,
+      "body": {
+        "ok": true,
+        "execution_mode": "demo",
+        "booking": {
+          "booking_id": "BK-2026-009",
+          "quote_id": "QT-2026-005",
+          "client_id": "CLI-005",
+          "calendar_event_id": "demo-event-mxztz8m9",
+          "start_iso": "2027-01-09T10:00:00.000Z",
+          "end_iso": "2027-01-09T11:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Planning Call",
+          "status": "Pending",
+          "deposit_paid": false,
+          "notes": "",
+          "created_at": "2026-12-23T07:48:16.354Z",
+          "execution_mode": "demo",
+          "client_name": "Priya Nair",
+          "client_company": "Solstice Commerce",
+          "client_email": "priya@solsticecommerce.example",
+          "quote_total_usd": 2717,
+          "quote_status": "Sent"
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        },
+        "message": "Booking recorded locally (not written to Google Calendar)."
+      }
+    },
+    {
+      "name": "booking_failure_not_cached_unknown_quote",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "cfm_invalid",
+          "quote_id": "QT-2026-999",
+          "client_email": "elena@northstarlogistics.example",
+          "start_iso": "2026-12-22T17:00:00.000Z",
+          "end_iso": "2026-12-22T18:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call"
+        }
+      },
+      "idempotency_key": "booking-retry-1",
+      "status": 404,
+      "body": {
+        "ok": false,
+        "error": "Associated quote \"QT-2026-999\" not found."
+      }
+    },
+    {
+      "name": "confirmations_issue_retry_after_failure",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/confirmations",
+        "body": {
+          "action": "book_calendar_slot",
+          "payload": {
+            "quote_id": "QT-2026-002",
+            "client_email": "m.chen@veridianhealth.example",
+            "start_iso": "2027-01-10T10:00:00.000Z",
+            "end_iso": "2027-01-10T11:00:00.000Z",
+            "timezone": "Asia/Karachi",
+            "meeting_type": "Follow-up Call"
+          }
+        }
+      },
+      "save_token": "retry",
+      "status": 201,
+      "body": {
+        "ok": true,
+        "confirmation_token": "<confirmation-token>",
+        "expires_at": "<expires-at>",
+        "action": "book_calendar_slot",
+        "bound_summary": {
+          "quote_id": "QT-2026-002",
+          "client_email": "m.chen@veridianhealth.example",
+          "start_iso": "2027-01-10T10:00:00.000Z",
+          "end_iso": "2027-01-10T11:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Follow-up Call"
+        }
+      }
+    },
+    {
+      "name": "booking_create_same_key_after_failure",
+      "auth": "key",
+      "request": {
+        "method": "POST",
+        "path": "/api/bookings",
+        "body": {
+          "confirmation_token": "$token:retry",
+          "quote_id": "QT-2026-002",
+          "client_email": "m.chen@veridianhealth.example",
+          "start_iso": "2027-01-10T10:00:00.000Z",
+          "end_iso": "2027-01-10T11:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Follow-up Call"
+        }
+      },
+      "idempotency_key": "booking-retry-1",
+      "status": 201,
+      "body": {
+        "ok": true,
+        "execution_mode": "demo",
+        "booking": {
+          "booking_id": "BK-2026-010",
+          "quote_id": "QT-2026-002",
+          "client_id": "CLI-002",
+          "calendar_event_id": "demo-event-mxztz8me",
+          "start_iso": "2027-01-10T10:00:00.000Z",
+          "end_iso": "2027-01-10T11:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Follow-up Call",
+          "status": "Pending",
+          "deposit_paid": false,
+          "notes": "",
+          "created_at": "2026-12-23T07:48:16.358Z",
+          "execution_mode": "demo",
+          "client_name": "Marcus Chen",
+          "client_company": "Veridian Health Systems",
+          "client_email": "m.chen@veridianhealth.example",
+          "quote_total_usd": 3025,
+          "quote_status": "Approved"
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
+        },
+        "message": "Booking recorded locally (not written to Google Calendar)."
+      }
+    },
+    {
+      "name": "booking_list_after_creates",
+      "auth": "key",
+      "request": {
+        "method": "GET",
+        "path": "/api/bookings"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "bookings": [
+          {
+            "booking_id": "BK-2026-001",
+            "quote_id": "QT-2026-001",
+            "client_id": "CLI-001",
+            "calendar_event_id": "demo-event-901a4f",
+            "start_iso": "2026-12-22T17:00:00.000Z",
+            "end_iso": "2026-12-22T18:00:00.000Z",
+            "timezone": "America/Los_Angeles",
+            "meeting_type": "Northstar Logistics \u2014 Project Kickoff",
+            "status": "Confirmed",
+            "deposit_paid": true,
+            "notes": "Review n8n credentials and Sheets schema mapping.",
+            "created_at": "2026-12-14T16:10:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
+            "quote_total_usd": 2664.75,
+            "quote_status": "Approved"
+          },
+          {
+            "booking_id": "BK-2026-004",
+            "quote_id": "QT-2026-006",
+            "client_id": "CLI-001",
+            "calendar_event_id": "demo-event-mxztz8kj",
+            "start_iso": "2026-12-22T17:00:00.000Z",
+            "end_iso": "2026-12-22T18:00:00.000Z",
+            "timezone": "Asia/Karachi",
+            "meeting_type": "Kickoff Call",
+            "status": "Pending",
+            "deposit_paid": false,
+            "notes": "",
+            "created_at": "2026-12-23T07:48:16.292Z",
+            "execution_mode": "demo",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
+            "quote_total_usd": 627,
+            "quote_status": "Draft"
+          },
+          {
+            "booking_id": "BK-2026-002",
+            "quote_id": "QT-2026-005",
+            "client_id": "CLI-005",
+            "calendar_event_id": "demo-event-482c1d",
+            "start_iso": "2026-12-24T14:00:00.000Z",
+            "end_iso": "2026-12-24T14:45:00.000Z",
+            "timezone": "Europe/London",
+            "meeting_type": "Solstice Commerce \u2014 Scope Walkthrough",
+            "status": "Pending",
+            "deposit_paid": false,
+            "notes": "Walk through MVP milestones and confirm final pricing.",
+            "created_at": "2026-12-16T11:30:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Priya Nair",
+            "client_company": "Solstice Commerce",
+            "client_email": "priya@solsticecommerce.example",
+            "quote_total_usd": 2717,
+            "quote_status": "Sent"
+          },
+          {
+            "booking_id": "BK-2026-003",
+            "quote_id": "QT-2026-003",
+            "client_id": "CLI-004",
+            "calendar_event_id": "demo-event-773b2e",
+            "start_iso": "2026-12-29T16:30:00.000Z",
+            "end_iso": "2026-12-29T17:15:00.000Z",
+            "timezone": "America/Chicago",
+            "meeting_type": "Cinder Analytics \u2014 Monthly Architecture Sync",
+            "status": "Confirmed",
+            "deposit_paid": true,
+            "notes": "Review Q1 API throughput metrics and upcoming automation tasks.",
+            "created_at": "2026-12-18T10:05:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Devon Brooks",
+            "client_company": "Cinder Analytics",
+            "client_email": "devon@cinderanalytics.example",
+            "quote_total_usd": 2376,
+            "quote_status": "Approved"
+          },
+          {
+            "booking_id": "BK-2026-005",
+            "quote_id": "QT-2026-001",
+            "client_id": "CLI-002",
+            "calendar_event_id": "demo-event-mxztz8ll",
+            "start_iso": "2027-01-05T10:00:00.000Z",
+            "end_iso": "2027-01-05T11:00:00.000Z",
+            "timezone": "Asia/Karachi",
+            "meeting_type": "Strategy Session",
+            "status": "Pending",
+            "deposit_paid": true,
+            "notes": "Bring roadmap",
+            "created_at": "2026-12-23T07:48:16.329Z",
+            "execution_mode": "demo",
+            "client_name": "Marcus Chen",
+            "client_company": "Veridian Health Systems",
+            "client_email": "m.chen@veridianhealth.example",
+            "quote_total_usd": 2664.75,
+            "quote_status": "Approved"
+          },
+          {
+            "booking_id": "BK-2026-006",
+            "quote_id": "QT-2026-001",
+            "client_id": "CLI-002",
+            "calendar_event_id": "demo-event-mxztz8lo",
+            "start_iso": "2027-01-06T10:00:00.000Z",
+            "end_iso": "2027-01-06T10:45:00.000Z",
+            "timezone": "Asia/Karachi",
+            "meeting_type": "Discovery Call",
+            "status": "Pending",
+            "deposit_paid": false,
+            "notes": "",
+            "created_at": "2026-12-23T07:48:16.333Z",
+            "execution_mode": "demo",
+            "client_name": "Marcus Chen",
+            "client_company": "Veridian Health Systems",
+            "client_email": "m.chen@veridianhealth.example",
+            "quote_total_usd": 2664.75,
+            "quote_status": "Approved"
+          },
+          {
+            "booking_id": "BK-2026-007",
+            "quote_id": "QT-2026-003",
+            "client_id": "CLI-004",
+            "calendar_event_id": "demo-event-mxztz8lt",
+            "start_iso": "2027-01-07T10:00:00.000Z",
+            "end_iso": "2027-01-07T11:00:00.000Z",
+            "timezone": "Asia/Karachi",
+            "meeting_type": "Technical Review",
+            "status": "Pending",
+            "deposit_paid": false,
+            "notes": "",
+            "created_at": "2026-12-23T07:48:16.337Z",
+            "execution_mode": "demo",
+            "client_name": "Devon Brooks",
+            "client_company": "Cinder Analytics",
+            "client_email": "devon@cinderanalytics.example",
+            "quote_total_usd": 2376,
+            "quote_status": "Approved"
+          },
+          {
+            "booking_id": "BK-2026-008",
+            "quote_id": "QT-2026-004",
+            "client_id": "CLI-003",
+            "calendar_event_id": "demo-event-mxztz8m4",
+            "start_iso": "2027-01-08T10:00:00.000Z",
+            "end_iso": "2027-01-08T11:00:00.000Z",
+            "timezone": "Asia/Karachi",
+            "meeting_type": "Design Review",
+            "status": "Pending",
+            "deposit_paid": false,
+            "notes": "padded note",
+            "created_at": "2026-12-23T07:48:16.349Z",
+            "execution_mode": "demo",
+            "client_name": "Hannah Lindqvist",
+            "client_company": "Klara Studio AB",
+            "client_email": "hannah@klarastudio.example",
+            "quote_total_usd": 1540,
+            "quote_status": "Sent"
+          },
+          {
+            "booking_id": "BK-2026-009",
+            "quote_id": "QT-2026-005",
+            "client_id": "CLI-005",
+            "calendar_event_id": "demo-event-mxztz8m9",
+            "start_iso": "2027-01-09T10:00:00.000Z",
+            "end_iso": "2027-01-09T11:00:00.000Z",
+            "timezone": "Asia/Karachi",
+            "meeting_type": "Planning Call",
+            "status": "Pending",
+            "deposit_paid": false,
+            "notes": "",
+            "created_at": "2026-12-23T07:48:16.354Z",
+            "execution_mode": "demo",
+            "client_name": "Priya Nair",
+            "client_company": "Solstice Commerce",
+            "client_email": "priya@solsticecommerce.example",
+            "quote_total_usd": 2717,
+            "quote_status": "Sent"
+          },
+          {
+            "booking_id": "BK-2026-010",
+            "quote_id": "QT-2026-002",
+            "client_id": "CLI-002",
+            "calendar_event_id": "demo-event-mxztz8me",
+            "start_iso": "2027-01-10T10:00:00.000Z",
+            "end_iso": "2027-01-10T11:00:00.000Z",
+            "timezone": "Asia/Karachi",
+            "meeting_type": "Follow-up Call",
+            "status": "Pending",
+            "deposit_paid": false,
+            "notes": "",
+            "created_at": "2026-12-23T07:48:16.358Z",
+            "execution_mode": "demo",
+            "client_name": "Marcus Chen",
+            "client_company": "Veridian Health Systems",
+            "client_email": "m.chen@veridianhealth.example",
+            "quote_total_usd": 3025,
+            "quote_status": "Approved"
+          }
+        ]
+      }
+    }
+  ]
+}

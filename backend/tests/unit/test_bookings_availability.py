@@ -112,3 +112,71 @@ def test_parse_instant_rejects_impossible_values() -> None:
     assert parse_instant_ms("2027-01-01T24:00:00Z") is None
     assert parse_instant_ms("2027-01-01T10:00:00+24:00") is None
     assert parse_instant_ms("garbage") is None
+
+
+def test_create_without_any_client_404s_before_token_consume() -> None:
+    """Quote's client deleted + unknown email: Node 404, token kept."""
+    from dataclasses import replace
+
+    import pytest
+
+    from app.core.exceptions import NotFoundError
+    from app.domain.models import OwnerId
+    from app.repositories.seed import SEED_CLIENTS, SEED_QUOTES
+    from app.services.bookings import BookingService, CreateBookingInput
+    from app.services.confirmations import ConfirmationAction, ConfirmationService
+
+    class _Repo:
+        """Minimal list repository for service unit tests."""
+
+        def __init__(self, records: list) -> None:
+            self.records = records
+
+        def list(self, owner_id: OwnerId) -> list:
+            return list(self.records)
+
+        def get(self, owner_id: OwnerId, record_id: str):
+            return (
+                next((r for r in self.records if r.client_id == record_id), None)
+                if self.records and hasattr(self.records[0], "client_id")
+                else None
+            )
+
+        def add(self, owner_id: OwnerId, record):
+            record = replace(record, booking_id="BK-2027-001")
+            self.records.append(record)
+            return record
+
+    confirmations = ConfirmationService()
+    payload = {
+        "quote_id": "QT-2026-001",
+        "client_email": "nobody@unknown.example",
+        "start_iso": "2027-02-01T10:00:00.000Z",
+        "end_iso": "2027-02-01T11:00:00.000Z",
+        "timezone": "Asia/Karachi",
+        "meeting_type": "Kickoff Call",
+    }
+    issued = confirmations.issue(ConfirmationAction.BOOK_CALENDAR_SLOT, payload)
+    clients = _Repo([])
+    service = BookingService(
+        _Repo([]), clients, _Repo(list(SEED_QUOTES)), confirmations
+    )
+    inp = CreateBookingInput(
+        confirmation_token=issued.confirmation_token,
+        client_id=None,
+        client_email=payload["client_email"],
+        quote_id=payload["quote_id"],
+        start_iso=payload["start_iso"],
+        end_iso=payload["end_iso"],
+        timezone=payload["timezone"],
+        meeting_type=payload["meeting_type"],
+        deposit_paid=False,
+        notes="",
+        dispatch_to_n8n=False,
+    )
+    with pytest.raises(NotFoundError, match="No client found matching"):
+        service.create_booking(OwnerId("owner"), inp, sheets_configured=False)
+    # Token was not consumed: restoring the client lets it succeed.
+    clients.records = list(SEED_CLIENTS)
+    created = service.create_booking(OwnerId("owner"), inp, sheets_configured=False)
+    assert created.booking["client_id"] == "CLI-001"

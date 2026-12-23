@@ -1,23 +1,29 @@
-"""Booking read/availability logic over repository protocols.
+"""Booking logic over repository protocols (Node parity).
 
-Mirrors Node's booking read routes: enriched list sorted by start,
-case-insensitive get, and local-overlap availability. Booking create
-(confirmation token, idempotency, n8n dispatch) is a later component
-and deliberately not here. Google Calendar free/busy is an
-integrations component; until it lands, a configured Calendar is
-reported honestly as unavailable rather than claimed as checked.
+Enriched list sorted by start, case-insensitive get, local-overlap
+availability, and create guarded by a confirmation token. Google
+Calendar free/busy and n8n dispatch are integrations components;
+until they land both report honestly unavailable rather than claimed.
+Dispatch failure keeps Node's semantics: token consumed, 502, and no
+booking record created (no partial state).
 """
 
 import re
+import time
 from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
-from app.core.exceptions import NotFoundError, ValidationFailed
+from app.core.clock import now_iso
+from app.core.constants import ErrorCode
+from app.core.exceptions import IntegrationError, NotFoundError, ValidationFailed
 from app.domain.models import (
     Booking,
     BookingStatus,
+    Client,
+    ExecutionMode,
     OwnerId,
+    Quote,
     booking_record,
     json_number,
 )
@@ -26,6 +32,8 @@ from app.repositories.base import (
     ClientRepository,
     QuoteRepository,
 )
+from app.services.confirmations import ConfirmationAction, ConfirmationService
+from app.services.sheets import SHEETS_UNAVAILABLE_ERROR, sheets_sync_body
 
 CALENDAR_UNAVAILABLE_NOTE = (
     "Google Calendar check unavailable (Google Calendar check is not "
@@ -34,6 +42,12 @@ CALENDAR_UNAVAILABLE_NOTE = (
 OPEN_LOCAL_MESSAGE = (
     "Slot is open against known bookings (configure GOOGLE_CALENDAR_ID "
     "for live Google Calendar check)."
+)
+LOCAL_BOOKING_MESSAGE = "Booking recorded locally (not written to Google Calendar)."
+N8N_UNAVAILABLE_ERROR = (
+    "Google Calendar booking could not be confirmed via n8n "
+    "(n8n dispatch is not available in the Python backend yet). "
+    "No booking record was created to avoid partial state."
 )
 
 _INSTANT_RE = re.compile(
@@ -117,19 +131,59 @@ class Availability:
     message: str
 
 
+@dataclass(frozen=True)
+class CreateBookingInput:
+    """Validated create fields (boundary schema already applied)."""
+
+    confirmation_token: str
+    client_id: str | None
+    client_email: str
+    quote_id: str
+    start_iso: str
+    end_iso: str
+    timezone: str
+    meeting_type: str
+    deposit_paid: bool
+    notes: str
+    dispatch_to_n8n: bool
+
+
+@dataclass(frozen=True)
+class CreatedBooking:
+    """Create outcome in Node's response field order."""
+
+    execution_mode: str
+    booking: dict[str, Any]
+    sheets_sync: dict[str, Any]
+    message: str
+
+
+def _demo_event_id() -> str:
+    """Node local event id: demo-event-<epoch millis base36>."""
+    millis = int(time.time() * 1000)
+    digits = "0123456789abcdefghijklmnopqrstuvwxyz"
+    encoded = ""
+    while millis:
+        millis, remainder = divmod(millis, 36)
+        encoded = digits[remainder] + encoded
+    return f"demo-event-{encoded or '0'}"
+
+
 class BookingService:
-    """Bookings slice: list/get/availability only (Node parity)."""
+    """Bookings slice: list/get/availability/create (Node parity)."""
 
     def __init__(
         self,
         bookings: BookingRepository,
         clients: ClientRepository,
         quotes: QuoteRepository,
+        confirmations: ConfirmationService | None = None,
     ) -> None:
         """Depend on protocols only; file today, Postgres later."""
         self._bookings = bookings
         self._clients = clients
         self._quotes = quotes
+        self._confirmations = confirmations or ConfirmationService()
 
     def _enrich(self, owner_id: OwnerId, booking: Booking) -> dict[str, Any]:
         """Node enrichBookingFrom fields, appended in Node's order."""
@@ -205,5 +259,114 @@ class BookingService:
             checked_source="local_bookings",
             conflicts=[self._enrich(owner_id, booking) for booking in conflicts],
             calendar_busy_count=0,
+            message=message,
+        )
+
+    def _find_quote(self, owner_id: OwnerId, quote_id: str) -> Quote:
+        """Case-insensitive quote lookup; Node 404 shape when absent."""
+        for quote in self._quotes.list(owner_id):
+            if quote.quote_id.lower() == quote_id.lower():
+                return quote
+        raise NotFoundError(
+            f'Associated quote "{quote_id}" not found.', include_code=False
+        )
+
+    def _resolve_client(
+        self, owner_id: OwnerId, inp: CreateBookingInput, quote: Quote
+    ) -> Client:
+        """Node order: client_id, else email, else the quote's client.
+
+        The three identities need not agree in Node — an unknown
+        client_id silently falls through to email, and an unknown
+        email to the quote's client. Replicated; flagged post-parity.
+        """
+        clients = self._clients.list(owner_id)
+        client = None
+        if inp.client_id:
+            client = next(
+                (c for c in clients if c.client_id.lower() == inp.client_id.lower()),
+                None,
+            )
+        if client is None:
+            client = next(
+                (c for c in clients if c.email.lower() == inp.client_email.lower()),
+                None,
+            )
+        if client is None:
+            client = next((c for c in clients if c.client_id == quote.client_id), None)
+        if client is None:
+            raise NotFoundError(
+                f"No client found matching {inp.client_email}.",
+                include_code=False,
+            )
+        return client
+
+    def create_booking(
+        self, owner_id: OwnerId, inp: CreateBookingInput, sheets_configured: bool
+    ) -> CreatedBooking:
+        """Create a local Pending booking after token verification.
+
+        Node checks neither availability nor quote status here, and
+        the bound payload excludes client_id/deposit/notes/dispatch,
+        so those may change after confirmation — replicated and
+        flagged. Audit logging is not implemented in Python yet.
+        """
+        start_ms = parse_instant_ms(inp.start_iso)
+        end_ms = parse_instant_ms(inp.end_iso)
+        if start_ms is None or end_ms is None or end_ms <= start_ms:
+            raise ValidationFailed(
+                "End date/time must be after start date/time.",
+                status_code=422,
+                include_code=False,
+            )
+        quote = self._find_quote(owner_id, inp.quote_id)
+        client = self._resolve_client(owner_id, inp, quote)
+        self._confirmations.consume(
+            inp.confirmation_token,
+            ConfirmationAction.BOOK_CALENDAR_SLOT,
+            {
+                "quote_id": quote.quote_id,
+                "client_email": inp.client_email,
+                "start_iso": inp.start_iso,
+                "end_iso": inp.end_iso,
+                "timezone": inp.timezone,
+                "meeting_type": inp.meeting_type,
+            },
+        )
+        if inp.dispatch_to_n8n:
+            # Integrations component owns real dispatch. Node's
+            # failure semantics: token already consumed, 502, and no
+            # booking record — never a local save dressed as success.
+            raise IntegrationError(
+                N8N_UNAVAILABLE_ERROR, code=ErrorCode.CALENDAR_BOOKING_FAILED
+            )
+        booking = self._bookings.add(
+            owner_id,
+            Booking(
+                booking_id="",
+                quote_id=quote.quote_id,
+                client_id=client.client_id,
+                calendar_event_id=_demo_event_id(),
+                start_iso=inp.start_iso,
+                end_iso=inp.end_iso,
+                timezone=inp.timezone,
+                meeting_type=inp.meeting_type,
+                status=BookingStatus.PENDING,
+                deposit_paid=inp.deposit_paid,
+                notes=inp.notes,
+                created_at=now_iso(),
+                execution_mode=ExecutionMode.DEMO,
+            ),
+        )
+        sync = sheets_sync_body(sheets_configured)
+        message = LOCAL_BOOKING_MESSAGE
+        if sheets_configured:
+            message = (
+                f"{message} Google Sheets write FAILED: {SHEETS_UNAVAILABLE_ERROR}"
+            )
+        return CreatedBooking(
+            execution_mode=ExecutionMode.DEMO.value,
+            booking=self._enrich(owner_id, booking),
+            sheets_sync=sync,
             message=message,
         )
