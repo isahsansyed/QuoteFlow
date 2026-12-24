@@ -217,8 +217,14 @@ class QuoteService:
         discount_pct: Decimal,
         market_adj_usd: Decimal,
     ) -> tuple[RateCardService, dict[str, Any]]:
-        """Preview calculation; inactive services still calculate."""
+        """Preview calculation; inactive services reject like create."""
         service = self._find_service(owner_id, service_id)
+        if not service.active:
+            raise ValidationFailed(
+                f'Service "{service.service_id}" is inactive and cannot be quoted.',
+                status_code=422,
+                include_code=False,
+            )
         result = self._calculate(owner_id, service, units, discount_pct, market_adj_usd)
         return service, calculation_record(result)
 

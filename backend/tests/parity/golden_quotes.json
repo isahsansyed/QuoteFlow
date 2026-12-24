@@ -838,34 +838,10 @@
           "units": 1
         }
       },
-      "status": 200,
+      "status": 422,
       "body": {
-        "ok": true,
-        "data_mode": "demo",
-        "service": {
-          "service_id": "SRV-06",
-          "service_name": "Legacy Monolith Migration Plan",
-          "category": "Consulting",
-          "unit": "project",
-          "base_rate_usd": 1850,
-          "min_units": 1,
-          "tax_rate_pct": 10,
-          "default_duration_hrs": 24,
-          "active": false
-        },
-        "calculation": {
-          "base_rate_usd": 1850,
-          "units": 1,
-          "base_amount_usd": 1850,
-          "market_adj_usd": 0,
-          "gross_usd": 1850,
-          "discount_pct": 0,
-          "discount_amt_usd": 0,
-          "subtotal_usd": 1850,
-          "tax_rate_pct": 10,
-          "tax_usd": 185,
-          "total_usd": 2035
-        }
+        "ok": false,
+        "error": "Service \"SRV-06\" is inactive and cannot be quoted."
       }
     },
     {
