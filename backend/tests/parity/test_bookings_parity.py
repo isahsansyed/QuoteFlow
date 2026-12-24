@@ -72,7 +72,7 @@ def _replay(client: TestClient, cases: list[dict[str, Any]]) -> None:
 
 
 def test_bookings_demo_matches_node(tmp_path: Path) -> None:
-    """Demo reads + availability guard equal Node's demo responses."""
+    """Demo reads; availability checks the demo seed (fix #9)."""
     client = _client(tmp_path, Settings(DEMO_MODE="true", ADMIN_API_KEY=TEST_KEY))
     _replay(client, GOLDEN["demo"])
 

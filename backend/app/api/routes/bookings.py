@@ -1,8 +1,10 @@
-"""Bookings endpoints — thin routes over BookingService (Node parity).
+"""Bookings endpoints — thin routes over BookingService.
 
-List/get are demo-readable; availability and create require live
-access. Create checks idempotency before body validation, exactly as
-Node. Sync endpoints: they do work and wait on nothing (doc §2).
+List/get/availability are reads with the dataset split (fix #9):
+live requests check the owner's bookings, everyone else the demo
+seed — live bookings never leak to demo callers. Create requires
+live access and checks idempotency before body validation, exactly
+as Node. Sync endpoints: they wait on nothing (doc §2).
 """
 
 from typing import Annotated, Any
@@ -20,7 +22,7 @@ from app.api.deps import (
     get_store,
 )
 from app.core.config import Settings, get_settings
-from app.core.constants import DataMode
+from app.core.constants import SINGLE_OWNER_ID, DataMode
 from app.core.security import require_live_access
 from app.domain.models import OwnerId
 from app.repositories.file_store import FileStore
@@ -84,20 +86,26 @@ def get_booking(
 @router.post("/bookings/availability")
 def check_availability(
     store: Annotated[FileStore, Depends(get_store)],
-    owner_id: Annotated[OwnerId, Depends(require_live_access)],
+    owner_id: Annotated[OwnerId, Depends(get_owner)],
+    mode: Annotated[DataMode, Depends(get_read_mode)],
     settings: Annotated[Settings, Depends(get_settings)],
     payload: Annotated[Any, Body()] = None,
 ) -> dict[str, Any]:
-    """Local-overlap availability; live-guarded exactly as Node."""
+    """Local-overlap availability read (fix #9 dataset split).
+
+    Read-only, so no live guard: demo callers check the demo seed,
+    live callers their own bookings, and ``data_mode`` says which.
+    """
     parsed = parse_availability(payload)
     result = _service(store).check_availability(
         owner_id,
         parsed.start_iso,
         parsed.end_iso,
-        settings.calendar_configured,
+        settings.calendar_configured and owner_id == SINGLE_OWNER_ID,
     )
     return {
         "ok": True,
+        "data_mode": mode.value,
         "available": result.available,
         "checked_source": result.checked_source,
         "conflicts": result.conflicts,

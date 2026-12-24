@@ -86,14 +86,14 @@ def test_cancelled_and_invalid_bookings_are_ignored() -> None:
     assert [b.booking_id for b in conflicts] == ["BK-3"]
 
 
-def test_conflicts_keep_store_order_not_start_order() -> None:
-    """Node filters the stored list; it does not sort conflicts."""
+def test_conflicts_sorted_by_start_not_store_order() -> None:
+    """Fix #9: conflicts come back chronologically."""
     later = _booking("BK-2", "2027-01-01T12:00:00.000Z", "2027-01-01T13:00:00.000Z")
     earlier = _booking("BK-1", "2027-01-01T10:00:00.000Z", "2027-01-01T11:00:00.000Z")
     conflicts = find_conflicts(
         [later, earlier], _ms("2027-01-01T09:00:00Z"), _ms("2027-01-01T14:00:00Z")
     )
-    assert [b.booking_id for b in conflicts] == ["BK-2", "BK-1"]
+    assert [b.booking_id for b in conflicts] == ["BK-1", "BK-2"]
 
 
 def test_offsets_compare_as_absolute_instants() -> None:

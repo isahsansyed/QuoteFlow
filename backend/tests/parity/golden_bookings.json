@@ -371,7 +371,7 @@
       }
     },
     {
-      "name": "demo_availability_guard",
+      "name": "demo_availability_readable",
       "request": {
         "method": "POST",
         "path": "/api/bookings/availability",
@@ -381,15 +381,19 @@
           "timezone": "UTC"
         }
       },
-      "status": 403,
+      "status": 200,
       "body": {
-        "ok": false,
-        "code": "DEMO_MODE_READ_ONLY",
-        "error": "Demo mode is active: server writes and external actions (Sheets, Gmail, Calendar, n8n) are disabled. Use the interactive browser demo instead."
+        "ok": true,
+        "data_mode": "demo",
+        "available": true,
+        "checked_source": "local_bookings",
+        "conflicts": [],
+        "calendar_busy_count": 0,
+        "message": "Slot is open against known bookings (configure GOOGLE_CALENDAR_ID for live Google Calendar check)."
       }
     },
     {
-      "name": "demo_availability_guard_before_validation",
+      "name": "demo_availability_validation",
       "request": {
         "method": "POST",
         "path": "/api/bookings/availability",
@@ -397,11 +401,10 @@
           "bogus": true
         }
       },
-      "status": 403,
+      "status": 400,
       "body": {
         "ok": false,
-        "code": "DEMO_MODE_READ_ONLY",
-        "error": "Demo mode is active: server writes and external actions (Sheets, Gmail, Calendar, n8n) are disabled. Use the interactive browser demo instead."
+        "error": "Invalid input: expected string, received undefined"
       },
       "auth": "key"
     }
@@ -592,7 +595,7 @@
       }
     },
     {
-      "name": "live_no_config_availability",
+      "name": "live_no_config_availability_demo_dataset",
       "request": {
         "method": "POST",
         "path": "/api/bookings/availability",
@@ -602,15 +605,19 @@
           "timezone": "UTC"
         }
       },
-      "status": 403,
+      "status": 200,
       "body": {
-        "ok": false,
-        "code": "ADMIN_KEY_NOT_CONFIGURED",
-        "error": "Live mode requires ADMIN_API_KEY to be configured on the server. Rejecting request to protect live data."
+        "ok": true,
+        "data_mode": "demo",
+        "available": true,
+        "checked_source": "local_bookings",
+        "conflicts": [],
+        "calendar_busy_count": 0,
+        "message": "Slot is open against known bookings (configure GOOGLE_CALENDAR_ID for live Google Calendar check)."
       }
     },
     {
-      "name": "live_no_config_availability_wrong",
+      "name": "live_no_config_availability_wrong_demo_dataset",
       "request": {
         "method": "POST",
         "path": "/api/bookings/availability",
@@ -620,11 +627,15 @@
           "timezone": "UTC"
         }
       },
-      "status": 403,
+      "status": 200,
       "body": {
-        "ok": false,
-        "code": "ADMIN_KEY_NOT_CONFIGURED",
-        "error": "Live mode requires ADMIN_API_KEY to be configured on the server. Rejecting request to protect live data."
+        "ok": true,
+        "data_mode": "demo",
+        "available": true,
+        "checked_source": "local_bookings",
+        "conflicts": [],
+        "calendar_busy_count": 0,
+        "message": "Slot is open against known bookings (configure GOOGLE_CALENDAR_ID for live Google Calendar check)."
       },
       "auth": "wrong"
     }
@@ -906,7 +917,7 @@
       "auth": "key"
     },
     {
-      "name": "live_availability_no_key",
+      "name": "live_availability_no_key_demo_dataset",
       "request": {
         "method": "POST",
         "path": "/api/bookings/availability",
@@ -916,15 +927,19 @@
           "timezone": "UTC"
         }
       },
-      "status": 403,
+      "status": 200,
       "body": {
-        "ok": false,
-        "code": "DEMO_MODE_READ_ONLY",
-        "error": "Demo mode is active: a valid X-Admin-Key is required for live writes and external actions."
+        "ok": true,
+        "data_mode": "demo",
+        "available": true,
+        "checked_source": "local_bookings",
+        "conflicts": [],
+        "calendar_busy_count": 0,
+        "message": "Slot is open against known bookings (configure GOOGLE_CALENDAR_ID for live Google Calendar check)."
       }
     },
     {
-      "name": "live_availability_wrong_key",
+      "name": "live_availability_wrong_key_demo_dataset",
       "request": {
         "method": "POST",
         "path": "/api/bookings/availability",
@@ -934,11 +949,15 @@
           "timezone": "UTC"
         }
       },
-      "status": 403,
+      "status": 200,
       "body": {
-        "ok": false,
-        "code": "ADMIN_AUTH_FORBIDDEN",
-        "error": "Invalid administrative access key."
+        "ok": true,
+        "data_mode": "demo",
+        "available": true,
+        "checked_source": "local_bookings",
+        "conflicts": [],
+        "calendar_busy_count": 0,
+        "message": "Slot is open against known bookings (configure GOOGLE_CALENDAR_ID for live Google Calendar check)."
       },
       "auth": "wrong"
     },
@@ -956,6 +975,7 @@
       "status": 200,
       "body": {
         "ok": true,
+        "data_mode": "demo",
         "available": true,
         "checked_source": "local_bookings",
         "conflicts": [],
@@ -978,6 +998,7 @@
       "status": 200,
       "body": {
         "ok": true,
+        "data_mode": "demo",
         "available": true,
         "checked_source": "local_bookings",
         "conflicts": [],
@@ -1000,6 +1021,7 @@
       "status": 200,
       "body": {
         "ok": true,
+        "data_mode": "demo",
         "available": false,
         "checked_source": "local_bookings",
         "conflicts": [
@@ -1043,6 +1065,7 @@
       "status": 200,
       "body": {
         "ok": true,
+        "data_mode": "demo",
         "available": false,
         "checked_source": "local_bookings",
         "conflicts": [
@@ -1086,6 +1109,7 @@
       "status": 200,
       "body": {
         "ok": true,
+        "data_mode": "demo",
         "available": false,
         "checked_source": "local_bookings",
         "conflicts": [
@@ -1129,6 +1153,7 @@
       "status": 200,
       "body": {
         "ok": true,
+        "data_mode": "demo",
         "available": false,
         "checked_source": "local_bookings",
         "conflicts": [
@@ -1212,6 +1237,7 @@
       "status": 200,
       "body": {
         "ok": true,
+        "data_mode": "demo",
         "available": false,
         "checked_source": "local_bookings",
         "conflicts": [
@@ -1255,6 +1281,7 @@
       "status": 200,
       "body": {
         "ok": true,
+        "data_mode": "demo",
         "available": true,
         "checked_source": "local_bookings",
         "conflicts": [],
@@ -1295,6 +1322,7 @@
       "status": 200,
       "body": {
         "ok": true,
+        "data_mode": "demo",
         "available": true,
         "checked_source": "local_bookings",
         "conflicts": [],
@@ -1318,6 +1346,7 @@
       "status": 200,
       "body": {
         "ok": true,
+        "data_mode": "demo",
         "available": true,
         "checked_source": "local_bookings",
         "conflicts": [],
@@ -1621,6 +1650,7 @@
       "status": 200,
       "body": {
         "ok": true,
+        "data_mode": "demo",
         "available": true,
         "checked_source": "local_bookings",
         "conflicts": [],

@@ -108,13 +108,14 @@ def parse_instant_ms(value: str) -> int | None:
 def find_conflicts(
     bookings: list[Booking], start_ms: int, end_ms: int
 ) -> list[Booking]:
-    """Local overlaps in store order, exactly as Node filters them.
+    """Local overlaps sorted by start instant (fix #9).
 
-    Cancelled bookings never conflict; bookings whose stored dates do
-    not parse are skipped; touching slots (end == start) are open
-    because both comparisons are strict.
+    Node returned conflicts in store order; now chronological, ties
+    by booking id. Cancelled bookings never conflict; bookings whose
+    stored dates do not parse are skipped; touching slots
+    (end == start) are open because both comparisons are strict.
     """
-    conflicts = []
+    conflicts: list[tuple[int, str, Booking]] = []
     for booking in bookings:
         if booking.status is BookingStatus.CANCELLED:
             continue
@@ -123,8 +124,9 @@ def find_conflicts(
         if booked_start is None or booked_end is None:
             continue
         if start_ms < booked_end and end_ms > booked_start:
-            conflicts.append(booking)
-    return conflicts
+            conflicts.append((booked_start, booking.booking_id, booking))
+    conflicts.sort(key=lambda item: (item[0], item[1]))
+    return [booking for _, _, booking in conflicts]
 
 
 def _date_bound_ms(value: str, field: str, end_of_day: bool) -> int | None:
