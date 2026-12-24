@@ -81,7 +81,7 @@ class _Normalizer:
             assert re.fullmatch(r"BK-\d{4}-\d{3,}", str(value)), value
             return self._mapped(self._booking_ids, str(value), "<booking-id>")
         if key == "calendar_event_id" and value not in _SEED_EVENT_IDS:
-            assert re.fullmatch(r"demo-event-[0-9a-z]+", str(value)), value
+            assert re.fullmatch(r"local-event-[0-9a-z]+-\d+", str(value)), value
             return self._mapped(self._event_ids, str(value), "<event-id>")
         if key == "created_at" and value not in _SEED_CREATED:
             assert _ISO_MS.match(str(value)), value
@@ -251,7 +251,8 @@ def test_configured_sheets_reports_unavailable_honestly(tmp_path: Path) -> None:
     )
     assert response.status_code == 201
     body = response.json()
-    assert body["execution_mode"] == "demo"
+    assert body["execution_mode"] == "local"
+    assert body["n8n_reply"] is None
     assert body["booking"]["status"] == "Pending"
     assert body["sheets_sync"]["ok"] is False
     assert "not available in the Python backend yet" in body["sheets_sync"]["error"]

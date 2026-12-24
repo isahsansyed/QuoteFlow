@@ -3,7 +3,7 @@
 Same golden fixture/sequence as the dashboard test; only audit
 cases are compared here, other cases assert status so the write
 sequence that produces the entries stays honest. Entry ids and
-timestamps are shape-asserted; the demo-event id inside the
+timestamps are shape-asserted; the local-event id inside the
 booking summary is normalised. The sequence proves the
 audit_logging_enabled toggle is unenforced (entries keep coming
 after it is switched off), exactly as Node behaves.
@@ -26,7 +26,7 @@ GOLDEN = json.loads(
 TEST_KEY = "parity-test-key-not-a-secret"
 AUDIT_ID_RE = re.compile(r"^AUD-[0-9A-F]{8}$")
 TIMESTAMP_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
-EVENT_RE = re.compile(r"event=demo-event-[a-z0-9]+")
+EVENT_RE = re.compile(r"event=local-event-[a-z0-9]+-\d+")
 
 
 def _client(tmp_path: Path, settings: Settings) -> TestClient:
@@ -62,7 +62,7 @@ def _normalise(body: dict[str, Any]) -> dict[str, Any]:
                 **log,
                 "id": "<audit-id>",
                 "timestamp": "<timestamp>",
-                "summary": EVENT_RE.sub("event=<demo-event>", log["summary"]),
+                "summary": EVENT_RE.sub("event=<local-event>", log["summary"]),
             }
         )
     return {**body, "logs": logs}

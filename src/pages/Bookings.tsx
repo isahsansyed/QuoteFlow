@@ -605,9 +605,11 @@ export function Bookings() {
                         <StatusLabel label={b.deposit_paid ? 'Paid' : 'Unpaid'} />
                       </td>
                       <td className="py-3 px-4 text-xs text-[#64748B] dark:text-[#94A3B8] whitespace-nowrap">
-                        {isDemoMode || b.calendar_event_id.startsWith('demo_')
-                          ? 'Demo event'
-                          : b.calendar_event_id || 'Not set'}
+                        {b.execution_mode === 'local'
+                          ? 'Local event'
+                          : isDemoMode || b.calendar_event_id.startsWith('demo-event-')
+                            ? 'Demo event'
+                            : b.calendar_event_id || 'Not set'}
                       </td>
                     </tr>
                   ))}

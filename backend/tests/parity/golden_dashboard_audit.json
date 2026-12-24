@@ -1911,7 +1911,7 @@
             "resource_id": "BK-2026-004",
             "status": "success",
             "mode": "demo",
-            "summary": "Booked Kickoff Call for Audit Probe (2027-01-15T10:00:00.000Z) [event=demo-event-mxzufb58, sheets=skipped]"
+            "summary": "Booked Kickoff Call for Audit Probe (2027-01-15T10:00:00.000Z) [event=local-event-mxzufb58-1, sheets=skipped]"
           },
           {
             "id": "AUD-57ABAC32",
@@ -2036,7 +2036,7 @@
             "resource_id": "BK-2026-004",
             "status": "success",
             "mode": "demo",
-            "summary": "Booked Kickoff Call for Audit Probe (2027-01-15T10:00:00.000Z) [event=demo-event-mxzufb58, sheets=skipped]"
+            "summary": "Booked Kickoff Call for Audit Probe (2027-01-15T10:00:00.000Z) [event=local-event-mxzufb58-1, sheets=skipped]"
           },
           {
             "id": "AUD-57ABAC32",

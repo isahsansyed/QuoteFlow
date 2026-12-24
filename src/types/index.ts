@@ -72,7 +72,7 @@ export interface BookingRecord {
   deposit_paid: boolean;
   notes: string;
   created_at: string;
-  execution_mode: 'demo' | 'n8n_live';
+  execution_mode: 'demo' | 'local' | 'n8n_live';
   client_name: string;
   client_company: string;
   client_email: string;

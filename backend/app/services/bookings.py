@@ -8,6 +8,7 @@ Dispatch failure keeps Node's semantics: token consumed, 502, and no
 booking record created (no partial state).
 """
 
+import itertools
 import re
 import time
 from dataclasses import dataclass
@@ -181,18 +182,30 @@ class CreatedBooking:
     execution_mode: str
     booking: dict[str, Any]
     sheets_sync: dict[str, Any]
+    n8n_reply: str | None
     message: str
 
 
-def _demo_event_id() -> str:
-    """Node local event id: demo-event-<epoch millis base36>."""
+_EVENT_COUNTER = itertools.count(1)
+
+
+def _local_event_id(existing: set[str]) -> str:
+    """Collision-checked local event id (fix #13).
+
+    ``local-event-<epoch millis base36>-<counter>``; the counter
+    separates same-millisecond creates and the loop skips any id a
+    stored booking already carries (e.g. after a restart).
+    """
     millis = int(time.time() * 1000)
     digits = "0123456789abcdefghijklmnopqrstuvwxyz"
     encoded = ""
     while millis:
         millis, remainder = divmod(millis, 36)
         encoded = digits[remainder] + encoded
-    return f"demo-event-{encoded or '0'}"
+    while True:
+        candidate = f"local-event-{encoded or '0'}-{next(_EVENT_COUNTER)}"
+        if candidate not in existing:
+            return candidate
 
 
 class BookingService:
@@ -522,7 +535,9 @@ class BookingService:
                 booking_id="",
                 quote_id=quote.quote_id,
                 client_id=client.client_id,
-                calendar_event_id=_demo_event_id(),
+                calendar_event_id=_local_event_id(
+                    {b.calendar_event_id for b in self._bookings.list(owner_id)}
+                ),
                 start_iso=inp.start_iso,
                 end_iso=inp.end_iso,
                 timezone=inp.timezone,
@@ -531,7 +546,7 @@ class BookingService:
                 deposit_paid=inp.deposit_paid,
                 notes=inp.notes,
                 created_at=now_iso(),
-                execution_mode=ExecutionMode.DEMO,
+                execution_mode=ExecutionMode.LOCAL,
             ),
         )
         sync = sheets_sync_body(sheets_configured)
@@ -551,8 +566,9 @@ class BookingService:
                 f"{message} Google Sheets write FAILED: {SHEETS_UNAVAILABLE_ERROR}"
             )
         return CreatedBooking(
-            execution_mode=ExecutionMode.DEMO.value,
+            execution_mode=ExecutionMode.LOCAL.value,
             booking=self._enrich(owner_id, booking),
             sheets_sync=sync,
+            n8n_reply=None,
             message=message,
         )

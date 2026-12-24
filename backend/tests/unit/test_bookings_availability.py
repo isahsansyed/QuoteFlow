@@ -288,3 +288,15 @@ def test_list_filters_sort_and_invalid_start_placement() -> None:
     ):
         with pytest.raises(ValidationFailed):
             service.list_bookings(owner, **kwargs)
+
+
+def test_local_event_ids_unique_and_collision_checked() -> None:
+    """Fix #13: same-millisecond ids differ; stored ids are skipped."""
+    import re
+
+    from app.services.bookings import _local_event_id
+
+    ids = {_local_event_id(set()) for _ in range(50)}
+    assert len(ids) == 50
+    assert all(re.fullmatch(r"local-event-[0-9a-z]+-\d+", i) for i in ids)
+    assert _local_event_id(ids) not in ids

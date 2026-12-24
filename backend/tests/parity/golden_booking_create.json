@@ -1067,12 +1067,12 @@
       "status": 201,
       "body": {
         "ok": true,
-        "execution_mode": "demo",
+        "execution_mode": "local",
         "booking": {
           "booking_id": "BK-2026-004",
           "quote_id": "QT-2026-006",
           "client_id": "CLI-002",
-          "calendar_event_id": "demo-event-mxztz8kj",
+          "calendar_event_id": "local-event-mxztz8kj-1",
           "start_iso": "2027-01-04T10:00:00.000Z",
           "end_iso": "2027-01-04T11:00:00.000Z",
           "timezone": "Asia/Karachi",
@@ -1081,7 +1081,7 @@
           "deposit_paid": false,
           "notes": "",
           "created_at": "2026-12-23T07:48:16.292Z",
-          "execution_mode": "demo",
+          "execution_mode": "local",
           "client_name": "Marcus Chen",
           "client_company": "Veridian Health Systems",
           "client_email": "m.chen@veridianhealth.example",
@@ -1093,6 +1093,7 @@
           "synced": false,
           "skipped": true
         },
+        "n8n_reply": null,
         "message": "Booking recorded locally (not written to Google Calendar)."
       }
     },
@@ -1241,12 +1242,12 @@
       "status": 201,
       "body": {
         "ok": true,
-        "execution_mode": "demo",
+        "execution_mode": "local",
         "booking": {
           "booking_id": "BK-2026-005",
           "quote_id": "QT-2026-001",
           "client_id": "CLI-001",
-          "calendar_event_id": "demo-event-mxztz8ll",
+          "calendar_event_id": "local-event-mxztz8ll-1",
           "start_iso": "2027-01-05T10:00:00.000Z",
           "end_iso": "2027-01-05T11:00:00.000Z",
           "timezone": "Asia/Karachi",
@@ -1255,7 +1256,7 @@
           "deposit_paid": true,
           "notes": "Bring roadmap",
           "created_at": "2026-12-23T07:48:16.329Z",
-          "execution_mode": "demo",
+          "execution_mode": "local",
           "client_name": "Elena Rostova",
           "client_company": "Northstar Logistics",
           "client_email": "elena@northstarlogistics.example",
@@ -1267,6 +1268,7 @@
           "synced": false,
           "skipped": true
         },
+        "n8n_reply": null,
         "message": "Booking recorded locally (not written to Google Calendar)."
       }
     },
@@ -1328,12 +1330,12 @@
       "status": 201,
       "body": {
         "ok": true,
-        "execution_mode": "demo",
+        "execution_mode": "local",
         "booking": {
           "booking_id": "BK-2026-006",
           "quote_id": "QT-2026-001",
           "client_id": "CLI-001",
-          "calendar_event_id": "demo-event-mxztz8lo",
+          "calendar_event_id": "local-event-mxztz8lo-1",
           "start_iso": "2027-01-06T10:00:00.000Z",
           "end_iso": "2027-01-06T10:45:00.000Z",
           "timezone": "Asia/Karachi",
@@ -1342,7 +1344,7 @@
           "deposit_paid": false,
           "notes": "",
           "created_at": "2026-12-23T07:48:16.333Z",
-          "execution_mode": "demo",
+          "execution_mode": "local",
           "client_name": "Elena Rostova",
           "client_company": "Northstar Logistics",
           "client_email": "elena@northstarlogistics.example",
@@ -1354,6 +1356,7 @@
           "synced": false,
           "skipped": true
         },
+        "n8n_reply": null,
         "message": "Booking recorded locally (not written to Google Calendar)."
       }
     },
@@ -1417,12 +1420,12 @@
       "status": 201,
       "body": {
         "ok": true,
-        "execution_mode": "demo",
+        "execution_mode": "local",
         "booking": {
           "booking_id": "BK-2026-007",
           "quote_id": "QT-2026-003",
           "client_id": "CLI-004",
-          "calendar_event_id": "demo-event-mxztz8lt",
+          "calendar_event_id": "local-event-mxztz8lt-1",
           "start_iso": "2027-01-07T10:00:00.000Z",
           "end_iso": "2027-01-07T11:00:00.000Z",
           "timezone": "Asia/Karachi",
@@ -1431,7 +1434,7 @@
           "deposit_paid": false,
           "notes": "",
           "created_at": "2026-12-23T07:48:16.337Z",
-          "execution_mode": "demo",
+          "execution_mode": "local",
           "client_name": "Devon Brooks",
           "client_company": "Cinder Analytics",
           "client_email": "devon@cinderanalytics.example",
@@ -1443,6 +1446,7 @@
           "synced": false,
           "skipped": true
         },
+        "n8n_reply": null,
         "message": "Booking recorded locally (not written to Google Calendar)."
       }
     },
@@ -1506,12 +1510,12 @@
       "status": 201,
       "body": {
         "ok": true,
-        "execution_mode": "demo",
+        "execution_mode": "local",
         "booking": {
           "booking_id": "BK-2026-008",
           "quote_id": "QT-2026-004",
           "client_id": "CLI-003",
-          "calendar_event_id": "demo-event-mxztz8m4",
+          "calendar_event_id": "local-event-mxztz8m4-1",
           "start_iso": "2027-01-08T10:00:00.000Z",
           "end_iso": "2027-01-08T11:00:00.000Z",
           "timezone": "Asia/Karachi",
@@ -1520,7 +1524,7 @@
           "deposit_paid": false,
           "notes": "padded note",
           "created_at": "2026-12-23T07:48:16.349Z",
-          "execution_mode": "demo",
+          "execution_mode": "local",
           "client_name": "Hannah Lindqvist",
           "client_company": "Klara Studio AB",
           "client_email": "hannah@klarastudio.example",
@@ -1532,6 +1536,7 @@
           "synced": false,
           "skipped": true
         },
+        "n8n_reply": null,
         "message": "Booking recorded locally (not written to Google Calendar)."
       }
     },
@@ -1616,12 +1621,12 @@
       "status": 201,
       "body": {
         "ok": true,
-        "execution_mode": "demo",
+        "execution_mode": "local",
         "booking": {
           "booking_id": "BK-2026-009",
           "quote_id": "QT-2026-005",
           "client_id": "CLI-005",
-          "calendar_event_id": "demo-event-mxztz8m9",
+          "calendar_event_id": "local-event-mxztz8m9-1",
           "start_iso": "2027-01-09T10:00:00.000Z",
           "end_iso": "2027-01-09T11:00:00.000Z",
           "timezone": "Asia/Karachi",
@@ -1630,7 +1635,7 @@
           "deposit_paid": false,
           "notes": "",
           "created_at": "2026-12-23T07:48:16.354Z",
-          "execution_mode": "demo",
+          "execution_mode": "local",
           "client_name": "Priya Nair",
           "client_company": "Solstice Commerce",
           "client_email": "priya@solsticecommerce.example",
@@ -1642,6 +1647,7 @@
           "synced": false,
           "skipped": true
         },
+        "n8n_reply": null,
         "message": "Booking recorded locally (not written to Google Calendar)."
       }
     },
@@ -1727,12 +1733,12 @@
       "status": 201,
       "body": {
         "ok": true,
-        "execution_mode": "demo",
+        "execution_mode": "local",
         "booking": {
           "booking_id": "BK-2026-010",
           "quote_id": "QT-2026-002",
           "client_id": "CLI-002",
-          "calendar_event_id": "demo-event-mxztz8me",
+          "calendar_event_id": "local-event-mxztz8me-1",
           "start_iso": "2027-01-10T10:00:00.000Z",
           "end_iso": "2027-01-10T11:00:00.000Z",
           "timezone": "Asia/Karachi",
@@ -1741,7 +1747,7 @@
           "deposit_paid": false,
           "notes": "",
           "created_at": "2026-12-23T07:48:16.358Z",
-          "execution_mode": "demo",
+          "execution_mode": "local",
           "client_name": "Marcus Chen",
           "client_company": "Veridian Health Systems",
           "client_email": "m.chen@veridianhealth.example",
@@ -1753,6 +1759,7 @@
           "synced": false,
           "skipped": true
         },
+        "n8n_reply": null,
         "message": "Booking recorded locally (not written to Google Calendar)."
       }
     },
@@ -1832,7 +1839,7 @@
             "booking_id": "BK-2026-004",
             "quote_id": "QT-2026-006",
             "client_id": "CLI-002",
-            "calendar_event_id": "demo-event-mxztz8kj",
+            "calendar_event_id": "local-event-mxztz8kj-1",
             "start_iso": "2027-01-04T10:00:00.000Z",
             "end_iso": "2027-01-04T11:00:00.000Z",
             "timezone": "Asia/Karachi",
@@ -1841,7 +1848,7 @@
             "deposit_paid": false,
             "notes": "",
             "created_at": "2026-12-23T07:48:16.292Z",
-            "execution_mode": "demo",
+            "execution_mode": "local",
             "client_name": "Marcus Chen",
             "client_company": "Veridian Health Systems",
             "client_email": "m.chen@veridianhealth.example",
@@ -1852,7 +1859,7 @@
             "booking_id": "BK-2026-005",
             "quote_id": "QT-2026-001",
             "client_id": "CLI-001",
-            "calendar_event_id": "demo-event-mxztz8ll",
+            "calendar_event_id": "local-event-mxztz8ll-1",
             "start_iso": "2027-01-05T10:00:00.000Z",
             "end_iso": "2027-01-05T11:00:00.000Z",
             "timezone": "Asia/Karachi",
@@ -1861,7 +1868,7 @@
             "deposit_paid": true,
             "notes": "Bring roadmap",
             "created_at": "2026-12-23T07:48:16.329Z",
-            "execution_mode": "demo",
+            "execution_mode": "local",
             "client_name": "Elena Rostova",
             "client_company": "Northstar Logistics",
             "client_email": "elena@northstarlogistics.example",
@@ -1872,7 +1879,7 @@
             "booking_id": "BK-2026-006",
             "quote_id": "QT-2026-001",
             "client_id": "CLI-001",
-            "calendar_event_id": "demo-event-mxztz8lo",
+            "calendar_event_id": "local-event-mxztz8lo-1",
             "start_iso": "2027-01-06T10:00:00.000Z",
             "end_iso": "2027-01-06T10:45:00.000Z",
             "timezone": "Asia/Karachi",
@@ -1881,7 +1888,7 @@
             "deposit_paid": false,
             "notes": "",
             "created_at": "2026-12-23T07:48:16.333Z",
-            "execution_mode": "demo",
+            "execution_mode": "local",
             "client_name": "Elena Rostova",
             "client_company": "Northstar Logistics",
             "client_email": "elena@northstarlogistics.example",
@@ -1892,7 +1899,7 @@
             "booking_id": "BK-2026-007",
             "quote_id": "QT-2026-003",
             "client_id": "CLI-004",
-            "calendar_event_id": "demo-event-mxztz8lt",
+            "calendar_event_id": "local-event-mxztz8lt-1",
             "start_iso": "2027-01-07T10:00:00.000Z",
             "end_iso": "2027-01-07T11:00:00.000Z",
             "timezone": "Asia/Karachi",
@@ -1901,7 +1908,7 @@
             "deposit_paid": false,
             "notes": "",
             "created_at": "2026-12-23T07:48:16.337Z",
-            "execution_mode": "demo",
+            "execution_mode": "local",
             "client_name": "Devon Brooks",
             "client_company": "Cinder Analytics",
             "client_email": "devon@cinderanalytics.example",
@@ -1912,7 +1919,7 @@
             "booking_id": "BK-2026-008",
             "quote_id": "QT-2026-004",
             "client_id": "CLI-003",
-            "calendar_event_id": "demo-event-mxztz8m4",
+            "calendar_event_id": "local-event-mxztz8m4-1",
             "start_iso": "2027-01-08T10:00:00.000Z",
             "end_iso": "2027-01-08T11:00:00.000Z",
             "timezone": "Asia/Karachi",
@@ -1921,7 +1928,7 @@
             "deposit_paid": false,
             "notes": "padded note",
             "created_at": "2026-12-23T07:48:16.349Z",
-            "execution_mode": "demo",
+            "execution_mode": "local",
             "client_name": "Hannah Lindqvist",
             "client_company": "Klara Studio AB",
             "client_email": "hannah@klarastudio.example",
@@ -1932,7 +1939,7 @@
             "booking_id": "BK-2026-009",
             "quote_id": "QT-2026-005",
             "client_id": "CLI-005",
-            "calendar_event_id": "demo-event-mxztz8m9",
+            "calendar_event_id": "local-event-mxztz8m9-1",
             "start_iso": "2027-01-09T10:00:00.000Z",
             "end_iso": "2027-01-09T11:00:00.000Z",
             "timezone": "Asia/Karachi",
@@ -1941,7 +1948,7 @@
             "deposit_paid": false,
             "notes": "",
             "created_at": "2026-12-23T07:48:16.354Z",
-            "execution_mode": "demo",
+            "execution_mode": "local",
             "client_name": "Priya Nair",
             "client_company": "Solstice Commerce",
             "client_email": "priya@solsticecommerce.example",
@@ -1952,7 +1959,7 @@
             "booking_id": "BK-2026-010",
             "quote_id": "QT-2026-002",
             "client_id": "CLI-002",
-            "calendar_event_id": "demo-event-mxztz8me",
+            "calendar_event_id": "local-event-mxztz8me-1",
             "start_iso": "2027-01-10T10:00:00.000Z",
             "end_iso": "2027-01-10T11:00:00.000Z",
             "timezone": "Asia/Karachi",
@@ -1961,7 +1968,7 @@
             "deposit_paid": false,
             "notes": "",
             "created_at": "2026-12-23T07:48:16.358Z",
-            "execution_mode": "demo",
+            "execution_mode": "local",
             "client_name": "Marcus Chen",
             "client_company": "Veridian Health Systems",
             "client_email": "m.chen@veridianhealth.example",

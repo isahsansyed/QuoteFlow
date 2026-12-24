@@ -160,6 +160,7 @@ def create_booking(
             "execution_mode": created.execution_mode,
             "booking": created.booking,
             "sheets_sync": created.sheets_sync,
+            "n8n_reply": created.n8n_reply,
             "message": created.message,
         }
         idempotency.save("create_booking", idempotency_key, 201, body)

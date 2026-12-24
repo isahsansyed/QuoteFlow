@@ -40,9 +40,15 @@ class BookingStatus(StrEnum):
 
 
 class ExecutionMode(StrEnum):
-    """Whether a record was created in demo or via live n8n."""
+    """How a record was created: demo seed, local, or live n8n.
+
+    ``local`` (fix #13) is a real live-mode record kept only in
+    QuoteFlow — not written to Google Calendar/Sheets — and must
+    never be dressed as ``demo``.
+    """
 
     DEMO = "demo"
+    LOCAL = "local"
     N8N_LIVE = "n8n_live"
 
 
