@@ -27,6 +27,7 @@ import { useToast } from '../../context/ToastContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useDemo } from '../../context/DemoContext';
 import { useAssistant } from '../../context/AssistantContext';
+import { useAuth } from '../../context/AuthContext';
 import { ChatPanel } from '../assistant/ChatPanel';
 import { formatDate, formatDateTime } from '../../utils/date';
 import { useIntegrationStatus } from '../../hooks/useIntegrationStatus';
@@ -83,6 +84,7 @@ export function AppShell() {
   const queryClient = useQueryClient();
   const { resolved, toggleTheme } = useTheme();
   const { drawerOpen, setDrawerOpen } = useAssistant();
+  const { user: authUser, logout } = useAuth();
   const {
     health: healthData,
     isDemoMode,
@@ -296,7 +298,7 @@ export function AppShell() {
           <div className="flex items-center justify-between">
             <span>Workspace Mode</span>
             <span className="font-mono font-medium text-[#0F172A] dark:text-[#F8FAFC]">
-              {!isDemoMode && healthData?.data_mode === 'live' ? 'Live' : 'Demo Mode'}
+              {authUser ? 'Live' : !isDemoMode && healthData?.data_mode === 'live' ? 'Live' : 'Demo Mode'}
             </span>
           </div>
         </div>
@@ -422,6 +424,37 @@ export function AppShell() {
                 <Moon className="w-3.5 h-3.5" />
               )}
             </button>
+
+            {authUser ? (
+              <span className="hidden md:inline-flex items-center gap-2 text-xs text-[#64748B] dark:text-[#94A3B8]">
+                <span className="max-w-[160px] truncate" title={authUser.email}>
+                  {authUser.display_name || authUser.email}
+                  {authUser.role === 'super_admin' ? ' · Admin' : ''}
+                </span>
+                {authUser.role === 'super_admin' && (
+                  <NavLink
+                    to="/admin"
+                    className="font-medium text-[#172554] dark:text-[#60A5FA] hover:underline whitespace-nowrap"
+                  >
+                    Admin
+                  </NavLink>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void logout()}
+                  className="rounded-md border border-[#E2E8F0] dark:border-[#273449] px-2.5 py-1.5 font-medium hover:text-[#0F172A] dark:hover:text-[#F8FAFC] whitespace-nowrap"
+                >
+                  Log out
+                </button>
+              </span>
+            ) : (
+              <NavLink
+                to="/login"
+                className="inline-flex items-center rounded-md border border-[#E2E8F0] dark:border-[#273449] px-2.5 py-1.5 text-xs font-medium text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] whitespace-nowrap"
+              >
+                Log in
+              </NavLink>
+            )}
 
             <button
               type="button"

@@ -11,6 +11,7 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../services/api';
 import { useToast } from './ToastContext';
+import { useAuth } from './AuthContext';
 import { calculateQuotePreview } from '../utils/calculator';
 import {
   formatDate,
@@ -401,20 +402,21 @@ const DemoContext = createContext<DemoContextValue | null>(null);
 
 export function DemoProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
+  const { user: authUser } = useAuth();
   const queryClient = useQueryClient();
   const assistantResetRef = useRef<(() => void) | null>(null);
   const [simulation, setSimulation] = useState<SimulationPayload | null>(null);
   const [isResetting, setIsResetting] = useState(false);
 
   const healthQuery = useQuery<HealthPayload>({
-    queryKey: ['health'],
+    queryKey: ['health', authUser?.id ?? 'anon'],
     queryFn: async () => (await api.get('/health')).data,
     refetchInterval: 60000,
     staleTime: 15000,
   });
 
   const health = healthQuery.data;
-  const isDemoMode = health?.request_mode !== 'live';
+  const isDemoMode = !authUser && health?.request_mode !== 'live';
   const demoModeEnforced = health?.demo_mode_enforced ?? true;
   const liveModeAvailable = health?.live_mode_available ?? false;
   const adminKeyEnforced = health?.admin_key_enforced ?? false;
