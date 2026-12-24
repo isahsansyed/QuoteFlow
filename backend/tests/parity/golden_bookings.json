@@ -1082,10 +1082,35 @@
           "timezone": "Asia/Karachi"
         }
       },
-      "status": 400,
+      "status": 200,
       "body": {
-        "ok": false,
-        "error": "Invalid ISO datetime"
+        "ok": true,
+        "available": false,
+        "checked_source": "local_bookings",
+        "conflicts": [
+          {
+            "booking_id": "BK-2026-001",
+            "quote_id": "QT-2026-001",
+            "client_id": "CLI-001",
+            "calendar_event_id": "demo-event-901a4f",
+            "start_iso": "2026-12-22T17:00:00.000Z",
+            "end_iso": "2026-12-22T18:00:00.000Z",
+            "timezone": "America/Los_Angeles",
+            "meeting_type": "Northstar Logistics — Project Kickoff",
+            "status": "Confirmed",
+            "deposit_paid": true,
+            "notes": "Review n8n credentials and Sheets schema mapping.",
+            "created_at": "2026-12-14T16:10:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
+            "quote_total_usd": 2664.75,
+            "quote_status": "Approved"
+          }
+        ],
+        "calendar_busy_count": 0,
+        "message": "Found 1 local booking overlap(s) in this time window."
       },
       "auth": "key"
     },
@@ -1100,15 +1125,19 @@
           "timezone": "Asia/Karachi"
         }
       },
-      "status": 400,
+      "status": 200,
       "body": {
-        "ok": false,
-        "error": "Invalid ISO datetime"
+        "ok": true,
+        "available": true,
+        "checked_source": "local_bookings",
+        "conflicts": [],
+        "calendar_busy_count": 0,
+        "message": "Slot is open against known bookings (configure GOOGLE_CALENDAR_ID for live Google Calendar check)."
       },
       "auth": "key"
     },
     {
-      "name": "avail_bogus_timezone_accepted",
+      "name": "avail_bogus_timezone_rejected",
       "request": {
         "method": "POST",
         "path": "/api/bookings/availability",
@@ -1118,14 +1147,10 @@
           "timezone": "Not/AZone"
         }
       },
-      "status": 200,
+      "status": 400,
       "body": {
-        "ok": true,
-        "available": true,
-        "checked_source": "local_bookings",
-        "conflicts": [],
-        "calendar_busy_count": 0,
-        "message": "Slot is open against known bookings (configure GOOGLE_CALENDAR_ID for live Google Calendar check)."
+        "ok": false,
+        "error": "Invalid timezone \"Not/AZone\": expected an IANA timezone name such as \"Asia/Karachi\" or \"UTC\"."
       },
       "auth": "key"
     },

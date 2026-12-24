@@ -240,9 +240,10 @@ class BookingService:
     ) -> Availability:
         """Local-overlap availability with Node's messages and shape.
 
-        The request timezone does not affect the local check in Node
-        (it is only forwarded to Google Calendar), and no working
-        hours or settings narrow the window.
+        Instants compare as absolute UTC time (fix #7): an offset
+        form and its Z form are the same moment. The validated IANA
+        timezone is for display/Calendar forwarding and never shifts
+        the comparison; no working-hours window narrows availability.
         """
         start_ms = parse_instant_ms(start_iso)
         end_ms = parse_instant_ms(end_iso)

@@ -1,28 +1,45 @@
-"""Booking boundary schemas mirroring Node's Zod booking schemas.
+"""Booking boundary schemas (Node shapes, post-parity fix #7).
 
-Availability and create inputs live here. Pydantic validates at the
-boundary only, and parse failures map back to Node's first Zod issue
-as ``400 {"ok": false, "error": msg}`` with no code field.
+Availability and create inputs live here. Instants may carry ``Z``
+or a numeric offset (``+05:00``) — both name an absolute moment and
+are compared as UTC; the ``timezone`` field must be a real IANA name
+and is stored/echoed for display and the future Calendar event, it
+never shifts the overlap comparison, and no working-hours window
+constrains availability (that is a product decision, not assumed).
+Pydantic validates at the boundary only; parse failures answer
+``400 {"ok": false, "error": msg}`` with no code field.
 """
 
 import re
 from datetime import datetime
+from functools import lru_cache
 from typing import Annotated, Any
+from zoneinfo import available_timezones
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationError
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    ValidationError,
+)
 
 from app.core.exceptions import ValidationFailed
 from app.schemas.clients import Email, Trimmed
 from app.schemas.quotes import Boolean, OptionalTrimmed
 
-# Zod z.string().datetime() with no options: UTC ISO datetime with a
-# literal Z only. Offsets such as +05:00 are rejected by Node, even
-# though they name the same instant; replicated for parity.
-_DATETIME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$")
+# ISO instant with an explicit zone: literal Z or a numeric offset
+# with colon (+05:00). Node's Zod datetime() rejected offsets even
+# though they name the same instant (fix #7); a missing zone, a
+# space separator, and +0500 without colon stay rejected.
+_DATETIME_RE = re.compile(
+    r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$"
+)
 
 
 def _check_datetime(value: Any) -> Any:
-    """Zod .datetime(): strict UTC ISO shape and a real calendar date."""
+    """Strict ISO instant shape and a real calendar date/offset."""
     if not isinstance(value, str):
         return value
     if not _DATETIME_RE.match(value):
@@ -31,13 +48,36 @@ def _check_datetime(value: Any) -> Any:
         # Fractional seconds beyond microseconds are truncated by both
         # JS Date (to milliseconds) and Python here; the service layer
         # compares at millisecond precision, as Node does.
-        datetime.fromisoformat(value.replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        offset = parsed.utcoffset()
+        if offset is not None and abs(offset.total_seconds()) >= 24 * 3600:
+            raise ValueError("invalid_datetime")
     except ValueError:
         raise ValueError("invalid_datetime") from None
     return value
 
 
-UtcDateTime = Annotated[str, BeforeValidator(_check_datetime)]
+InstantDateTime = Annotated[str, BeforeValidator(_check_datetime)]
+# Back-compat alias for the confirmation schema import.
+UtcDateTime = InstantDateTime
+
+
+@lru_cache(maxsize=1)
+def _iana_timezones() -> frozenset[str]:
+    """IANA names this host knows (zoneinfo database)."""
+    return frozenset(available_timezones())
+
+
+def _check_timezone(value: str) -> str:
+    """A real IANA timezone name, not just 2-64 characters (#7)."""
+    if value not in _iana_timezones():
+        raise ValueError("invalid_timezone")
+    return value
+
+
+IanaTimezone = Annotated[
+    Trimmed, Field(min_length=2, max_length=64), AfterValidator(_check_timezone)
+]
 
 
 class CreateBookingRequest(BaseModel):
@@ -49,9 +89,9 @@ class CreateBookingRequest(BaseModel):
     client_id: OptionalTrimmed = None
     client_email: Email
     quote_id: Annotated[Trimmed, Field(min_length=1)]
-    start_iso: UtcDateTime
-    end_iso: UtcDateTime
-    timezone: Annotated[Trimmed, Field(min_length=2, max_length=64)]
+    start_iso: InstantDateTime
+    end_iso: InstantDateTime
+    timezone: IanaTimezone
     meeting_type: Annotated[Trimmed, Field(min_length=2, max_length=100)]
     deposit_paid: Boolean = False
     notes: Annotated[Trimmed, Field(max_length=2000)] = ""
@@ -63,9 +103,9 @@ class AvailabilityRequest(BaseModel):
 
     model_config = ConfigDict(strict=True, extra="ignore")
 
-    start_iso: UtcDateTime
-    end_iso: UtcDateTime
-    timezone: Annotated[Trimmed, Field(min_length=2, max_length=64)]
+    start_iso: InstantDateTime
+    end_iso: InstantDateTime
+    timezone: IanaTimezone
 
 
 def _js_type(value: Any) -> str:
@@ -100,6 +140,11 @@ def _node_message(error: Any, payload: dict[str, Any]) -> str:
     ctx_error = str((error.get("ctx") or {}).get("error", ""))
     if "invalid_datetime" in ctx_error:
         return "Invalid ISO datetime"
+    if "invalid_timezone" in ctx_error:
+        return (
+            f'Invalid timezone "{payload.get(field)}": expected an '
+            'IANA timezone name such as "Asia/Karachi" or "UTC".'
+        )
     if "invalid_email" in ctx_error:
         return "Invalid email address"
     if "invalid_string_null" in ctx_error:
@@ -150,10 +195,10 @@ def _parse[ModelT: BaseModel](
 
 
 def parse_availability(payload: Any) -> AvailabilityRequest:
-    """Validate an availability body exactly as Node's schema."""
+    """Validate an availability body (fix #7 timezone contract)."""
     return _parse(AvailabilityRequest, payload, "Invalid time range")
 
 
 def parse_create_booking(payload: Any) -> CreateBookingRequest:
-    """Validate a create body exactly as Node's createBookingSchema."""
+    """Validate a create body (Node shape, fix #7 timezone rules)."""
     return _parse(CreateBookingRequest, payload, "Invalid booking payload")

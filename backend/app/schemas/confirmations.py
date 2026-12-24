@@ -15,7 +15,7 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationError
 
 from app.core.exceptions import ValidationFailed
-from app.schemas.bookings import UtcDateTime
+from app.schemas.bookings import IanaTimezone, InstantDateTime
 from app.schemas.clients import Email, Trimmed
 from app.schemas.quotes import Boolean
 
@@ -60,9 +60,9 @@ class BookingConfirmationPayload(BaseModel):
     quote_id: Annotated[CanonicalId, Field(min_length=1)]
     client_id: NullableTrimmed = None
     client_email: Email
-    start_iso: UtcDateTime
-    end_iso: UtcDateTime
-    timezone: Annotated[Trimmed, Field(min_length=2, max_length=64)]
+    start_iso: InstantDateTime
+    end_iso: InstantDateTime
+    timezone: IanaTimezone
     meeting_type: Annotated[Trimmed, Field(min_length=2, max_length=100)]
     deposit_paid: Boolean = False
     notes: Annotated[Trimmed, Field(max_length=2000)] = ""

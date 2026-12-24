@@ -184,3 +184,51 @@ def test_create_without_any_client_404s_before_token_consume() -> None:
     clients.records = list(SEED_CLIENTS)
     created = service.create_booking(OwnerId("owner"), inp, sheets_configured=False)
     assert created.booking["client_id"] == "CLI-001"
+
+
+def test_timezone_contract_offsets_and_iana_names() -> None:
+    """Fix #7: offsets accepted as instants, bogus zones rejected."""
+    import re
+
+    import pytest
+
+    from app.core.exceptions import ValidationFailed
+    from app.schemas.bookings import parse_availability
+
+    ok = parse_availability(
+        {
+            "start_iso": "2027-01-01T15:00:00+05:00",
+            "end_iso": "2027-01-01T11:00:00Z",
+            "timezone": " Asia/Karachi ",
+        }
+    )
+    assert ok.timezone == "Asia/Karachi"
+    assert parse_instant_ms(ok.start_iso) == _ms("2027-01-01T10:00:00Z")
+    for payload, message in [
+        (
+            {
+                "start_iso": "2027-01-01T10:00:00Z",
+                "end_iso": "2027-01-01T11:00:00Z",
+                "timezone": "Not/AZone",
+            },
+            'Invalid timezone "Not/AZone"',
+        ),
+        (
+            {
+                "start_iso": "2027-01-01T15:00:00+0500",
+                "end_iso": "2027-01-01T11:00:00Z",
+                "timezone": "Asia/Karachi",
+            },
+            "Invalid ISO datetime",
+        ),
+        (
+            {
+                "start_iso": "2027-01-01T10:00:00+24:00",
+                "end_iso": "2027-01-02T11:00:00Z",
+                "timezone": "UTC",
+            },
+            "Invalid ISO datetime",
+        ),
+    ]:
+        with pytest.raises(ValidationFailed, match=re.escape(message)):
+            parse_availability(payload)
