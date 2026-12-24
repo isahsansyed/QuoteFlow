@@ -120,6 +120,7 @@ def create_quote(
         idempotency_key,
         "A duplicate quote creation request with this "
         "Idempotency-Key is already in progress.",
+        payload,
     )
     if cached is not None:
         return JSONResponse(status_code=cached.status_code, content=cached.body)
@@ -237,6 +238,7 @@ async def send_quote(
         idempotency_key,
         "A duplicate send-email request with this "
         "Idempotency-Key is already in progress.",
+        {"quote_id": quote_id, "body": body_or_empty(request, payload)},
     )
     if cached is not None:
         return JSONResponse(status_code=cached.status_code, content=cached.body)

@@ -1696,44 +1696,11 @@
     "path": "/api/quotes/QT-2026-006/send",
     "body": {}
    },
-   "status": 200,
+   "status": 409,
    "body": {
-    "ok": true,
-    "execution_mode": "n8n_live",
-    "quote": {
-     "quote_id": "QT-2026-006",
-     "created_at": "2026-12-17T09:45:00.000Z",
-     "client_id": "CLI-002",
-     "service_id": "SRV-04",
-     "units": 6,
-     "discount_pct": 0,
-     "market_adj_usd": 0,
-     "subtotal_usd": 570,
-     "tax_usd": 57,
-     "total_usd": 627,
-     "status": "Sent",
-     "valid_until": "2027-01-16",
-     "doc_url": "",
-     "notes": "6-hour PostgreSQL query indexing and REST API latency audit.",
-     "execution_mode": "n8n_live",
-     "sent_at": "2026-12-23T11:32:27.570Z",
-     "client_name": "Marcus Chen",
-     "client_company": "Veridian Health Systems",
-     "client_email": "m.chen@veridianhealth.example",
-     "service_name": "API & Database Audit",
-     "service_unit": "hour",
-     "base_rate_usd": 95,
-     "tax_rate_pct": 10,
-     "is_expired": false,
-     "booking_id": null
-    },
-    "sheets_sync": {
-     "ok": true,
-     "synced": false,
-     "skipped": true
-    },
-    "n8n_reply": "Email sent.\nRESULT: SUCCESS",
-    "message": "Email confirmed and sent to m.chen@veridianhealth.example."
+    "ok": false,
+    "code": "IDEMPOTENCY_KEY_REUSED",
+    "error": "This Idempotency-Key was already used with a different request payload. Use a new key for a new request."
    },
    "auth": "key",
    "idempotency_key": "send-ok-1"

@@ -1098,36 +1098,11 @@
         "body": {}
       },
       "idempotency_key": "booking-happy-1",
-      "status": 201,
+      "status": 409,
       "body": {
-        "ok": true,
-        "execution_mode": "demo",
-        "booking": {
-          "booking_id": "BK-2026-004",
-          "quote_id": "QT-2026-006",
-          "client_id": "CLI-002",
-          "calendar_event_id": "demo-event-mxztz8kj",
-          "start_iso": "2027-01-04T10:00:00.000Z",
-          "end_iso": "2027-01-04T11:00:00.000Z",
-          "timezone": "Asia/Karachi",
-          "meeting_type": "Kickoff Call",
-          "status": "Pending",
-          "deposit_paid": false,
-          "notes": "",
-          "created_at": "2026-12-23T07:48:16.292Z",
-          "execution_mode": "demo",
-          "client_name": "Marcus Chen",
-          "client_company": "Veridian Health Systems",
-          "client_email": "m.chen@veridianhealth.example",
-          "quote_total_usd": 627,
-          "quote_status": "Draft"
-        },
-        "sheets_sync": {
-          "ok": true,
-          "synced": false,
-          "skipped": true
-        },
-        "message": "Booking recorded locally (not written to Google Calendar)."
+        "ok": false,
+        "code": "IDEMPOTENCY_KEY_REUSED",
+        "error": "This Idempotency-Key was already used with a different request payload. Use a new key for a new request."
       }
     },
     {
@@ -1147,36 +1122,11 @@
         }
       },
       "idempotency_key": "booking-happy-1",
-      "status": 201,
+      "status": 409,
       "body": {
-        "ok": true,
-        "execution_mode": "demo",
-        "booking": {
-          "booking_id": "BK-2026-004",
-          "quote_id": "QT-2026-006",
-          "client_id": "CLI-002",
-          "calendar_event_id": "demo-event-mxztz8kj",
-          "start_iso": "2027-01-04T10:00:00.000Z",
-          "end_iso": "2027-01-04T11:00:00.000Z",
-          "timezone": "Asia/Karachi",
-          "meeting_type": "Kickoff Call",
-          "status": "Pending",
-          "deposit_paid": false,
-          "notes": "",
-          "created_at": "2026-12-23T07:48:16.292Z",
-          "execution_mode": "demo",
-          "client_name": "Marcus Chen",
-          "client_company": "Veridian Health Systems",
-          "client_email": "m.chen@veridianhealth.example",
-          "quote_total_usd": 627,
-          "quote_status": "Draft"
-        },
-        "sheets_sync": {
-          "ok": true,
-          "synced": false,
-          "skipped": true
-        },
-        "message": "Booking recorded locally (not written to Google Calendar)."
+        "ok": false,
+        "code": "IDEMPOTENCY_KEY_REUSED",
+        "error": "This Idempotency-Key was already used with a different request payload. Use a new key for a new request."
       }
     },
     {

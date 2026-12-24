@@ -115,6 +115,7 @@ def create_booking(
         "create_booking",
         idempotency_key,
         "A duplicate booking request with this Idempotency-Key is already in progress.",
+        body_or_empty(request, payload),
     )
     if cached is not None:
         return JSONResponse(status_code=cached.status_code, content=cached.body)

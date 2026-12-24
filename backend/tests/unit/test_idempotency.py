@@ -80,3 +80,25 @@ def test_failure_release_leaves_key_reusable() -> None:
     assert store.begin("create_booking", "k1", "dup") is None
     store.release("create_booking", "k1")  # handler failed, no save
     assert store.begin("create_booking", "k1", "dup") is None
+
+
+def test_key_reused_with_different_payload_conflicts() -> None:
+    """Fix #12: same key + different body is 409, not a replay."""
+    store = IdempotencyStore(clock=_Clock())
+    assert store.begin("create_booking", "k1", "dup", {"a": 1}) is None
+    store.save("create_booking", "k1", 201, {"ok": True})
+    assert store.begin("create_booking", "k1", "dup", {"a": 1}) is not None
+    with pytest.raises(ConflictError) as err:
+        store.begin("create_booking", "k1", "dup", {"a": 2})
+    assert err.value.code is ErrorCode.IDEMPOTENCY_KEY_REUSED
+    with pytest.raises(ConflictError):
+        store.begin("create_booking", "k1", "dup", {})
+
+
+def test_in_flight_key_with_different_payload_conflicts() -> None:
+    """Fix #12: in-flight key reused for another payload is 409."""
+    store = IdempotencyStore(clock=_Clock())
+    assert store.begin("send_quote_email", "k1", "dup", {"a": 1}) is None
+    with pytest.raises(ConflictError) as err:
+        store.begin("send_quote_email", "k1", "dup", {"a": 2})
+    assert err.value.code is ErrorCode.IDEMPOTENCY_KEY_REUSED
