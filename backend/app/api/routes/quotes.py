@@ -17,6 +17,7 @@ from app.api.deps import (
     get_idempotency,
     get_integrations,
     get_owner,
+    get_plan_gate,
     get_read_mode,
     get_store,
 )
@@ -36,6 +37,7 @@ from app.services.audit import AuditLog
 from app.services.confirmations import ConfirmationService
 from app.services.idempotency import IdempotencyStore
 from app.services.integrations import IntegrationsService
+from app.services.plan_gate import PlanGate
 from app.services.proposal import ProposalService
 from app.services.quote_send import QuoteSendService, SendQuoteInput
 from app.services.quotes import CreateQuoteInput, QuoteService
@@ -111,6 +113,7 @@ def create_quote(
     settings: Annotated[Settings, Depends(get_settings)],
     audit: Annotated[AuditLog, Depends(get_audit)],
     idempotency: Annotated[IdempotencyStore, Depends(get_idempotency)],
+    gate: Annotated[PlanGate | None, Depends(get_plan_gate)],
     payload: Annotated[Any, Body()] = None,
     idempotency_key: Annotated[str | None, Header()] = None,
 ) -> JSONResponse:
@@ -125,6 +128,18 @@ def create_quote(
     if cached is not None:
         return JSONResponse(status_code=cached.status_code, content=cached.body)
     try:
+        if gate is not None:
+            from datetime import UTC, datetime
+
+            month = datetime.now(UTC).strftime("%Y-%m")
+            gate.check_limit(
+                "quotes_per_month",
+                sum(
+                    1
+                    for q in store.quotes.list(owner_id)
+                    if q.created_at.startswith(month)
+                ),
+            )
         parsed = parse_create_quote(payload)
         created = _service(store, audit).create_quote(
             owner_id,
@@ -227,6 +242,7 @@ async def send_quote(
     idempotency: Annotated[IdempotencyStore, Depends(get_idempotency)],
     confirmations: Annotated[ConfirmationService, Depends(get_confirmations)],
     integrations: Annotated[IntegrationsService, Depends(get_integrations)],
+    gate: Annotated[PlanGate | None, Depends(get_plan_gate)],
     payload: Annotated[Any, Body()] = None,
     idempotency_key: Annotated[str | None, Header()] = None,
 ) -> JSONResponse:
@@ -253,6 +269,11 @@ async def send_quote(
             confirmations,
             integrations,
             audit,
+            settings_repo=store.settings,
+            enforce_owner_rules=gate is not None,
+            signature_allowed=(
+                gate.is_enabled("custom_branding") if gate is not None else True
+            ),
         )
         quote = service.find(owner_id, quote_id)  # Node 404s before parsing
         parsed = parse_send_quote(body_or_empty(request, payload))

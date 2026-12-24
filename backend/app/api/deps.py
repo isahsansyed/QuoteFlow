@@ -30,6 +30,7 @@ from app.services.confirmations import ConfirmationService
 from app.services.demo_assistant import DemoAssistant
 from app.services.idempotency import IdempotencyStore
 from app.services.integrations import IntegrationsService
+from app.services.plan_gate import PlanGate
 
 
 def get_store(
@@ -177,3 +178,15 @@ def require_super_admin(
     if user.role != UserRole.SUPER_ADMIN.value:
         raise ForbiddenError("Super admin access required.", code=ErrorCode.FORBIDDEN)
     return user
+
+
+def get_plan_gate(
+    request: Request,
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> PlanGate | None:
+    """Plan gate for a Bearer user; None for demo/legacy (parity)."""
+    factory = getattr(request.app.state, "db_session_factory", None)
+    owner = authenticated_owner(request, settings)
+    if factory is None or owner is None:
+        return None
+    return PlanGate(factory, str(owner))

@@ -9,7 +9,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Body, Depends
 from fastapi.responses import JSONResponse
 
-from app.api.deps import get_audit, get_owner, get_read_mode, get_store
+from app.api.deps import get_audit, get_owner, get_plan_gate, get_read_mode, get_store
 from app.core.config import Settings, get_settings
 from app.core.constants import DataMode
 from app.core.security import mode_for_owner, require_live_access
@@ -22,6 +22,7 @@ from app.schemas.clients import (
 )
 from app.services.audit import AuditLog
 from app.services.clients import ClientService
+from app.services.plan_gate import PlanGate
 
 router = APIRouter(tags=["clients"])
 
@@ -81,9 +82,12 @@ def create_client(
     owner_id: Annotated[OwnerId, Depends(require_live_access)],
     settings: Annotated[Settings, Depends(get_settings)],
     audit: Annotated[AuditLog, Depends(get_audit)],
+    gate: Annotated[PlanGate | None, Depends(get_plan_gate)],
     payload: Annotated[Any, Body()] = None,
 ) -> JSONResponse:
     """Create a client (live only); duplicate email conflicts."""
+    if gate is not None:
+        gate.check_limit("clients", len(store.clients.list(owner_id)))
     parsed = parse_create_client(payload)
     client, sync = _service(store, audit).create_client(
         owner_id,

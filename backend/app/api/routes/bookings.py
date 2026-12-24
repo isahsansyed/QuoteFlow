@@ -18,6 +18,7 @@ from app.api.deps import (
     get_confirmations,
     get_idempotency,
     get_owner,
+    get_plan_gate,
     get_read_mode,
     get_store,
 )
@@ -31,6 +32,7 @@ from app.services.audit import AuditLog
 from app.services.bookings import BookingService, CreateBookingInput
 from app.services.confirmations import ConfirmationService
 from app.services.idempotency import IdempotencyStore
+from app.services.plan_gate import PlanGate
 
 router = APIRouter(tags=["bookings"])
 
@@ -39,10 +41,17 @@ def _service(
     store: WorkspaceStore,
     confirmations: ConfirmationService | None = None,
     audit: AuditLog | None = None,
+    gate: PlanGate | None = None,
 ) -> BookingService:
-    """Wire the service to the store's repositories."""
+    """Wire the service; owner rules enforce for Bearer users."""
     return BookingService(
-        store.bookings, store.clients, store.quotes, confirmations, audit
+        store.bookings,
+        store.clients,
+        store.quotes,
+        confirmations,
+        audit,
+        settings_repo=store.settings,
+        enforce_owner_rules=gate is not None,
     )
 
 
@@ -89,6 +98,7 @@ def check_availability(
     owner_id: Annotated[OwnerId, Depends(get_owner)],
     mode: Annotated[DataMode, Depends(get_read_mode)],
     settings: Annotated[Settings, Depends(get_settings)],
+    gate: Annotated[PlanGate | None, Depends(get_plan_gate)],
     payload: Annotated[Any, Body()] = None,
 ) -> dict[str, Any]:
     """Local-overlap availability read (fix #9 dataset split).
@@ -97,13 +107,13 @@ def check_availability(
     live callers their own bookings, and ``data_mode`` says which.
     """
     parsed = parse_availability(payload)
-    result = _service(store).check_availability(
+    result = _service(store, gate=gate).check_availability(
         owner_id,
         parsed.start_iso,
         parsed.end_iso,
         settings.calendar_configured and owner_id == SINGLE_OWNER_ID,
     )
-    return {
+    body: dict[str, Any] = {
         "ok": True,
         "data_mode": mode.value,
         "available": result.available,
@@ -112,6 +122,9 @@ def check_availability(
         "calendar_busy_count": result.calendar_busy_count,
         "message": result.message,
     }
+    if result.within_working_hours is not None:
+        body["within_working_hours"] = result.within_working_hours
+    return body
 
 
 @router.post("/bookings", status_code=201)
@@ -123,6 +136,7 @@ def create_booking(
     confirmations: Annotated[ConfirmationService, Depends(get_confirmations)],
     audit: Annotated[AuditLog, Depends(get_audit)],
     idempotency: Annotated[IdempotencyStore, Depends(get_idempotency)],
+    gate: Annotated[PlanGate | None, Depends(get_plan_gate)],
     payload: Annotated[Any, Body()] = None,
     idempotency_key: Annotated[str | None, Header()] = None,
 ) -> JSONResponse:
@@ -136,8 +150,20 @@ def create_booking(
     if cached is not None:
         return JSONResponse(status_code=cached.status_code, content=cached.body)
     try:
+        if gate is not None:
+            from datetime import UTC, datetime
+
+            month = datetime.now(UTC).strftime("%Y-%m")
+            gate.check_limit(
+                "bookings_per_month",
+                sum(
+                    1
+                    for b in store.bookings.list(owner_id)
+                    if b.created_at.startswith(month)
+                ),
+            )
         parsed = parse_create_booking(body_or_empty(request, payload))
-        created = _service(store, confirmations, audit).create_booking(
+        created = _service(store, confirmations, audit, gate).create_booking(
             owner_id,
             CreateBookingInput(
                 confirmation_token=parsed.confirmation_token,

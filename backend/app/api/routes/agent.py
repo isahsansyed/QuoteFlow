@@ -17,6 +17,7 @@ from app.api.deps import (
     get_audit,
     get_demo_assistant,
     get_integrations,
+    get_plan_gate,
     get_store,
 )
 from app.core.config import Settings, get_settings
@@ -27,6 +28,7 @@ from app.schemas.agent import parse_agent
 from app.services.audit import AuditLog, AuditStatus
 from app.services.demo_assistant import DemoAssistant
 from app.services.integrations import IntegrationsService, N8nAgentError
+from app.services.plan_gate import PlanGate
 
 router = APIRouter(tags=["agent"])
 
@@ -39,6 +41,7 @@ async def agent_message(
     integrations: Annotated[IntegrationsService, Depends(get_integrations)],
     demo_assistant: Annotated[DemoAssistant, Depends(get_demo_assistant)],
     audit: Annotated[AuditLog, Depends(get_audit)],
+    gate: Annotated[PlanGate | None, Depends(get_plan_gate)],
     payload: Annotated[Any, Body()] = None,
 ) -> JSONResponse:
     """Demo answer locally; live answer via n8n with audit (Node)."""
@@ -70,6 +73,8 @@ async def agent_message(
             "Demo assistant answered locally from the sample workspace",
         )
         return JSONResponse(content=result)
+    if gate is not None:
+        gate.check_and_count_usage("ai_assistant")
     portal = store.settings.get(resolve_owner(request, settings))
     if not portal.ai.assistant_enabled:
         return JSONResponse(

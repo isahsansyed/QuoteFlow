@@ -20,6 +20,7 @@ from app.api.routes import (
     dashboard,
     health,
     integrations,
+    profile,
     quotes,
     research,
     services,
@@ -134,6 +135,7 @@ def create_app(
     app.include_router(research.router, prefix=API_PREFIX)
     app.include_router(auth.router, prefix=API_V1_PREFIX)
     app.include_router(admin.router, prefix=API_V1_PREFIX)
+    app.include_router(profile.router, prefix=API_V1_PREFIX)
     # Last, so API routers win; the catch-all only sees what they did not.
     register_frontend(
         app,

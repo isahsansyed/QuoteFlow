@@ -11,7 +11,13 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Body, Depends, Request
 from fastapi.responses import JSONResponse
 
-from app.api.deps import body_or_empty, get_audit, get_integrations, get_store
+from app.api.deps import (
+    body_or_empty,
+    get_audit,
+    get_integrations,
+    get_plan_gate,
+    get_store,
+)
 from app.core.config import Settings, get_settings
 from app.core.constants import DataMode
 from app.core.exceptions import NotFoundError, ValidationFailed
@@ -21,6 +27,7 @@ from app.repositories.base import WorkspaceStore
 from app.schemas.research import parse_research
 from app.services.audit import AuditLog, AuditStatus
 from app.services.integrations import IntegrationsService, N8nAgentError
+from app.services.plan_gate import PlanGate
 from app.services.research import ResearchService
 
 router = APIRouter(tags=["research"])
@@ -34,9 +41,12 @@ async def market_rate(
     store: Annotated[WorkspaceStore, Depends(get_store)],
     integrations: Annotated[IntegrationsService, Depends(get_integrations)],
     audit: Annotated[AuditLog, Depends(get_audit)],
+    gate: Annotated[PlanGate | None, Depends(get_plan_gate)],
     payload: Annotated[Any, Body()] = None,
 ) -> JSONResponse:
     """Guard, validate, look up, research, audit both ways (Node)."""
+    if gate is not None:
+        gate.check_enabled("market_research")
     parsed = parse_research(body_or_empty(request, payload))
     service = next(
         (

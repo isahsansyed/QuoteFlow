@@ -164,6 +164,9 @@ class QuoteSettings:
     """Quote defaults and market-adjustment guardrail caps."""
 
     default_discount_pct: Decimal = Decimal(0)
+    # None = use each service's own tax rate (demo/golden unchanged);
+    # an owner-set value overrides it for their quotes (slice 4).
+    default_tax_rate_pct: Decimal | None = None
     currency_locale: str = "en-US"
     auto_flag_expired: bool = True
     max_positive_market_adj_usd: Decimal = Decimal(10000)
@@ -192,6 +195,30 @@ class SecuritySettings:
 
 
 @dataclass(frozen=True)
+class BusinessSettings:
+    """Owner branding (slice 4); logo is a URL, no upload storage yet."""
+
+    business_name: str = ""
+    logo_url: str = ""
+    email_signature: str = ""
+
+
+@dataclass(frozen=True)
+class BookingSettings:
+    """Working-hours rules enforced for logged-in owners (slice 4).
+
+    ``working_days`` is a comma list of mon..sun keys; hours are
+    HH:MM in the owner's general.default_timezone.
+    """
+
+    working_days: str = "mon,tue,wed,thu,fri"
+    working_hours_start: str = "09:00"
+    working_hours_end: str = "17:00"
+    default_duration_mins: int = 60
+    buffer_mins: int = 0
+
+
+@dataclass(frozen=True)
 class PortalSettings:
     """All owner settings, grouped exactly as Node's PortalSettings."""
 
@@ -199,6 +226,8 @@ class PortalSettings:
     quotes: QuoteSettings = field(default_factory=QuoteSettings)
     ai: AiSettings = field(default_factory=AiSettings)
     security: SecuritySettings = field(default_factory=SecuritySettings)
+    business: BusinessSettings = field(default_factory=BusinessSettings)
+    booking: BookingSettings = field(default_factory=BookingSettings)
 
 
 def client_record(client: Client) -> dict[str, Any]:

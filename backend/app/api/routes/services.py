@@ -9,11 +9,13 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
 
-from app.api.deps import get_owner, get_read_mode, get_store
+from app.api.deps import get_owner, get_plan_gate, get_read_mode, get_store
 from app.core.constants import DataMode
+from app.core.security import require_live_access
 from app.domain.models import OwnerId, service_record
 from app.repositories.base import WorkspaceStore
-from app.schemas.services import ServiceListQuery
+from app.schemas.services import ServiceCreate, ServiceListQuery, ServicePatch
+from app.services.plan_gate import PlanGate
 from app.services.rate_card import CatalogService
 
 router = APIRouter(tags=["services"])
@@ -52,3 +54,47 @@ def get_service(
         "data_mode": mode.value,
         "service": service_record(service),
     }
+
+
+@router.post("/services", status_code=201)
+def create_service(
+    store: Annotated[WorkspaceStore, Depends(get_store)],
+    owner_id: Annotated[OwnerId, Depends(require_live_access)],
+    gate: Annotated[PlanGate | None, Depends(get_plan_gate)],
+    payload: ServiceCreate,
+) -> dict[str, Any]:
+    """Add a rate-card service (live only, plan-gated count)."""
+    if gate is not None:
+        gate.check_limit("rate_card_services", len(store.services.list(owner_id)))
+    service = CatalogService(store.services).create_service(
+        owner_id, payload.model_dump()
+    )
+    return {"ok": True, "service": service_record(service)}
+
+
+@router.patch("/services/{service_id}")
+def update_service(
+    service_id: str,
+    store: Annotated[WorkspaceStore, Depends(get_store)],
+    owner_id: Annotated[OwnerId, Depends(require_live_access)],
+    payload: ServicePatch,
+) -> dict[str, Any]:
+    """Edit/deactivate a service; only sent fields change."""
+    changes = {
+        k: v for k, v in payload.model_dump(exclude_unset=True).items() if v is not None
+    }
+    service = CatalogService(store.services).update_service(
+        owner_id, service_id, changes
+    )
+    return {"ok": True, "service": service_record(service)}
+
+
+@router.delete("/services/{service_id}")
+def delete_service(
+    service_id: str,
+    store: Annotated[WorkspaceStore, Depends(get_store)],
+    owner_id: Annotated[OwnerId, Depends(require_live_access)],
+) -> dict[str, Any]:
+    """Soft-delete a service (decision #13)."""
+    service = CatalogService(store.services).delete_service(owner_id, service_id)
+    return {"ok": True, "deleted": True, "service": service_record(service)}

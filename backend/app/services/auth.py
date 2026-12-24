@@ -19,11 +19,14 @@ from sqlalchemy.orm import Session
 
 from app.core.constants import (
     ACCESS_TOKEN_TTL_MINUTES,
+    EMAIL_CHANGE_TTL_HOURS,
     REFRESH_TOKEN_TTL_DAYS,
     ErrorCode,
 )
-from app.core.exceptions import AuthRequired, ConflictError
+from app.core.exceptions import AuthRequired, ConflictError, ValidationFailed
 from app.db.models import (
+    EmailChangeToken,
+    EmailOutbox,
     Plan,
     RefreshToken,
     ServiceRow,
@@ -259,6 +262,211 @@ class AuthService:
         if row is not None and row.revoked_at is None:
             row.revoked_at = datetime.now(UTC)
             session.flush()
+
+    # -- profile (slice 4) --------------------------------------------------
+    def update_display_name(
+        self, session: Session, user: User, display_name: str
+    ) -> User:
+        """Rename the account holder; audited under the owner."""
+        user.display_name = display_name.strip()
+        session.flush()
+        record_audit_row(
+            session,
+            user.id,
+            "profile.updated",
+            "user",
+            user.id,
+            "Display name updated.",
+        )
+        return user
+
+    def change_password(
+        self,
+        session: Session,
+        user: User,
+        current_password: str,
+        new_password: str,
+    ) -> TokenPair:
+        """Change password; every other session is revoked.
+
+        The caller's session is re-issued as a fresh family so the
+        person changing the password stays logged in here, while a
+        stolen refresh token elsewhere dies immediately.
+        """
+        if not self._verify(current_password, user):
+            raise AuthRequired(
+                "Current password is incorrect.",
+                code=ErrorCode.INVALID_CREDENTIALS,
+            )
+        user.password_hash = _hasher.hash(new_password)
+        session.execute(
+            update(RefreshToken)
+            .where(
+                RefreshToken.user_id == user.id,
+                RefreshToken.revoked_at.is_(None),
+            )
+            .values(revoked_at=datetime.now(UTC))
+        )
+        session.flush()
+        record_audit_row(
+            session,
+            user.id,
+            "profile.password_changed",
+            "user",
+            user.id,
+            "Password changed; other sessions revoked.",
+        )
+        return self._issue(session, user, family_id=str(uuid.uuid4()))
+
+    def request_email_change(
+        self, session: Session, user: User, new_email: str, password: str
+    ) -> str:
+        """Start an email change; returns the pending address.
+
+        A hashed, expiring token is stored and the raw token goes
+        only into the email_outbox payload for the delivery phase —
+        never into any API response or UI. The old email stays the
+        login until the token is verified.
+        """
+        if not self._verify(password, user):
+            raise AuthRequired(
+                "Current password is incorrect.",
+                code=ErrorCode.INVALID_CREDENTIALS,
+            )
+        normalized = normalize_email(new_email)
+        if normalized == user.email:
+            raise ValidationFailed("That is already your email address.")
+        taken = session.scalar(select(User).where(User.email == normalized))
+        if taken is not None:
+            raise ConflictError(
+                "An account with this email already exists.",
+                code=ErrorCode.EMAIL_ALREADY_REGISTERED,
+            )
+        now = datetime.now(UTC)
+        # A fresh request supersedes any earlier pending one.
+        for old in session.scalars(
+            select(EmailChangeToken).where(
+                EmailChangeToken.user_id == user.id,
+                EmailChangeToken.used_at.is_(None),
+            )
+        ).all():
+            old.used_at = now
+        raw = secrets.token_urlsafe(48)
+        session.add(
+            EmailChangeToken(
+                user_id=user.id,
+                new_email=normalized,
+                token_hash=_hash_token(raw),
+                expires_at=now + timedelta(hours=EMAIL_CHANGE_TTL_HOURS),
+            )
+        )
+        session.add(
+            EmailOutbox(
+                user_id=user.id,
+                kind="email_change_verification",
+                to_email=normalized,
+                payload={"token": raw, "new_email": normalized},
+                status="pending",
+            )
+        )
+        session.flush()
+        record_audit_row(
+            session,
+            user.id,
+            "profile.email_change_requested",
+            "user",
+            user.id,
+            f"Email change requested to {normalized} (pending).",
+        )
+        return normalized
+
+    def verify_email_change(self, session: Session, raw_token: str) -> User:
+        """Consume a verification token; the new email becomes login."""
+        row = session.scalar(
+            select(EmailChangeToken).where(
+                EmailChangeToken.token_hash == _hash_token(raw_token)
+            )
+        )
+        now = datetime.now(UTC)
+        if row is None or row.used_at is not None or _aware(row.expires_at) <= now:
+            raise AuthRequired(
+                "This verification link is invalid or has expired.",
+                code=ErrorCode.INVALID_TOKEN,
+            )
+        user = session.get(User, row.user_id)
+        if user is None or user.deleted_at is not None:
+            raise AuthRequired(
+                "This verification link is invalid or has expired.",
+                code=ErrorCode.INVALID_TOKEN,
+            )
+        taken = session.scalar(
+            select(User).where(User.email == row.new_email, User.id != user.id)
+        )
+        if taken is not None:
+            raise ConflictError(
+                "An account with this email already exists.",
+                code=ErrorCode.EMAIL_ALREADY_REGISTERED,
+            )
+        old_email = user.email
+        user.email = row.new_email
+        row.used_at = now
+        session.flush()
+        record_audit_row(
+            session,
+            user.id,
+            "profile.email_changed",
+            "user",
+            user.id,
+            f"Email changed from {old_email} to {user.email}.",
+        )
+        return user
+
+    def pending_email(self, session: Session, user: User) -> str | None:
+        """The unverified pending address, if a live token exists."""
+        row = session.scalar(
+            select(EmailChangeToken)
+            .where(
+                EmailChangeToken.user_id == user.id,
+                EmailChangeToken.used_at.is_(None),
+                EmailChangeToken.expires_at > datetime.now(UTC),
+            )
+            .order_by(EmailChangeToken.created_at.desc())
+        )
+        return row.new_email if row else None
+
+    def delete_own_account(self, session: Session, user: User, password: str) -> None:
+        """Soft-delete own account (decision #13); sessions revoked.
+
+        Data is retained and an admin can restore; the email stays
+        taken so nobody inherits the identity.
+        """
+        if not self._verify(password, user):
+            raise AuthRequired(
+                "Current password is incorrect.",
+                code=ErrorCode.INVALID_CREDENTIALS,
+            )
+        if user.role == UserRole.SUPER_ADMIN.value:
+            raise ConflictError("The super admin account cannot delete itself.")
+        now = datetime.now(UTC)
+        user.deleted_at = now
+        user.is_active = False
+        session.execute(
+            update(RefreshToken)
+            .where(
+                RefreshToken.user_id == user.id,
+                RefreshToken.revoked_at.is_(None),
+            )
+            .values(revoked_at=now)
+        )
+        session.flush()
+        record_audit_row(
+            session,
+            user.id,
+            "profile.account_deleted",
+            "user",
+            user.id,
+            "Account soft-deleted by its owner.",
+        )
 
     # -- access tokens ------------------------------------------------------
     def user_from_access_token(self, session: Session, token: str) -> User:

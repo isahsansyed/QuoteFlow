@@ -189,7 +189,8 @@ class QuoteService:
         market_adj_usd: Decimal,
     ) -> PricingResult:
         """Pricing service with the owner's settings caps wired in."""
-        caps = self._settings.get(owner_id).quotes
+        quote_settings = self._settings.get(owner_id).quotes
+        caps = quote_settings
         try:
             return calculate_quote(
                 PricingInput(
@@ -198,7 +199,11 @@ class QuoteService:
                     min_units=service.min_units,
                     discount_pct=discount_pct,
                     market_adj_usd=market_adj_usd,
-                    tax_rate_pct=service.tax_rate_pct,
+                    tax_rate_pct=(
+                        quote_settings.default_tax_rate_pct
+                        if quote_settings.default_tax_rate_pct is not None
+                        else service.tax_rate_pct
+                    ),
                     max_positive_adj_usd=caps.max_positive_market_adj_usd,
                     max_negative_adj_usd=caps.max_negative_market_adj_usd,
                 )

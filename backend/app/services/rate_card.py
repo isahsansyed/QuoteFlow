@@ -2,11 +2,15 @@
 
 Mirrors Node's services routes: search/category/status filtering,
 the always-complete sorted category list, and case-insensitive id
-lookup. Read-only, like Node — there are no service write routes.
-Named rate_card to avoid clashing with the services package itself.
+lookup. Slice 4 adds owner CRUD (create/edit/deactivate/soft
+delete) behind the live guard. Named rate_card to avoid clashing
+with the services package itself.
 """
 
-from app.core.exceptions import NotFoundError
+from dataclasses import replace
+from typing import Any
+
+from app.core.exceptions import NotFoundError, ValidationFailed
 from app.domain.models import OwnerId, RateCardService
 from app.repositories.base import ServiceRepository
 
@@ -53,3 +57,25 @@ class CatalogService:
             if service.service_id.lower() == service_id.lower():
                 return service
         raise NotFoundError(f'Service "{service_id}" not found.', include_code=False)
+
+    # -- CRUD (slice 4) ---------------------------------------------------
+    def create_service(
+        self, owner_id: OwnerId, fields: dict[str, Any]
+    ) -> RateCardService:
+        """Add a service; the repository assigns the SRV-xx id."""
+        return self._services.add(owner_id, RateCardService(service_id="", **fields))
+
+    def update_service(
+        self, owner_id: OwnerId, service_id: str, changes: dict[str, Any]
+    ) -> RateCardService:
+        """Partial edit (incl. deactivate via active=false)."""
+        if not changes:
+            raise ValidationFailed("No changes supplied.", include_code=False)
+        current = self.get_service(owner_id, service_id)
+        return self._services.update(owner_id, replace(current, **changes))
+
+    def delete_service(self, owner_id: OwnerId, service_id: str) -> RateCardService:
+        """Soft-delete; existing quotes keep their stored figures."""
+        current = self.get_service(owner_id, service_id)
+        self._services.remove(owner_id, current.service_id)
+        return current

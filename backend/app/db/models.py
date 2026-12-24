@@ -297,3 +297,86 @@ class ActivityRow(_Owned, Base):
     timestamp: Mapped[str] = mapped_column(String(40))
     resource_id: Mapped[str] = mapped_column(String(80))
     route: Mapped[str] = mapped_column(String(160))
+
+
+# -- Slice 4: plan gating + email change --------------------------------
+# feature_flags is the admin-god table: the super admin moves any
+# feature free<->paid and edits limits; enforcement reads it fresh.
+
+
+class FeatureFlag(Base):
+    """One gateable feature with per-plan enabled/limit (-1 = unlimited)."""
+
+    __tablename__ = "feature_flags"
+
+    key: Mapped[str] = mapped_column(String(60), primary_key=True)
+    label: Mapped[str] = mapped_column(String(160))
+    free_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    free_limit: Mapped[int] = mapped_column(Integer, default=-1)
+    paid_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    paid_limit: Mapped[int] = mapped_column(Integer, default=-1)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_now, onupdate=_now
+    )
+
+
+class UsageCounter(Base):
+    """Per-owner/feature/month usage (e.g. AI assistant calls)."""
+
+    __tablename__ = "usage_counters"
+    __table_args__ = (UniqueConstraint("owner_id", "feature_key", "period"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    owner_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    feature_key: Mapped[str] = mapped_column(String(60))
+    period: Mapped[str] = mapped_column(String(7))  # YYYY-MM (UTC)
+    count: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class EmailChangeToken(Base):
+    """Hashed, expiring email-change verification token (slice 4).
+
+    The raw token only ever leaves via the outbox delivery phase; it
+    is never returned by the API or shown in the UI.
+    """
+
+    __tablename__ = "email_change_tokens"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    new_email: Mapped[str] = mapped_column(String(320))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class EmailOutbox(Base):
+    """Pending outbound email; Google/mail phase will deliver these.
+
+    ``payload`` holds the delivery fields (including the raw
+    verification token for email-change mail) server-side only; no
+    API returns it. Status stays ``pending`` until a transport
+    exists — never claimed sent.
+    """
+
+    __tablename__ = "email_outbox"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    kind: Mapped[str] = mapped_column(String(60))
+    to_email: Mapped[str] = mapped_column(String(320))
+    payload: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    status: Mapped[str] = mapped_column(String(20), default="pending")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    sent_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )

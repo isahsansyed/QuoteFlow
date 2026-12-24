@@ -12,8 +12,9 @@ import itertools
 import re
 import time
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from app.core.clock import now_iso
 from app.core.constants import DataMode, ErrorCode
@@ -38,6 +39,7 @@ from app.repositories.base import (
     BookingRepository,
     ClientRepository,
     QuoteRepository,
+    SettingsRepository,
 )
 from app.services.audit import AuditLog, AuditStatus
 from app.services.confirmations import ConfirmationAction, ConfirmationService
@@ -156,6 +158,9 @@ class Availability:
     conflicts: list[dict[str, Any]]
     calendar_busy_count: int
     message: str
+    # Slice 4: only set for logged-in owners with working-hours rules;
+    # demo/legacy responses keep the exact Node shape (None omitted).
+    within_working_hours: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -218,13 +223,22 @@ class BookingService:
         quotes: QuoteRepository,
         confirmations: ConfirmationService | None = None,
         audit: AuditLog | None = None,
+        settings_repo: SettingsRepository | None = None,
+        enforce_owner_rules: bool = False,
     ) -> None:
-        """Depend on protocols only; file today, Postgres later."""
+        """Depend on protocols only; file today, Postgres later.
+
+        ``enforce_owner_rules`` (slice 4, logged-in owners only)
+        turns on working-hours/buffer checks and the owner's
+        confirmation toggle; demo/legacy keep parity behaviour.
+        """
         self._bookings = bookings
         self._clients = clients
         self._quotes = quotes
         self._confirmations = confirmations or ConfirmationService()
         self._audit = audit or AuditLog()
+        self._settings_repo = settings_repo
+        self._enforce = enforce_owner_rules and settings_repo is not None
 
     def _enrich(self, owner_id: OwnerId, booking: Booking) -> dict[str, Any]:
         """Node enrichBookingFrom fields, appended in Node's order."""
@@ -336,6 +350,41 @@ class BookingService:
                 return self._enrich(owner_id, booking)
         raise NotFoundError(f'Booking "{booking_id}" not found.', include_code=False)
 
+    def _within_working_hours(
+        self, owner_id: OwnerId, start_ms: int, end_ms: int
+    ) -> bool:
+        """Working days/hours in the owner's timezone (slice 4)."""
+        assert self._settings_repo is not None
+        settings = self._settings_repo.get(owner_id)
+        try:
+            tz = ZoneInfo(settings.general.default_timezone)
+        except (ZoneInfoNotFoundError, ValueError):
+            tz = ZoneInfo("UTC")
+        start = datetime.fromtimestamp(start_ms / 1000, UTC).astimezone(tz)
+        end = datetime.fromtimestamp(end_ms / 1000, UTC).astimezone(tz)
+        days = {d.strip() for d in settings.booking.working_days.split(",")}
+        day_keys = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+        if day_keys[start.weekday()] not in days:
+            return False
+        if start.date() != end.date():
+            return False
+        return (
+            start.strftime("%H:%M") >= settings.booking.working_hours_start
+            and end.strftime("%H:%M") <= settings.booking.working_hours_end
+            and end > start
+        )
+
+    def _conflicts(
+        self, owner_id: OwnerId, start_ms: int, end_ms: int
+    ) -> list[Booking]:
+        """Overlaps, expanded by the owner's buffer when enforced."""
+        buffer_ms = 0
+        if self._enforce and self._settings_repo is not None:
+            buffer_ms = self._settings_repo.get(owner_id).booking.buffer_mins * 60_000
+        return find_conflicts(
+            self._bookings.list(owner_id), start_ms - buffer_ms, end_ms + buffer_ms
+        )
+
     def check_availability(
         self,
         owner_id: OwnerId,
@@ -358,7 +407,25 @@ class BookingService:
                 status_code=422,
                 include_code=False,
             )
-        conflicts = find_conflicts(self._bookings.list(owner_id), start_ms, end_ms)
+        conflicts = self._conflicts(owner_id, start_ms, end_ms)
+        within = (
+            self._within_working_hours(owner_id, start_ms, end_ms)
+            if self._enforce
+            else None
+        )
+        if within is False:
+            message = (
+                "Slot is outside your working hours. Adjust the time "
+                "or your booking settings."
+            )
+            return Availability(
+                available=False,
+                checked_source="local_bookings",
+                conflicts=[self._enrich(owner_id, b) for b in conflicts],
+                calendar_busy_count=0,
+                message=message,
+                within_working_hours=False,
+            )
         if conflicts:
             message = (
                 f"Found {len(conflicts)} local booking overlap(s) in this time window."
@@ -375,6 +442,7 @@ class BookingService:
             conflicts=[self._enrich(owner_id, booking) for booking in conflicts],
             calendar_busy_count=0,
             message=message,
+            within_working_hours=within,
         )
 
     def _find_quote(self, owner_id: OwnerId, quote_id: str) -> Quote:
@@ -456,14 +524,21 @@ class BookingService:
             "notes": inp.notes,
             "dispatch_to_n8n": inp.dispatch_to_n8n,
         }
+        confirmation_required = True
+        if self._enforce and self._settings_repo is not None:
+            confirmation_required = self._settings_repo.get(
+                owner_id
+            ).security.require_booking_confirmation
         try:
             # Token validity first (Node order), without spending it:
             # identity/overlap rejection below must stay retryable.
-            self._confirmations.verify(
-                inp.confirmation_token,
-                ConfirmationAction.BOOK_CALENDAR_SLOT,
-                bound_payload,
-            )
+            # Slice 4: owner toggle off skips the confirmation step.
+            if confirmation_required:
+                self._confirmations.verify(
+                    inp.confirmation_token,
+                    ConfirmationAction.BOOK_CALENDAR_SLOT,
+                    bound_payload,
+                )
         except ForbiddenError as err:
             self._audit.record(
                 "book_calendar_slot",
@@ -476,7 +551,16 @@ class BookingService:
             raise
         try:
             client = self._resolve_client(owner_id, inp, quote)
-            conflicts = find_conflicts(self._bookings.list(owner_id), start_ms, end_ms)
+            if self._enforce and not self._within_working_hours(
+                owner_id, start_ms, end_ms
+            ):
+                raise ValidationFailed(
+                    "Requested slot is outside your working hours. "
+                    "Adjust the time or your booking settings.",
+                    status_code=422,
+                    include_code=False,
+                )
+            conflicts = self._conflicts(owner_id, start_ms, end_ms)
             if conflicts:
                 raise ConflictError(
                     "Requested slot overlaps "
@@ -514,11 +598,12 @@ class BookingService:
                 N8N_UNAVAILABLE_ERROR, code=ErrorCode.CALENDAR_BOOKING_FAILED
             )
         try:
-            self._confirmations.consume(
-                inp.confirmation_token,
-                ConfirmationAction.BOOK_CALENDAR_SLOT,
-                bound_payload,
-            )
+            if confirmation_required:
+                self._confirmations.consume(
+                    inp.confirmation_token,
+                    ConfirmationAction.BOOK_CALENDAR_SLOT,
+                    bound_payload,
+                )
         except ForbiddenError as err:
             self._audit.record(
                 "book_calendar_slot",

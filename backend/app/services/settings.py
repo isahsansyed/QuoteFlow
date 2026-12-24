@@ -17,7 +17,7 @@ from app.domain.models import OwnerId, PortalSettings
 from app.repositories.base import SettingsRepository
 from app.services.audit import AuditLog, AuditStatus
 
-_GROUPS = ("general", "quotes", "ai", "security")
+_GROUPS = ("general", "quotes", "ai", "security", "business", "booking")
 
 
 class SettingsService:
