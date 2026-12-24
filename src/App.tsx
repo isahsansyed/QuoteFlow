@@ -15,7 +15,7 @@ import { Assistant } from './pages/Assistant';
 import { Integrations } from './pages/Integrations';
 import { Settings } from './pages/Settings';
 import { AuthProvider } from './context/AuthContext';
-import { LoginPage, RegisterPage } from './pages/AuthPages';
+import { LoginPage, RegisterPage, VerifyEmailPage } from './pages/AuthPages';
 import { AdminPage } from './pages/Admin';
 
 const queryClient = new QueryClient({
@@ -40,6 +40,7 @@ export function App() {
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/register" element={<RegisterPage />} />
                   <Route path="/admin/login" element={<LoginPage admin />} />
+                  <Route path="/verify-email" element={<VerifyEmailPage />} />
                   <Route path="/admin" element={<AdminPage />} />
                   <Route element={<AppShell />}>
                     <Route path="/" element={<Dashboard />} />

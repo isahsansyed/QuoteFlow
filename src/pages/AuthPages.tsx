@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -220,6 +220,55 @@ export function RegisterPage() {
           Log in
         </Link>
       </p>
+    </AuthShell>
+  );
+}
+
+
+export function VerifyEmailPage() {
+  const [searchParams] = useSearchParams();
+  const [state, setState] = useState<'working' | 'done' | 'failed'>('working');
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    const token = searchParams.get('token') ?? '';
+    if (!token) {
+      setState('failed');
+      setMessage('This verification link is missing its token.');
+      return;
+    }
+    fetch('/api/v1/profile/email-change/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token }),
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error('invalid');
+        const body = (await res.json()) as { data: { email: string } };
+        setMessage(`Your email is now ${body.data.email}. Please log in again.`);
+        setState('done');
+      })
+      .catch(() => {
+        setMessage('This verification link is invalid or has expired.');
+        setState('failed');
+      });
+  }, [searchParams]);
+
+  return (
+    <AuthShell title="Verify email" subtitle="Confirming your new email address.">
+      {state === 'working' ? (
+        <p className="text-sm text-[#64748B] dark:text-[#94A3B8]">Verifying…</p>
+      ) : (
+        <div className="space-y-3">
+          <p className="text-sm text-[#0F172A] dark:text-[#F8FAFC]">{message}</p>
+          <Link
+            to="/login"
+            className="inline-block rounded-md bg-[#172554] dark:bg-[#3B82F6] px-3.5 py-2 text-xs font-medium text-white"
+          >
+            Go to login
+          </Link>
+        </div>
+      )}
     </AuthShell>
   );
 }

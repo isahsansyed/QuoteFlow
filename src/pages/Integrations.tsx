@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Loader2, Plug, RefreshCw, Info } from 'lucide-react';
 import { api, extractApiError } from '../services/api';
@@ -8,16 +9,81 @@ import { ErrorPanel, TableSkeleton } from '../components/common/StateViews';
 import { useToast } from '../context/ToastContext';
 import { useDemo } from '../context/DemoContext';
 import { useIntegrationStatus } from '../hooks/useIntegrationStatus';
+import { useAuth } from '../context/AuthContext';
 import {
   lastCheckedLabel,
   normalizeIntegrationStatus,
 } from '../utils/integrationStatus';
+
+interface GoogleStatus {
+  configured: boolean;
+  connected: boolean;
+  linked_email: string | null;
+  scopes: string[];
+  message: string;
+}
 
 export function Integrations() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { isDemoMode, openSheetsSyncSimulation } = useDemo();
   const [testingId, setTestingId] = useState<string | null>(null);
+  const { user } = useAuth();
+  const [searchParams] = useSearchParams();
+  const [google, setGoogle] = useState<GoogleStatus | null>(null);
+  const [googleBusy, setGoogleBusy] = useState(false);
+
+  const loadGoogle = async () => {
+    try {
+      const res = await api.get<{ data: GoogleStatus }>(
+        '/v1/integrations/google/status'
+      );
+      setGoogle(res.data.data);
+    } catch {
+      setGoogle(null);
+    }
+  };
+
+  useEffect(() => {
+    if (user && !isDemoMode) void loadGoogle();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, isDemoMode]);
+
+  useEffect(() => {
+    const result = searchParams.get('google');
+    if (result === 'connected') {
+      toast('success', 'Google connected', 'Quotes now send from your Gmail.');
+    } else if (result === 'error') {
+      toast('error', 'Google connection failed', 'Please try connecting again.');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
+
+  const handleConnectGoogle = async () => {
+    setGoogleBusy(true);
+    try {
+      const res = await api.post<{ data: { authorization_url: string } }>(
+        '/v1/integrations/google/connect'
+      );
+      window.location.href = res.data.data.authorization_url;
+    } catch (err) {
+      toast('error', 'Google connect failed', extractApiError(err));
+      setGoogleBusy(false);
+    }
+  };
+
+  const handleDisconnectGoogle = async () => {
+    setGoogleBusy(true);
+    try {
+      await api.post('/v1/integrations/google/disconnect');
+      await loadGoogle();
+      toast('success', 'Google disconnected', 'Your Google access was revoked.');
+    } catch (err) {
+      toast('error', 'Disconnect failed', extractApiError(err));
+    } finally {
+      setGoogleBusy(false);
+    }
+  };
   const [syncingSheets, setSyncingSheets] = useState(false);
 
   // Single shared integration-status source (Step 4): same model as
@@ -144,6 +210,46 @@ export function Integrations() {
             : 'Connections run server-side; credentials are never exposed in browser code. Email and calendar actions always need your confirmation first.'}
         </p>
       </div>
+
+      {user && !isDemoMode && (
+        <div className="rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] p-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="space-y-1">
+              <h2 className="text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+                Your Google account
+              </h2>
+              <p className="text-xs leading-relaxed text-[#64748B] dark:text-[#94A3B8]">
+                {google?.connected
+                  ? `Connected as ${google.linked_email}. Quotes send from your Gmail and bookings land in your Calendar.`
+                  : google && !google.configured
+                    ? 'Google integration is not configured on this deployment yet.'
+                    : 'Connect your own Gmail and Calendar. QuoteFlow never sees your Google password.'}
+              </p>
+            </div>
+            {google?.connected ? (
+              <button
+                type="button"
+                onClick={handleDisconnectGoogle}
+                disabled={googleBusy}
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E8F0] dark:border-[#273449] px-3.5 py-2 text-xs font-medium text-[#0F172A] dark:text-[#F8FAFC] hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 transition-colors"
+              >
+                {googleBusy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                Disconnect Google
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleConnectGoogle}
+                disabled={googleBusy || (google !== null && !google.configured)}
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#172554] dark:bg-[#3B82F6] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#1e3a8a] dark:hover:bg-[#2563EB] disabled:opacity-50 transition-colors"
+              >
+                {googleBusy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                Connect Google
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {!isDemoMode && isLoading ? (
         <div className="rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033]">
