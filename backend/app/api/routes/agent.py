@@ -1,10 +1,10 @@
-"""AI assistant route — demo-local or live n8n, exactly as Node.
+"""AI assistant route — demo-local or live n8n.
 
 No live guard: schema validation first, then non-live callers get
 the deterministic demo assistant, live callers go to n8n (async,
 it waits on the network) behind the assistant_enabled settings
-gate. Demo answers never claim external actions; live failures
-answer Node's 503/504/502 shapes and audit.
+gate. Demo answers never claim external actions and are audited
+like live ones (fix #21); live failures answer 503/504/502.
 """
 
 from typing import Annotated, Any
@@ -50,13 +50,20 @@ async def agent_message(
                 parsed.session_id, parsed.message, parsed.demo_snapshot
             )
         except Exception:
-            # Node's async handler hangs on a malformed snapshot
-            # (uncaught throw); answering its 500 shape instead of
-            # hanging is a deliberate, flagged deviation.
+            audit.record(
+                "agent_message", "ai_assistant", parsed.session_id,
+                AuditStatus.ERROR, DataMode.DEMO,
+                "Demo assistant failed on a malformed snapshot",
+            )
             return JSONResponse(
                 status_code=500,
                 content={"ok": False, "error": "Internal server error."},
             )
+        audit.record(
+            "agent_message", "ai_assistant", parsed.session_id,
+            AuditStatus.SUCCESS, DataMode.DEMO,
+            "Demo assistant answered locally from the sample workspace",
+        )
         return JSONResponse(content=result)
     portal = store.settings.get(OwnerId(SINGLE_OWNER_ID))
     if not portal.ai.assistant_enabled:

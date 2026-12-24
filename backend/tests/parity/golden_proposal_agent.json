@@ -102,7 +102,7 @@
         "session_id": "sess-0001",
         "mode": "demo",
         "latency_ms": 10,
-        "reply": "**Current Demo Workspace Summary**\n- **Approved Revenue:** **$8,065.75** across 3 approved quote(s)\n- **Open Pipeline (Draft + Sent):** **$4,884.00** (1 Draft, 2 Sent)\n- **Active Services:** 5 of 6\n- **Clients:** 5 (3 Active, 2 Lead)\n- **Upcoming Bookings:** 2\n- **Largest Quote:** QT-2026-002 ($3,025.00) for Marcus Chen — Full-Stack Web MVP\n\n**Open Pipeline Quotes (3):**\n- **QT-2026-006** [Draft] — Marcus Chen (Veridian Health Systems) · API & Database Audit (6 units) — Subtotal: $570.00, Tax: $57.00, **Total: $627.00**\n- **QT-2026-005** [Sent] — Priya Nair (Solstice Commerce) · Full-Stack Web MVP (1 unit) — Subtotal: $2,470.00, Tax: $247.00, **Total: $2,717.00**\n- **QT-2026-004** [Sent] — Hannah Lindqvist (Klara Studio AB) · UI/UX Design System (2 units) — Subtotal: $1,400.00, Tax: $140.00, **Total: $1,540.00**\n\nTry asking: *\"List the rate card\"*, *\"Which quotes are expired?\"*, *\"Show upcoming bookings\"*, or *\"Draft a follow-up email for QT-2026-006\"*.\n\n_Demo mode: answered locally from your current sample workspace without calling n8n, Gmail, Calendar, or Google Sheets._"
+        "reply": "**Demo Clients (5 total)**\n- **Elena Rostova** (CLI-001, Active) — Northstar Logistics · 1 quote(s)\n- **Marcus Chen** (CLI-002, Active) — Veridian Health Systems · 2 quote(s)\n- **Hannah Lindqvist** (CLI-003, Lead) — Klara Studio AB · 1 quote(s)\n- **Devon Brooks** (CLI-004, Active) — Cinder Analytics · 1 quote(s)\n- **Priya Nair** (CLI-005, Lead) — Solstice Commerce · 1 quote(s)\n\n_Demo mode: answered locally from your current sample workspace without calling n8n, Gmail, Calendar, or Google Sheets._"
       }
     },
     {
@@ -439,7 +439,7 @@
         "session_id": "sess-0001",
         "mode": "demo",
         "latency_ms": 10,
-        "reply": "**Current Demo Workspace Summary**\n- **Approved Revenue:** **$0.00** across 0 approved quote(s)\n- **Open Pipeline (Draft + Sent):** **$220.00** (1 Draft, 0 Sent)\n- **Active Services:** 1 of 1\n- **Clients:** 1 (1 Active, 0 Lead)\n- **Upcoming Bookings:** 0\n- **Largest Quote:** QT-2026-900 ($220.00) for Ada Test — Custom Thing\n\n**Open Pipeline Quotes (1):**\n- **QT-2026-900** [Draft] — Ada Test (TestCo) · Custom Thing (2 units) — Subtotal: $200.00, Tax: $20.00, **Total: $220.00**\n\nTry asking: *\"List the rate card\"*, *\"Which quotes are expired?\"*, *\"Show upcoming bookings\"*, or *\"Draft a follow-up email for QT-2026-900\"*.\n\n_Demo mode: answered locally from your current sample workspace without calling n8n, Gmail, Calendar, or Google Sheets._"
+        "reply": "**Demo Bookings (0 upcoming, 0 total)**\nNo bookings in the current demo session.\n\n_Demo mode: answered locally from your current sample workspace without calling n8n, Gmail, Calendar, or Google Sheets._"
       }
     },
     {
@@ -1020,6 +1020,16 @@
             "summary": "Updated QuoteFlow portal settings"
           },
           {
+            "id": "AUD-00000000",
+            "timestamp": "2026-12-23T10:46:05.700Z",
+            "action": "agent_message",
+            "resource_type": "ai_assistant",
+            "resource_id": "sess-0001",
+            "status": "success",
+            "mode": "demo",
+            "summary": "Demo assistant answered locally from the sample workspace"
+          },
+          {
             "id": "AUD-803EFA09",
             "timestamp": "2026-12-23T10:46:05.715Z",
             "action": "update_settings",
@@ -1038,6 +1048,26 @@
             "status": "error",
             "mode": "live",
             "summary": "n8n is not configured. Set N8N_WEBHOOK_URL in your server environment variables."
+          },
+          {
+            "id": "AUD-00000000",
+            "timestamp": "2026-12-23T10:46:05.700Z",
+            "action": "agent_message",
+            "resource_type": "ai_assistant",
+            "resource_id": "sess-0001",
+            "status": "success",
+            "mode": "demo",
+            "summary": "Demo assistant answered locally from the sample workspace"
+          },
+          {
+            "id": "AUD-00000000",
+            "timestamp": "2026-12-23T10:46:05.700Z",
+            "action": "agent_message",
+            "resource_type": "ai_assistant",
+            "resource_id": "sess-0001",
+            "status": "success",
+            "mode": "demo",
+            "summary": "Demo assistant answered locally from the sample workspace"
           },
           {
             "id": "AUD-DE0E5022",

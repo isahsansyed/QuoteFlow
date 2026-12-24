@@ -48,10 +48,15 @@ def test_demo_draft_labelled_not_sent() -> None:
     assert "Priya Nair" in reply
 
 
-def test_demo_clients_plural_falls_to_summary_node_quirk() -> None:
-    # Node intent regex matches singular "client" only.
-    assert "Workspace Summary" in _demo("list clients")
-    assert "Demo Clients" in _demo("show client list")
+def test_demo_plural_intents_match() -> None:
+    assert "Demo Clients" in _demo("list clients")
+    assert "Demo Bookings" in _demo("show bookings")
+    assert "Rate Card" in _demo("show services and prices")
+
+
+def test_demo_malformed_snapshot_records_dropped() -> None:
+    reply = _demo("summary", {"quotes": [None, 5], "clients": [None]})
+    assert "Workspace Summary" in reply
 
 
 def test_demo_snapshot_empty_bookings_stays_empty() -> None:

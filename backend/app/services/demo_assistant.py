@@ -5,9 +5,9 @@ Gmail, Calendar, or Sheets, and never claims an external action
 happened: send/book requests get the simulation reply, drafts are
 labelled not sent. Answers come from the caller-supplied demo
 snapshot (the browser session workspace) or the seed, exactly as
-Node resolves them. Intent regexes and reply text are Node's,
-including quirks (e.g. "list clients" falls through to the summary
-because the clients intent matches the singular "client" only).
+Node resolves them. Intent regexes accept singular and plural
+forms (fix #21); malformed snapshot records are dropped at the
+boundary instead of hanging the request as Node did.
 """
 
 import math
@@ -105,10 +105,11 @@ def _num_text(value: float) -> str:
 
 
 def _sanitize(value: Any, fallback: list[Record], limit: int) -> list[Record]:
-    """Node sanitizeArray: non-array/empty falls back to the seed."""
-    if not isinstance(value, list) or not value:
+    """Records only: non-array/empty/all-malformed falls back to seed."""
+    if not isinstance(value, list):
         return fallback
-    return value[:limit]
+    records = [row for row in value if isinstance(row, dict)]
+    return records[:limit] if records else fallback
 
 
 def _snapshot(raw: Any) -> dict[str, list[Record]]:
@@ -129,7 +130,11 @@ def _snapshot(raw: Any) -> dict[str, list[Record]]:
             raw.get("quotes"), [quote_record(q) for q in SEED_QUOTES], 150
         ),
         # Bookings differ in Node: an empty array stays empty.
-        "bookings": bookings[:100] if isinstance(bookings, list) else seed_bookings,
+        "bookings": (
+            [b for b in bookings if isinstance(b, dict)][:100]
+            if isinstance(bookings, list)
+            else seed_bookings
+        ),
     }
 
 
@@ -317,7 +322,7 @@ class DemoAssistant:
     def answer(
         self, session_id: str, message: str, raw_snapshot: Any
     ) -> dict[str, Any]:
-        """Node answerDemoAssistant: same intents, order, and wording."""
+        """Answer from the snapshot/seed; never claims external actions."""
         start = time.monotonic()
         query = message.strip().lower()
         snap = _snapshot(raw_snapshot)
@@ -396,7 +401,7 @@ class DemoAssistant:
                 12,
             )
 
-        if re.search(r"\b(draft|write|compose|follow[- ]?up|template)\b", query):
+        if re.search(r"\b(drafts?|write|compose|follow[- ]?ups?|templates?)\b", query):
             drafted = self._draft(query, resolved, sent, draft, quotes, bookings)
             if drafted is not None:
                 return reply(drafted, 15)
@@ -421,7 +426,7 @@ class DemoAssistant:
         if client_hit is not None:
             return reply(self._client_detail(client_hit, resolved, bookings), 10)
 
-        if re.search(r"\b(rate|service|pricing|price|catalog|card|cost|hour)\b", query):
+        if re.search(r"\b(rates?|services?|pricing|prices?|catalog|card|costs?|hours?)\b", query):
             rows = [
                 f"- **{_s(s.get('service_id'))}** {_s(s.get('service_name'))} — "
                 f"{_fmt_usd(s.get('base_rate_usd'))} / {_s(s.get('unit'))} "
@@ -437,7 +442,7 @@ class DemoAssistant:
             )
 
         if re.search(
-            r"\b(booking|meeting|calendar|upcoming|call|kickoff|schedule)\b", query
+            r"\b(bookings?|meetings?|calendar|upcoming|calls?|kickoffs?|schedule)\b", query
         ):
             rows = []
             for booking in (upcoming or bookings)[:6]:
@@ -465,7 +470,7 @@ class DemoAssistant:
                 10,
             )
 
-        if re.search(r"\b(client|lead|customer|account|contact)\b", query):
+        if re.search(r"\b(clients?|leads?|customers?|accounts?|contacts?)\b", query):
             rows = []
             for record in clients[:10]:
                 count = sum(
@@ -482,7 +487,7 @@ class DemoAssistant:
                 f"**Demo Clients ({len(clients)} total)**\n" + "\n".join(rows), 10
             )
 
-        if re.search(r"\b(expire|expired|expiring|overdue|valid|pending)\b", query):
+        if re.search(r"\b(quotes?|expire|expired|expiring|overdue|valid|pending)\b", query):
             expired = [
                 x
                 for x in resolved
