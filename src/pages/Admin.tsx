@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ShieldCheck } from 'lucide-react';
@@ -14,8 +14,18 @@ interface AdminUser {
   plan: 'free' | 'paid';
   is_active: boolean;
   linked_google_email: string | null;
+  pending_email: string | null;
   deleted_at: string | null;
   created_at: string;
+}
+
+interface AdminFeature {
+  key: string;
+  label: string;
+  free_enabled: boolean;
+  free_limit: number;
+  paid_enabled: boolean;
+  paid_limit: number;
 }
 
 const btnCls =
@@ -40,6 +50,29 @@ export function AdminPage() {
           headers: { Authorization: `Bearer ${getAccessToken()}` },
         })
       ).data.data,
+  });
+
+  const featuresQuery = useQuery<AdminFeature[]>({
+    queryKey: ['admin-features'],
+    enabled: user?.role === 'super_admin',
+    queryFn: async () =>
+      (
+        await authApi.get<{ data: AdminFeature[] }>('/admin/features', {
+          headers: { Authorization: `Bearer ${getAccessToken()}` },
+        })
+      ).data.data,
+  });
+
+  const patchFeature = useMutation({
+    mutationFn: async ({ key, body }: { key: string; body: Record<string, unknown> }) =>
+      authApi.patch(`/admin/features/${key}`, body, {
+        headers: { Authorization: `Bearer ${getAccessToken()}` },
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-features'] });
+      toast('success', 'Feature updated', 'Effective immediately.');
+    },
+    onError: (err) => toast('error', 'Update failed', extractApiError(err)),
   });
 
   const patch = useMutation({
@@ -119,6 +152,9 @@ export function AdminPage() {
                     <td className="px-3 py-2">{row.plan}</td>
                     <td className="px-3 py-2 text-[#64748B] dark:text-[#94A3B8]">
                       {row.linked_google_email ?? 'Not linked'}
+                      {row.pending_email && (
+                        <div className="text-[11px]">pending: {row.pending_email}</div>
+                      )}
                     </td>
                     <td className="px-3 py-2">
                       {row.deleted_at ? 'Deleted' : row.is_active ? 'Active' : 'Suspended'}
@@ -167,6 +203,71 @@ export function AdminPage() {
                           ))}
                       </div>
                     </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <h2 className="text-base font-semibold mt-8 mb-1">Features &amp; limits</h2>
+        <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mb-4">
+          Move any feature between free and paid, or change its limit (-1 = unlimited).
+          Changes apply immediately.
+        </p>
+        {featuresQuery.isLoading ? (
+          <p className="text-sm text-[#64748B]">Loading features…</p>
+        ) : (
+          <div className="overflow-x-auto rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#111827]">
+            <table className="w-full text-left text-[13px]">
+              <thead>
+                <tr className="border-b border-[#E2E8F0] dark:border-[#273449] text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                  <th className="px-3 py-2 font-medium">Feature</th>
+                  <th className="px-3 py-2 font-medium">Free</th>
+                  <th className="px-3 py-2 font-medium">Free limit</th>
+                  <th className="px-3 py-2 font-medium">Paid</th>
+                  <th className="px-3 py-2 font-medium">Paid limit</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(featuresQuery.data ?? []).map((feature) => (
+                  <tr key={feature.key} className="border-b border-[#E2E8F0]/60 dark:border-[#273449]/60 last:border-0">
+                    <td className="px-3 py-2">
+                      <div className="font-medium">{feature.label}</div>
+                      <div className="text-[11px] font-mono text-[#64748B] dark:text-[#94A3B8]">{feature.key}</div>
+                    </td>
+                    {(['free', 'paid'] as const).map((plan) => (
+                      <Fragment key={plan}>
+                        <td className="px-3 py-2">
+                          <input
+                            type="checkbox"
+                            checked={feature[`${plan}_enabled`]}
+                            onChange={(e) =>
+                              patchFeature.mutate({
+                                key: feature.key,
+                                body: { [`${plan}_enabled`]: e.target.checked },
+                              })
+                            }
+                          />
+                        </td>
+                        <td className="px-3 py-2">
+                          <input
+                            type="number"
+                            min={-1}
+                            defaultValue={feature[`${plan}_limit`]}
+                            className="w-24 rounded border border-[#E2E8F0] dark:border-[#273449] bg-transparent px-2 py-1 text-xs"
+                            onBlur={(e) => {
+                              const value = Number(e.target.value);
+                              if (value !== feature[`${plan}_limit`]) {
+                                patchFeature.mutate({
+                                  key: feature.key,
+                                  body: { [`${plan}_limit`]: value },
+                                });
+                              }
+                            }}
+                          />
+                        </td>
+                      </Fragment>
+                    ))}
                   </tr>
                 ))}
               </tbody>

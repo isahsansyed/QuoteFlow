@@ -9,6 +9,7 @@ import { useDemo } from '../context/DemoContext';
 import { StatusLabel } from '../components/common/StatusLabel';
 import { formatDateTime } from '../utils/date';
 import { useIntegrationStatus } from '../hooks/useIntegrationStatus';
+import { ProfileWorkspace } from '../components/settings/ProfileWorkspace';
 import { lastCheckedLabel } from '../utils/integrationStatus';
 
 export function Settings() {
@@ -141,6 +142,8 @@ export function Settings() {
           Save Settings
         </button>
       </div>
+
+      <ProfileWorkspace />
 
       {/* Appearance */}
       <section className="rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] p-5 space-y-3">

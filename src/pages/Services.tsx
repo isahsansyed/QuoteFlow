@@ -47,6 +47,7 @@ export function Services() {
   const [syncing, setSyncing] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [serviceForm, setServiceForm] = useState(EMPTY_SERVICE_FORM);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ['services'],
@@ -141,8 +142,36 @@ export function Services() {
     }
   };
 
-  const handleAddService = (e: React.FormEvent) => {
+  const handleAddService = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isDemoMode) {
+      const payload = {
+        service_name: serviceForm.service_name,
+        category: serviceForm.category,
+        unit: serviceForm.unit,
+        base_rate_usd: Number(serviceForm.base_rate_usd),
+        min_units: Number(serviceForm.min_units),
+        tax_rate_pct: Number(serviceForm.tax_rate_pct),
+        default_duration_hrs: Number(serviceForm.default_duration_hrs),
+        active: serviceForm.active,
+      };
+      try {
+        if (editingId) {
+          await api.patch(`/services/${editingId}`, payload);
+          toast('success', 'Service updated', `${payload.service_name} saved.`);
+        } else {
+          await api.post('/services', payload);
+          toast('success', 'Service added', `${payload.service_name} added to your rate card.`);
+        }
+        await queryClient.invalidateQueries({ queryKey: ['services'] });
+        setServiceForm(EMPTY_SERVICE_FORM);
+        setEditingId(null);
+        setAddModalOpen(false);
+      } catch (err) {
+        toast('error', 'Save failed', extractApiError(err));
+      }
+      return;
+    }
     const res = addService({
       service_name: serviceForm.service_name,
       category: serviceForm.category,
@@ -160,6 +189,24 @@ export function Services() {
     toast('success', 'Service added (demo session)', `${res.service.service_name} (${res.service.service_id}) added to rate card.`);
     setServiceForm(EMPTY_SERVICE_FORM);
     setAddModalOpen(false);
+  };
+
+  const serviceAction = async (
+    srv: RateCardService,
+    action: 'toggle' | 'delete'
+  ) => {
+    try {
+      if (action === 'toggle') {
+        await api.patch(`/services/${srv.service_id}`, { active: !srv.active });
+        toast('success', srv.active ? 'Service deactivated' : 'Service activated', srv.service_name);
+      } else {
+        await api.delete(`/services/${srv.service_id}`);
+        toast('success', 'Service deleted', `${srv.service_name} removed (soft delete).`);
+      }
+      await queryClient.invalidateQueries({ queryKey: ['services'] });
+    } catch (err) {
+      toast('error', 'Action failed', extractApiError(err));
+    }
   };
 
   const showError = !isDemoMode && isError;
@@ -200,11 +247,12 @@ export function Services() {
             <RefreshCw className={`w-3.5 h-3.5 ${syncing || (!isDemoMode && isFetching) ? 'animate-spin' : ''}`} />
             {syncing ? 'Syncing…' : isDemoMode ? 'Simulate Sync' : 'Refresh Rate Card'}
           </button>
-          {isDemoMode && (
+          {(
             <button
               type="button"
               onClick={() => {
                 setServiceForm(EMPTY_SERVICE_FORM);
+                setEditingId(null);
                 setAddModalOpen(true);
               }}
               className="inline-flex items-center gap-1.5 rounded-md bg-[#172554] dark:bg-[#3B82F6] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#1e3a8a] dark:hover:bg-[#2563EB] transition-colors whitespace-nowrap"
@@ -365,6 +413,44 @@ export function Services() {
                           Unavailable
                         </span>
                       )}
+                      {!isDemoMode && (
+                        <span className="ml-2 inline-flex gap-1.5">
+                          <button
+                            type="button"
+                            className="rounded-md border border-[#E2E8F0] dark:border-[#273449] px-2 py-1.5 text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
+                            onClick={() => {
+                              setEditingId(srv.service_id);
+                              setServiceForm({
+                                service_name: srv.service_name,
+                                category: srv.category,
+                                unit: srv.unit,
+                                base_rate_usd: String(srv.base_rate_usd),
+                                min_units: String(srv.min_units),
+                                tax_rate_pct: String(srv.tax_rate_pct),
+                                default_duration_hrs: String(srv.default_duration_hrs),
+                                active: srv.active,
+                              });
+                              setAddModalOpen(true);
+                            }}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            className="rounded-md border border-[#E2E8F0] dark:border-[#273449] px-2 py-1.5 text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
+                            onClick={() => void serviceAction(srv, 'toggle')}
+                          >
+                            {srv.active ? 'Deactivate' : 'Activate'}
+                          </button>
+                          <button
+                            type="button"
+                            className="rounded-md border border-[#E2E8F0] dark:border-[#273449] px-2 py-1.5 text-xs font-medium text-[#DC2626]"
+                            onClick={() => void serviceAction(srv, 'delete')}
+                          >
+                            Delete
+                          </button>
+                        </span>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -379,7 +465,7 @@ export function Services() {
           <div className="w-full max-w-lg max-h-[92dvh] overflow-y-auto rounded-lg border border-[#E2E8F0] dark:border-[#273449] bg-white dark:bg-[#172033] shadow-xl">
             <div className="flex items-center justify-between border-b border-[#E2E8F0] dark:border-[#273449] px-5 py-4">
               <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-                Add Service (Demo Session)
+                {editingId ? 'Edit Service' : isDemoMode ? 'Add Service (Demo Session)' : 'Add Service'}
               </h3>
               <button
                 type="button"
