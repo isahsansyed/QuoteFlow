@@ -171,7 +171,6 @@ SEED_QUOTES: tuple[Quote, ...] = (
         sent_at="2026-09-19T10:00:00.000Z",
         approved_at="2026-09-22T16:45:00.000Z",
         execution_mode=ExecutionMode("demo"),
-        seed_layout=True,
     ),
     Quote(
         quote_id="QT-2026-002",
@@ -191,7 +190,6 @@ SEED_QUOTES: tuple[Quote, ...] = (
         sent_at="2026-10-13T09:00:00.000Z",
         approved_at="2026-10-16T18:20:00.000Z",
         execution_mode=ExecutionMode("demo"),
-        seed_layout=True,
     ),
     Quote(
         quote_id="QT-2026-003",
@@ -211,7 +209,6 @@ SEED_QUOTES: tuple[Quote, ...] = (
         sent_at="2026-11-05T11:10:00.000Z",
         approved_at="2026-11-07T14:30:00.000Z",
         execution_mode=ExecutionMode("demo"),
-        seed_layout=True,
     ),
     Quote(
         quote_id="QT-2026-004",
@@ -230,7 +227,6 @@ SEED_QUOTES: tuple[Quote, ...] = (
         notes="2 screen packs covering dark/light design tokens and component library.",
         sent_at="2026-11-20T08:45:00.000Z",
         execution_mode=ExecutionMode("demo"),
-        seed_layout=True,
     ),
     Quote(
         quote_id="QT-2026-005",
@@ -249,7 +245,6 @@ SEED_QUOTES: tuple[Quote, ...] = (
         notes="Vendor onboarding MVP with quote calculator and automated email flow.",
         sent_at="2026-12-10T11:00:00.000Z",
         execution_mode=ExecutionMode("demo"),
-        seed_layout=True,
     ),
     Quote(
         quote_id="QT-2026-006",
@@ -267,7 +262,6 @@ SEED_QUOTES: tuple[Quote, ...] = (
         doc_url="",
         notes="6-hour PostgreSQL query indexing and REST API latency audit.",
         execution_mode=ExecutionMode("demo"),
-        seed_layout=True,
     ),
 )
 

@@ -114,10 +114,6 @@ class Quote:
     market_notes: str | None = None
     sent_at: str | None = None
     approved_at: str | None = None
-    # Node parity only: seed records serialise sent_at/approved_at
-    # before execution_mode, API-created ones after it (status patch
-    # appends them). Internal layout flag; never in API responses.
-    seed_layout: bool = False
 
 
 @dataclass(frozen=True)
@@ -229,9 +225,9 @@ def json_number(value: Decimal) -> int | float:
 def quote_record(quote: Quote) -> dict[str, Any]:
     """Quote as Node's QuoteRecord JSON: same keys, same order.
 
-    Optional fields appear only when set (Node omits undefined).
-    Seed records put sent/approved before execution_mode; records
-    created via the API append them after it — see seed_layout.
+    Optional fields appear only when set. One canonical order for
+    every quote, seed or API-created: market_notes, sent_at,
+    approved_at, then execution_mode last.
     """
     record: dict[str, Any] = {
         "quote_id": quote.quote_id,
@@ -259,12 +255,8 @@ def quote_record(quote: Quote) -> dict[str, Any]:
         )
         if value is not None
     }
-    if quote.seed_layout:
-        record.update(stamps)
-        record["execution_mode"] = quote.execution_mode.value
-    else:
-        record["execution_mode"] = quote.execution_mode.value
-        record.update(stamps)
+    record.update(stamps)
+    record["execution_mode"] = quote.execution_mode.value
     return record
 
 

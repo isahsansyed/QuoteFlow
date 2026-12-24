@@ -437,9 +437,6 @@ class QuoteSendService:
                 ),
                 sent_at=now_iso(),
                 execution_mode=ExecutionMode.N8N_LIVE,
-                # Node spread appends a first sent_at after
-                # execution_mode; an existing one keeps seed position.
-                seed_layout=quote.seed_layout and quote.sent_at is not None,
             ),
         )
         sync = sheets_sync_body(settings.sheets_configured)
