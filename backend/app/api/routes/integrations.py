@@ -17,6 +17,7 @@ from app.core.security import is_live_request, require_live_access
 from app.domain.models import OwnerId
 from app.repositories.file_store import FileStore
 from app.services.audit import AuditLog, AuditStatus
+from app.core.constants import IntegrationStatus
 from app.services.integrations import IntegrationsService
 
 router = APIRouter(tags=["integrations"])
@@ -123,8 +124,8 @@ async def test_integration(
     integrations: Annotated[IntegrationsService, Depends(get_integrations)],
     audit: Annotated[AuditLog, Depends(get_audit)],
 ) -> JSONResponse:
-    """Probe one integration; unsupported ids 400, no audit (Node)."""
-    if integration_id in ("n8n_mcp_client", "n8n_mcp_server"):
+    """Probe one integration; failures get real HTTP codes (#18)."""
+    if integration_id == "n8n_mcp_client":
         result = await integrations.test_n8n(settings)
         mode = DataMode.LIVE
     elif integration_id == "google_sheets":
@@ -136,6 +137,15 @@ async def test_integration(
         result = await integrations.test_calendar(settings)
         mode = DataMode.LIVE if result.status.value == "Connected" else DataMode.DEMO
     else:
+        audit.record(
+            f"test_integration:{integration_id}",
+            "integration",
+            integration_id,
+            AuditStatus.ERROR,
+            DataMode.LIVE,
+            "Direct connection test is not supported for "
+            f'integration "{integration_id}".',
+        )
         return JSONResponse(
             status_code=400,
             content={
@@ -156,4 +166,11 @@ async def test_integration(
         mode,
         result.message,
     )
-    return JSONResponse(content=result.body(integration_id))
+    code = (
+        200
+        if result.status is IntegrationStatus.CONNECTED
+        else 503
+        if result.status is IntegrationStatus.NOT_CONFIGURED
+        else 502
+    )
+    return JSONResponse(status_code=code, content=result.body(integration_id))

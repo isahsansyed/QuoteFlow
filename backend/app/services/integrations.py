@@ -3,7 +3,8 @@
 Status computation is sync (it only reads config + last probe state);
 probes are async because they wait on the network (decision #5:
 sync default, async only where waiting). "Connected" is reported
-only after a successful probe — configuration alone is "Checking…".
+only after a successful probe — configuration alone is "Not checked";
+delegated integrations say "Via n8n", never mirroring its probe (#18).
 
 The n8n probe is real (httpx). Google Sheets/Calendar adapters are
 not built yet (Option A: status first, adapters one by one), so a
@@ -75,7 +76,7 @@ DEFINITIONS: tuple[tuple[str, str, str, bool], ...] = (
 class ProbeState:
     """Last probe outcome per integration (Node module-level state)."""
 
-    status: IntegrationStatus = IntegrationStatus.CHECKING
+    status: IntegrationStatus = IntegrationStatus.NOT_CHECKED
     checked_at: str | None = None
     latency_ms: int | None = None
     error: str | None = None
@@ -114,7 +115,7 @@ def derive_status(configured: bool, last_check_ok: bool | None) -> IntegrationSt
     if not configured:
         return IntegrationStatus.NOT_CONFIGURED
     if last_check_ok is None:
-        return IntegrationStatus.CHECKING
+        return IntegrationStatus.NOT_CHECKED
     return (
         IntegrationStatus.CONNECTED
         if last_check_ok
@@ -270,7 +271,7 @@ class IntegrationsService:
     def _n8n_status(self, settings: Settings) -> IntegrationStatus:
         last = self._n8n
         ok: bool | None = None
-        if last.checked_at and last.status is not IntegrationStatus.CHECKING:
+        if last.checked_at and last.status is not IntegrationStatus.NOT_CHECKED:
             ok = last.status is IntegrationStatus.CONNECTED
         return derive_status(settings.n8n_configured, ok)
 
@@ -314,7 +315,13 @@ class IntegrationsService:
         )
 
         def delegated(direct: bool) -> IntegrationStatus:
-            return derive_status(True, None) if direct else n8n_status
+            if direct:
+                return IntegrationStatus.NOT_CHECKED
+            return (
+                IntegrationStatus.VIA_N8N
+                if has_webhook
+                else IntegrationStatus.NOT_CONFIGURED
+            )
 
         by_id: dict[str, dict[str, Any]] = {
             "google_sheets": {
@@ -365,8 +372,8 @@ class IntegrationsService:
                 ),
             },
             "gmail": {
-                "status": n8n_status.value,
-                "last_checked_at": n8n_checked,
+                "status": delegated(False).value,
+                "last_checked_at": None,
                 "config_summary": (
                     "Email delivery runs through the n8n workflow after "
                     "your confirmation."
@@ -382,13 +389,11 @@ class IntegrationsService:
                 ),
             },
             "google_calendar": {
-                "status": (cal_status.value if cal_configured else n8n_status.value),
+                "status": (cal_status.value if cal_configured else delegated(False).value),
                 "last_checked_at": (
                     self._calendar.checked_at
                     if cal_configured and cal_status is IntegrationStatus.CONNECTED
                     else None
-                    if cal_configured
-                    else n8n_checked
                 ),
                 "config_summary": (
                     self._calendar_summary(settings)
@@ -418,9 +423,7 @@ class IntegrationsService:
             },
             "gemini": {
                 "status": delegated(settings.gemini_direct_configured).value,
-                "last_checked_at": (
-                    None if settings.gemini_direct_configured else n8n_checked
-                ),
+                "last_checked_at": None,
                 "config_summary": (
                     "AI provider key configured on server; not checked yet."
                     if settings.gemini_direct_configured
@@ -443,9 +446,7 @@ class IntegrationsService:
             },
             "tavily": {
                 "status": delegated(settings.tavily_direct_configured).value,
-                "last_checked_at": (
-                    None if settings.tavily_direct_configured else n8n_checked
-                ),
+                "last_checked_at": None,
                 "config_summary": (
                     "Market research key configured on server; not checked yet."
                     if settings.tavily_direct_configured
@@ -462,7 +463,7 @@ class IntegrationsService:
                 "id": i,
                 "name": n,
                 "description": d,
-                "status": IntegrationStatus.CHECKING.value,
+                "status": IntegrationStatus.NOT_CHECKED.value,
                 "last_checked_at": None,
                 "config_summary": "",
                 "supports_test": t,

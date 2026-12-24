@@ -24,6 +24,8 @@ export type IntegrationStatus =
   | 'Connected'
   | 'Not configured'
   | 'Checking…'
+  | 'Not checked'
+  | 'Via n8n'
   | 'Connection error';
 
 export interface IntegrationState {
@@ -173,8 +175,12 @@ export function normalizeIntegrationStatus(raw: unknown): IntegrationStatus {
     case 'Not configured':
       return 'Not configured';
     case 'Checking…':
-      // Configured but not yet verified — never claim Connected.
       return 'Checking…';
+    case 'Not checked':
+      // Configured but not yet verified — never claim Connected.
+      return 'Not checked';
+    case 'Via n8n':
+      return 'Via n8n';
     case 'Connection error':
       return 'Connection error';
     default:

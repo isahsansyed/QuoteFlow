@@ -42,6 +42,8 @@ class IntegrationStatus(StrEnum):
     CONNECTED = "Connected"
     NOT_CONFIGURED = "Not configured"
     CHECKING = "Checking…"
+    NOT_CHECKED = "Not checked"
+    VIA_N8N = "Via n8n"
     CONNECTION_ERROR = "Connection error"
 
 

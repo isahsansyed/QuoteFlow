@@ -19,7 +19,7 @@ def _settings(**kw: str) -> Settings:
 def test_derive_status_matrix() -> None:
     assert derive_status(False, None) is IntegrationStatus.NOT_CONFIGURED
     assert derive_status(False, True) is IntegrationStatus.NOT_CONFIGURED
-    assert derive_status(True, None) is IntegrationStatus.CHECKING
+    assert derive_status(True, None) is IntegrationStatus.NOT_CHECKED
     assert derive_status(True, True) is IntegrationStatus.CONNECTED
     assert derive_status(True, False) is IntegrationStatus.CONNECTION_ERROR
 
@@ -30,15 +30,15 @@ def test_unconfigured_list_never_connected() -> None:
     assert all(i["last_checked_at"] is None for i in items)
 
 
-def test_configured_unprobed_is_checking_not_connected() -> None:
+def test_configured_unprobed_is_not_checked_not_connected() -> None:
     settings = _settings(
         N8N_WEBHOOK_URL="https://n8n.example.com/webhook/secret-path",
         TAVILY_API_KEY="x",
     )
     items = {i["id"]: i for i in IntegrationsService().status_list(settings)}
-    assert items["n8n_mcp_client"]["status"] == "Checking…"
-    assert items["gmail"]["status"] == "Checking…"  # mirrors n8n
-    assert items["tavily"]["status"] == "Checking…"
+    assert items["n8n_mcp_client"]["status"] == "Not checked"
+    assert items["gmail"]["status"] == "Via n8n"  # delegated, honest (#18)
+    assert items["tavily"]["status"] == "Not checked"  # direct key, no probe
     assert "secret-path" not in items["n8n_mcp_client"]["config_summary"]
     assert "n8n.example.com" in items["n8n_mcp_client"]["config_summary"]
 
@@ -59,7 +59,7 @@ def test_n8n_probe_success_connects_and_sticks() -> None:
     items = {i["id"]: i for i in service.status_list(settings)}
     assert items["n8n_mcp_client"]["status"] == "Connected"
     assert items["n8n_mcp_client"]["last_checked_at"] is not None
-    assert items["gmail"]["status"] == "Connected"  # delegated mirror
+    assert items["gmail"]["status"] == "Via n8n"  # never mirrors probe (#18)
 
 
 def test_n8n_probe_http_error() -> None:
@@ -104,7 +104,7 @@ def test_n8n_invalid_url_leaves_state_untouched() -> None:
     assert result.status is IntegrationStatus.CONNECTION_ERROR
     assert result.latency_ms is None  # Node: stale/undefined latency
     items = {i["id"]: i for i in service.status_list(settings)}
-    assert items["n8n_mcp_client"]["status"] == "Checking…"
+    assert items["n8n_mcp_client"]["status"] == "Not checked"
 
 
 def test_sheets_sync_configured_valid_creds_honest_unavailable() -> None:

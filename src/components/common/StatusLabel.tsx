@@ -27,6 +27,8 @@ const STATUS_MAP: Record<
   Inactive: { tone: 'neutral', icon: MinusCircle },
   'Not configured': { tone: 'neutral', icon: MinusCircle },
   'Checking…': { tone: 'warning', icon: Clock },
+  'Not checked': { tone: 'neutral', icon: CircleDashed },
+  'Via n8n': { tone: 'info', icon: Clock },
   'Connection error': { tone: 'error', icon: XCircle },
   'Demo Mode': { tone: 'info', icon: CircleDashed },
   Failed: { tone: 'error', icon: AlertCircle },

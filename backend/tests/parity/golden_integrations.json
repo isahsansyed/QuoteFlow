@@ -946,7 +946,7 @@
         "path": "/api/integrations/test/google_sheets",
         "body": {}
       },
-      "status": 200,
+      "status": 503,
       "body": {
         "ok": false,
         "integration_id": "google_sheets",
@@ -964,7 +964,7 @@
         "path": "/api/integrations/test/google_calendar",
         "body": {}
       },
-      "status": 200,
+      "status": 503,
       "body": {
         "ok": false,
         "integration_id": "google_calendar",
@@ -981,7 +981,7 @@
         "path": "/api/integrations/test/n8n_mcp_client",
         "body": {}
       },
-      "status": 200,
+      "status": 503,
       "body": {
         "ok": false,
         "integration_id": "n8n_mcp_client",
@@ -998,13 +998,10 @@
         "path": "/api/integrations/test/n8n_mcp_server",
         "body": {}
       },
-      "status": 200,
+      "status": 400,
       "body": {
         "ok": false,
-        "integration_id": "n8n_mcp_server",
-        "status": "Not configured",
-        "checked_at": "<iso>",
-        "message": "n8n is not configured. Set N8N_WEBHOOK_URL in server environment variables."
+        "error": "Direct connection test is not supported for integration \"n8n_mcp_server\"."
       }
     },
     {
@@ -1150,12 +1147,42 @@
           {
             "id": "<audit-id>",
             "timestamp": "<iso>",
+            "action": "test_integration:GOOGLE_SHEETS",
+            "resource_type": "integration",
+            "resource_id": "GOOGLE_SHEETS",
+            "status": "error",
+            "mode": "live",
+            "summary": "Direct connection test is not supported for integration \"GOOGLE_SHEETS\"."
+          },
+          {
+            "id": "<audit-id>",
+            "timestamp": "<iso>",
+            "action": "test_integration:bogus",
+            "resource_type": "integration",
+            "resource_id": "bogus",
+            "status": "error",
+            "mode": "live",
+            "summary": "Direct connection test is not supported for integration \"bogus\"."
+          },
+          {
+            "id": "<audit-id>",
+            "timestamp": "<iso>",
+            "action": "test_integration:gmail",
+            "resource_type": "integration",
+            "resource_id": "gmail",
+            "status": "error",
+            "mode": "live",
+            "summary": "Direct connection test is not supported for integration \"gmail\"."
+          },
+          {
+            "id": "<audit-id>",
+            "timestamp": "<iso>",
             "action": "test_integration:n8n_mcp_server",
             "resource_type": "integration",
             "resource_id": "n8n_mcp_server",
             "status": "error",
             "mode": "live",
-            "summary": "n8n is not configured. Set N8N_WEBHOOK_URL in server environment variables."
+            "summary": "Direct connection test is not supported for integration \"n8n_mcp_server\"."
           },
           {
             "id": "<audit-id>",
@@ -1235,7 +1262,7 @@
         "data_mode": "live",
         "request_mode": "live",
         "configured": true,
-        "status": "Checking…",
+        "status": "Not checked",
         "spreadsheet_id_masked": "••••123456",
         "last_synced_at": null,
         "last_checked_at": null,
@@ -1261,7 +1288,7 @@
             "id": "google_sheets",
             "name": "Google Sheets",
             "description": "Rate card, clients, quotes, and bookings records.",
-            "status": "Checking…",
+            "status": "Not checked",
             "last_checked_at": null,
             "config_summary": "Spreadsheet ••••123456 via GOOGLE_SERVICE_ACCOUNT_JSON",
             "supports_test": true,
@@ -1271,7 +1298,7 @@
             "id": "n8n_mcp_client",
             "name": "n8n",
             "description": "Workflow automation for quote, email, and calendar actions.",
-            "status": "Checking…",
+            "status": "Not checked",
             "last_checked_at": null,
             "config_summary": "Webhook host: https://127.0.0.1:9/webhook/••••••",
             "supports_test": true,
@@ -1281,7 +1308,7 @@
             "id": "gmail",
             "name": "Gmail",
             "description": "Proposal email delivery after your confirmation.",
-            "status": "Checking…",
+            "status": "Via n8n",
             "last_checked_at": null,
             "config_summary": "Email delivery runs through the n8n workflow after your confirmation.",
             "supports_test": false,
@@ -1291,7 +1318,7 @@
             "id": "google_calendar",
             "name": "Google Calendar",
             "description": "Kickoff call availability and event scheduling.",
-            "status": "Checking…",
+            "status": "Not checked",
             "last_checked_at": null,
             "config_summary": "Calendar dum••••@example.com via Service Account",
             "supports_test": true,
@@ -1301,7 +1328,7 @@
             "id": "gemini",
             "name": "AI provider",
             "description": "AI model behind the assistant and automations.",
-            "status": "Checking…",
+            "status": "Not checked",
             "last_checked_at": null,
             "config_summary": "AI provider key configured on server; not checked yet.",
             "supports_test": false,
@@ -1311,7 +1338,7 @@
             "id": "google_docs",
             "name": "Google Docs",
             "description": "Template-based proposal document generation.",
-            "status": "Checking…",
+            "status": "Not checked",
             "last_checked_at": null,
             "config_summary": "Proposal template configured; not checked yet.",
             "supports_test": false,
@@ -1321,7 +1348,7 @@
             "id": "tavily",
             "name": "Tavily Market Research",
             "description": "Market rate benchmarking for pricing adjustments.",
-            "status": "Checking…",
+            "status": "Not checked",
             "last_checked_at": null,
             "config_summary": "Market research key configured on server; not checked yet.",
             "supports_test": false,
@@ -1391,7 +1418,7 @@
         "path": "/api/integrations/test/google_sheets",
         "body": {}
       },
-      "status": 200,
+      "status": 502,
       "body": {
         "ok": false,
         "integration_id": "google_sheets",
@@ -1410,7 +1437,7 @@
         "path": "/api/integrations/test/google_calendar",
         "body": {}
       },
-      "status": 200,
+      "status": 502,
       "body": {
         "ok": false,
         "integration_id": "google_calendar",
@@ -1428,7 +1455,7 @@
         "path": "/api/integrations/test/n8n_mcp_client",
         "body": {}
       },
-      "status": 200,
+      "status": 502,
       "body": {
         "ok": false,
         "integration_id": "n8n_mcp_client",
@@ -1479,7 +1506,7 @@
             "id": "gmail",
             "name": "Gmail",
             "description": "Proposal email delivery after your confirmation.",
-            "status": "Connection error",
+            "status": "Via n8n",
             "last_checked_at": null,
             "config_summary": "Email delivery runs through the n8n workflow after your confirmation.",
             "supports_test": false,
@@ -1502,7 +1529,7 @@
             "id": "gemini",
             "name": "AI provider",
             "description": "AI model behind the assistant and automations.",
-            "status": "Checking…",
+            "status": "Not checked",
             "last_checked_at": null,
             "config_summary": "AI provider key configured on server; not checked yet.",
             "supports_test": false,
@@ -1512,7 +1539,7 @@
             "id": "google_docs",
             "name": "Google Docs",
             "description": "Template-based proposal document generation.",
-            "status": "Checking…",
+            "status": "Not checked",
             "last_checked_at": null,
             "config_summary": "Proposal template configured; not checked yet.",
             "supports_test": false,
@@ -1522,7 +1549,7 @@
             "id": "tavily",
             "name": "Tavily Market Research",
             "description": "Market rate benchmarking for pricing adjustments.",
-            "status": "Checking…",
+            "status": "Not checked",
             "last_checked_at": null,
             "config_summary": "Market research key configured on server; not checked yet.",
             "supports_test": false,
