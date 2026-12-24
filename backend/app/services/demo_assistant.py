@@ -426,7 +426,9 @@ class DemoAssistant:
         if client_hit is not None:
             return reply(self._client_detail(client_hit, resolved, bookings), 10)
 
-        if re.search(r"\b(rates?|services?|pricing|prices?|catalog|card|costs?|hours?)\b", query):
+        if re.search(
+            r"\b(rates?|services?|pricing|prices?|catalog|card|costs?|hours?)\b", query
+        ):
             rows = [
                 f"- **{_s(s.get('service_id'))}** {_s(s.get('service_name'))} — "
                 f"{_fmt_usd(s.get('base_rate_usd'))} / {_s(s.get('unit'))} "
@@ -442,7 +444,8 @@ class DemoAssistant:
             )
 
         if re.search(
-            r"\b(bookings?|meetings?|calendar|upcoming|calls?|kickoffs?|schedule)\b", query
+            r"\b(bookings?|meetings?|calendar|upcoming|calls?|kickoffs?|schedule)\b",
+            query,
         ):
             rows = []
             for booking in (upcoming or bookings)[:6]:
@@ -487,7 +490,9 @@ class DemoAssistant:
                 f"**Demo Clients ({len(clients)} total)**\n" + "\n".join(rows), 10
             )
 
-        if re.search(r"\b(quotes?|expire|expired|expiring|overdue|valid|pending)\b", query):
+        if re.search(
+            r"\b(quotes?|expire|expired|expiring|overdue|valid|pending)\b", query
+        ):
             expired = [
                 x
                 for x in resolved

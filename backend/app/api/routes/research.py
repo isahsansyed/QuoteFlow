@@ -74,7 +74,8 @@ async def market_rate(
             content={
                 "ok": False,
                 "error": (
-                    f"Live Tavily market research via n8n failed: {str(err).rstrip('.')}. "
+                    "Live Tavily market research via n8n failed: "
+                    f"{str(err).rstrip('.')}. "
                     "QuoteFlow will not fabricate market rates or sources."
                 ),
             },

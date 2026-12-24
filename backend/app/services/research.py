@@ -255,7 +255,8 @@ class ResearchService:
         if missing:
             raise N8nAgentError(
                 "Market research reply was incomplete (missing "
-                + ", ".join(missing) + ")",
+                + ", ".join(missing)
+                + ")",
                 502,
             )
         return result

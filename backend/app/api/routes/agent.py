@@ -51,8 +51,11 @@ async def agent_message(
             )
         except Exception:
             audit.record(
-                "agent_message", "ai_assistant", parsed.session_id,
-                AuditStatus.ERROR, DataMode.DEMO,
+                "agent_message",
+                "ai_assistant",
+                parsed.session_id,
+                AuditStatus.ERROR,
+                DataMode.DEMO,
                 "Demo assistant failed on a malformed snapshot",
             )
             return JSONResponse(
@@ -60,8 +63,11 @@ async def agent_message(
                 content={"ok": False, "error": "Internal server error."},
             )
         audit.record(
-            "agent_message", "ai_assistant", parsed.session_id,
-            AuditStatus.SUCCESS, DataMode.DEMO,
+            "agent_message",
+            "ai_assistant",
+            parsed.session_id,
+            AuditStatus.SUCCESS,
+            DataMode.DEMO,
             "Demo assistant answered locally from the sample workspace",
         )
         return JSONResponse(content=result)
