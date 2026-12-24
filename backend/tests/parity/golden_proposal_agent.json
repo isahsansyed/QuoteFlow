@@ -1095,7 +1095,7 @@
       "body": {
         "ok": false,
         "code": "GOOGLE_DOCS_REQUIRES_FASTAPI_WORKER",
-        "error": "Direct Google Docs API copy is implemented in the Python FastAPI backend (backend/app/services/docs_service.py). Start the FastAPI service with your Google Service Account credentials to create a real document URL.",
+        "error": "Google Docs is configured, but proposal document generation is not built yet. Prepared template placeholders below without generating or displaying a document URL.",
         "placeholders": {
           "{{quote_id}}": "QT-2026-001",
           "{{created_at}}": "18 Sep 2026",
@@ -1251,6 +1251,16 @@
             "status": "error",
             "mode": "live",
             "summary": "Network error reaching n8n webhook. Verify the workflow URL is reachable and active."
+          },
+          {
+            "id": "AUD-00000000",
+            "timestamp": "2026-12-23T10:46:06.900Z",
+            "action": "generate_proposal",
+            "resource_type": "quote",
+            "resource_id": "QT-2026-001",
+            "status": "rejected",
+            "mode": "demo",
+            "summary": "Google Docs configured but proposal generation not built yet — returned placeholder preview without fabricating URL"
           }
         ]
       },
@@ -1264,11 +1274,11 @@
         "method": "POST",
         "path": "/api/quotes/QT-2026-001/proposal"
       },
-      "status": 503,
+      "status": 501,
       "body": {
         "ok": false,
-        "code": "GOOGLE_DOCS_NOT_CONFIGURED",
-        "error": "Connect Google Docs in Integrations to generate proposal documents. Prepared template placeholders below without generating or displaying a document URL.",
+        "code": "GOOGLE_DOCS_REQUIRES_FASTAPI_WORKER",
+        "error": "Google Docs is configured, but proposal document generation is not built yet. Prepared template placeholders below without generating or displaying a document URL.",
         "placeholders": {
           "{{quote_id}}": "QT-2026-001",
           "{{created_at}}": "18 Sep 2026",

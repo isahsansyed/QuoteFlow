@@ -1,11 +1,10 @@
-"""Proposal route logic — a stub in Node, a stub here (parity).
+"""Proposal route logic — an honest stub, generation not built.
 
-Node never generates a document: unconfigured Google Docs answers
-503 with prepared template placeholders, configured answers 501.
-No URL is ever fabricated. Building real Docs generation is a
-separate decision, not part of Phase 1 parity. Note Node's 501
-message claims a Python docs_service exists; it does not — the
-message is replicated verbatim for parity and flagged post-parity.
+Unconfigured Google Docs answers 503 with prepared template
+placeholders; configured (template + JSON or file service
+account) answers 501 saying generation is not built yet. No URL
+is ever fabricated. Building real Docs generation is its own
+component in the integrations phase.
 """
 
 from typing import Any
@@ -28,10 +27,9 @@ NOT_CONFIGURED_ERROR = (
     "generating or displaying a document URL."
 )
 NOT_IMPLEMENTED_ERROR = (
-    "Direct Google Docs API copy is implemented in the Python "
-    "FastAPI backend (backend/app/services/docs_service.py). Start "
-    "the FastAPI service with your Google Service Account "
-    "credentials to create a real document URL."
+    "Google Docs is configured, but proposal document generation "
+    "is not built yet. Prepared template placeholders below "
+    "without generating or displaying a document URL."
 )
 
 
@@ -63,9 +61,8 @@ class ProposalService:
         """Node proposal handler: 404, else 503/501 with placeholders.
 
         Raises IntegrationError carrying the placeholders in details
-        so the central handler emits Node's exact body and key order
-        (ok, code, error, placeholders). Only the 503 branch audits,
-        as Node does.
+        so the central handler emits the exact body and key order
+        (ok, code, error, placeholders). Both branches audit.
         """
         quote = next(
             (
@@ -136,6 +133,17 @@ class ProposalService:
                 code=ErrorCode.GOOGLE_DOCS_NOT_CONFIGURED,
                 status_code=503,
                 details={"placeholders": placeholders},
+            )
+        if self._audit is not None:
+            self._audit.record(
+                "generate_proposal",
+                "quote",
+                quote.quote_id,
+                AuditStatus.REJECTED,
+                data_mode,
+                "Google Docs configured but proposal generation not "
+                "built yet — returned placeholder preview without "
+                "fabricating URL",
             )
         raise IntegrationError(
             NOT_IMPLEMENTED_ERROR,

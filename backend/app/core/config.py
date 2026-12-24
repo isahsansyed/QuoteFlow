@@ -127,17 +127,6 @@ class Settings(BaseSettings):
         )
 
     @property
-    def proposal_docs_configured(self) -> bool:
-        """Proposal route's own check: template + FILE only (Node).
-
-        Unlike docs_configured, a JSON service account does not count
-        here — replicated exactly and flagged post-parity.
-        """
-        return bool((self.google_proposal_template_id or "").strip()) and bool(
-            (self.google_service_account_file or "").strip()
-        )
-
-    @property
     def n8n_timeout_ms(self) -> float:
         """Node callN8nAgent default timeout: env seconds, else 60s."""
         try:

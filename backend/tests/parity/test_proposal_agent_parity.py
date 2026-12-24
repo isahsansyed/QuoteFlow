@@ -1,9 +1,9 @@
-"""Parity: proposal stub + agent must match Node exactly.
+"""Parity: proposal stub + agent (golden updated for post-parity fixes).
 
 Golden fixture captured live from Node in five modes: demo, live
 without a configured key, live unconfigured, live dummy-configured
 (template + service-account file, refused n8n webhook), and live
-template+JSON-only (proposal still 503; invalid webhook URL).
+template+JSON-only (proposal 501 since fix #20; invalid webhook URL).
 Demo-assistant time dependence (upcoming/expired) is pinned to the
 fixture's captured_at_ms so the golden never rots. Latencies,
 timestamps, and audit ids are shape-asserted, then normalised.

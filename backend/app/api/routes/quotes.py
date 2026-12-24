@@ -212,7 +212,7 @@ def generate_proposal(
         store.quotes, store.clients, store.services, store.bookings, audit
     )
     return service.generate(
-        owner_id, quote_id, settings.proposal_docs_configured, settings.data_mode
+        owner_id, quote_id, settings.docs_configured, settings.data_mode
     )
 
 
