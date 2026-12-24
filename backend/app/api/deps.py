@@ -28,6 +28,7 @@ from app.services.audit import AuditLog, DbAuditLog
 from app.services.auth import AuthService
 from app.services.confirmations import ConfirmationService
 from app.services.demo_assistant import DemoAssistant
+from app.services.google_oauth import GoogleOAuthService
 from app.services.idempotency import IdempotencyStore
 from app.services.integrations import IntegrationsService
 from app.services.plan_gate import PlanGate
@@ -190,3 +191,13 @@ def get_plan_gate(
     if factory is None or owner is None:
         return None
     return PlanGate(factory, str(owner))
+
+
+def get_google_service(
+    request: Request,
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> GoogleOAuthService:
+    """Google OAuth service; transport injectable for tests."""
+    factory = getattr(request.app.state, "db_session_factory", None)
+    transport = getattr(request.app.state, "google_transport", None)
+    return GoogleOAuthService(settings, factory, transport)

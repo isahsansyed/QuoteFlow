@@ -16,7 +16,7 @@ from sqlalchemy import select
 from app.api.deps import db_session, require_super_admin
 from app.api.responses import envelope
 from app.core.exceptions import ConflictError, NotFoundError, ValidationFailed
-from app.db.models import EmailChangeToken, FeatureFlag, User
+from app.db.models import EmailChangeToken, FeatureFlag, IntegrationCredential, User
 from app.schemas.admin import AdminFeaturePatch, AdminUserPatch
 from app.services.audit import record_audit_row
 from app.services.plan_gate import ensure_feature_defaults, feature_view
@@ -24,7 +24,11 @@ from app.services.plan_gate import ensure_feature_defaults, feature_view
 router = APIRouter(tags=["admin"])
 
 
-def _admin_user_view(user: User, pending_email: str | None = None) -> dict[str, Any]:
+def _admin_user_view(
+    user: User,
+    pending_email: str | None = None,
+    linked_google_email: str | None = None,
+) -> dict[str, Any]:
     return {
         "id": user.id,
         "email": user.email,
@@ -32,8 +36,8 @@ def _admin_user_view(user: User, pending_email: str | None = None) -> dict[str, 
         "role": user.role,
         "plan": user.plan,
         "is_active": user.is_active,
-        # Address only, decision #17; populated by Phase 3 OAuth.
-        "linked_google_email": None,
+        # Address only, decision #17; never tokens or content.
+        "linked_google_email": linked_google_email,
         # Pending email-change address only (slice 4, decision #17).
         "pending_email": pending_email,
         "deleted_at": user.deleted_at.isoformat() if user.deleted_at else None,
@@ -59,7 +63,20 @@ def list_users(
                 )
             ).all()
         }
-        view = [_admin_user_view(user, pending.get(user.id)) for user in users]
+        linked = {
+            row.owner_id: row.linked_email
+            for row in session.scalars(
+                select(IntegrationCredential).where(
+                    IntegrationCredential.provider == "google",
+                    IntegrationCredential.deleted_at.is_(None),
+                    IntegrationCredential.revoked_at.is_(None),
+                )
+            ).all()
+        }
+        view = [
+            _admin_user_view(user, pending.get(user.id), linked.get(user.id))
+            for user in users
+        ]
     return envelope(view)
 
 

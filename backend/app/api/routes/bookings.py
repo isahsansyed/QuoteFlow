@@ -16,6 +16,7 @@ from app.api.deps import (
     body_or_empty,
     get_audit,
     get_confirmations,
+    get_google_service,
     get_idempotency,
     get_owner,
     get_plan_gate,
@@ -31,6 +32,7 @@ from app.schemas.bookings import parse_availability, parse_create_booking
 from app.services.audit import AuditLog
 from app.services.bookings import BookingService, CreateBookingInput
 from app.services.confirmations import ConfirmationService
+from app.services.google_oauth import GoogleOAuthService
 from app.services.idempotency import IdempotencyStore
 from app.services.plan_gate import PlanGate
 
@@ -42,6 +44,7 @@ def _service(
     confirmations: ConfirmationService | None = None,
     audit: AuditLog | None = None,
     gate: PlanGate | None = None,
+    google: GoogleOAuthService | None = None,
 ) -> BookingService:
     """Wire the service; owner rules enforce for Bearer users."""
     return BookingService(
@@ -52,6 +55,7 @@ def _service(
         audit,
         settings_repo=store.settings,
         enforce_owner_rules=gate is not None,
+        google=google if gate is not None else None,
     )
 
 
@@ -137,6 +141,7 @@ def create_booking(
     audit: Annotated[AuditLog, Depends(get_audit)],
     idempotency: Annotated[IdempotencyStore, Depends(get_idempotency)],
     gate: Annotated[PlanGate | None, Depends(get_plan_gate)],
+    google: Annotated[GoogleOAuthService, Depends(get_google_service)],
     payload: Annotated[Any, Body()] = None,
     idempotency_key: Annotated[str | None, Header()] = None,
 ) -> JSONResponse:
@@ -163,7 +168,7 @@ def create_booking(
                 ),
             )
         parsed = parse_create_booking(body_or_empty(request, payload))
-        created = _service(store, confirmations, audit, gate).create_booking(
+        created = _service(store, confirmations, audit, gate, google).create_booking(
             owner_id,
             CreateBookingInput(
                 confirmation_token=parsed.confirmation_token,

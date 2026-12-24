@@ -99,3 +99,21 @@ CLIENT_HEADER_VALUE = "web"
 
 # Email-change verification token lifetime (slice 4).
 EMAIL_CHANGE_TTL_HOURS = 24
+
+# Phase 3: per-user Google OAuth — minimal scopes only. Sheets/Drive
+# deliberately not requested until a slice needs them.
+GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
+GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
+GOOGLE_USERINFO_URL = "https://openidconnect.googleapis.com/v1/userinfo"
+GOOGLE_REVOKE_URL = "https://oauth2.googleapis.com/revoke"
+GMAIL_SEND_URL = "https://gmail.googleapis.com/gmail/v1/users/me/messages/send"
+CALENDAR_EVENTS_URL = "https://www.googleapis.com/calendar/v3/calendars/primary/events"
+GOOGLE_SCOPES = (
+    "openid",
+    "https://www.googleapis.com/auth/userinfo.email",
+    "https://www.googleapis.com/auth/gmail.send",
+    "https://www.googleapis.com/auth/calendar.events",
+)
+OAUTH_COOKIE_NAME = "quoteflow_oauth"
+OAUTH_COOKIE_PATH = "/api/v1/integrations/google"
+OAUTH_STATE_TTL_MINUTES = 10

@@ -16,7 +16,13 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 
-from app.api.deps import db_session, get_auth_service, get_current_user, get_plan_gate
+from app.api.deps import (
+    db_session,
+    get_auth_service,
+    get_current_user,
+    get_google_service,
+    get_plan_gate,
+)
 from app.api.responses import envelope
 from app.core.exceptions import ValidationFailed
 from app.db.models import User
@@ -31,6 +37,7 @@ from app.schemas.profile import (
     WorkspaceSettingsPatch,
 )
 from app.services.auth import AuthService
+from app.services.google_oauth import GoogleOAuthService
 from app.services.plan_gate import PlanGate
 
 router = APIRouter(tags=["profile"])
@@ -128,12 +135,13 @@ def request_email_change(
     payload: EmailChangeRequest,
     user: Annotated[User, Depends(get_current_user)],
     auth: Annotated[AuthService, Depends(get_auth_service)],
+    google: Annotated[GoogleOAuthService, Depends(get_google_service)],
 ) -> JSONResponse:
     """Queue a verification email; old email stays until verified.
 
-    Honest state: no mail transport exists yet, so the message sits
-    in the outbox as pending and the UI says so. The token is never
-    returned here.
+    Delivery is attempted from the super admin's connected Gmail
+    (system sender, Phase 3); without it the outbox row stays
+    honestly pending. The token is never returned here.
     """
     with db_session(request) as session:
         fresh = session.get(User, user.id)
@@ -141,14 +149,19 @@ def request_email_change(
         pending = auth.request_email_change(
             session, fresh, payload.new_email, payload.password
         )
+    origin = google.app_origin or str(request.base_url).rstrip("/")
+    delivered = google.deliver_outbox(origin) > 0
     return envelope(
         {
             "pending_email": pending,
-            "delivery": "pending",
+            "delivery": "sent" if delivered else "pending",
             "message": (
-                "Verification email queued. Email delivery arrives "
-                "with the Google integration phase; your current "
-                "email stays active until the new one is verified."
+                "Verification email sent. Your current email stays "
+                "active until the new one is verified."
+                if delivered
+                else "Verification email queued. It will be sent once "
+                "the admin connects Google; your current email stays "
+                "active until the new one is verified."
             ),
         }
     )

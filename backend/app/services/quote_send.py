@@ -9,6 +9,7 @@ when the n8n reply carries ``RESULT: SUCCESS``; nothing here
 invents a sent email, a meeting link, or a document URL.
 """
 
+import html
 import re
 from dataclasses import dataclass, replace
 from datetime import datetime
@@ -31,6 +32,7 @@ from app.domain.models import (
 from app.repositories.base import BookingRepository, QuoteRepository, SettingsRepository
 from app.services.audit import AuditLog, AuditStatus
 from app.services.confirmations import ConfirmationAction, ConfirmationService
+from app.services.google_oauth import GoogleOAuthService
 from app.services.integrations import IntegrationsService, N8nAgentError
 from app.services.quotes import QuoteService
 from app.services.research import sanitize_prompt_field, strip_markdown_emphasis
@@ -288,6 +290,115 @@ def build_send_prompt(
     return " ".join(part for part in parts if part)
 
 
+def build_send_html(
+    quote: Quote,
+    enriched: dict[str, Any],
+    bookings: list[Booking],
+    custom_message: str | None,
+    email_signature: str = "",
+    business_name: str = "",
+) -> str:
+    """Direct Gmail body (Phase 3): exact stored figures, no invention.
+
+    Same content rules as the n8n prompt — greeting, itemised table,
+    meeting section only for a linked booking, no invented links.
+    Everything user-supplied is HTML-escaped.
+    """
+    client_name = str(enriched["client_name"] or "Valued Client")
+    first_name = (client_name.split() or ["Client"])[0]
+    service_name = str(enriched["service_name"])
+    base_rate = Decimal(str(enriched["base_rate_usd"]))
+    base_amount = base_rate * quote.units if base_rate > 0 else quote.subtotal_usd
+    discount_amount = (
+        base_amount * (quote.discount_pct / 100)
+        if quote.discount_pct > 0
+        else Decimal(0)
+    )
+    tax_rate = Decimal(str(enriched["tax_rate_pct"]))
+    rows = [
+        f"<tr><td>{html.escape(service_name)}</td>"
+        f"<td>{_js_number(quote.units)} "
+        f"({html.escape(str(enriched['service_unit'] or 'unit'))})</td>"
+        f"<td>{_fmt_usd(base_amount)}</td></tr>"
+    ]
+    if quote.discount_pct > 0:
+        rows.append(
+            f"<tr><td>Discount ({_js_number(quote.discount_pct)}%)</td>"
+            f"<td></td><td>-{_fmt_usd(discount_amount)}</td></tr>"
+        )
+    if quote.market_adj_usd != 0:
+        sign = "+" if quote.market_adj_usd > 0 else ""
+        rows.append(
+            "<tr><td>Market Adjustment</td><td></td>"
+            f"<td>{sign}{_fmt_usd(quote.market_adj_usd)}</td></tr>"
+        )
+    rows.append(
+        f"<tr><td>Subtotal</td><td></td><td>{_fmt_usd(quote.subtotal_usd)}</td></tr>"
+    )
+    rows.append(
+        f"<tr><td>Tax ({_js_number(tax_rate)}%)</td><td></td>"
+        f"<td>{_fmt_usd(quote.tax_usd)}</td></tr>"
+    )
+    rows.append(
+        f"<tr><td><strong>Total</strong></td><td></td>"
+        f"<td><strong>{_fmt_usd(quote.total_usd)}</strong></td></tr>"
+    )
+    linked = next(
+        (
+            b
+            for b in reversed(bookings)
+            if b.quote_id.lower() == quote.quote_id.lower()
+            and b.status is not BookingStatus.CANCELLED
+        ),
+        None,
+    )
+    meeting = ""
+    if linked is not None:
+        when = _format_meeting_when(linked.start_iso, linked.timezone or "UTC")
+        meeting = (
+            "<h3>Kickoff Meeting Details</h3>"
+            f"<p>{html.escape(linked.meeting_type or 'Kickoff Meeting')}: "
+            f"{html.escape(when)} ({html.escape(linked.timezone or 'UTC')})</p>"
+        )
+    valid = (
+        f"<p>Valid until: {html.escape(quote.valid_until)}</p>"
+        if quote.valid_until
+        else ""
+    )
+    doc = (
+        f'<p>Proposal document: <a href="{html.escape(quote.doc_url, quote=True)}">'
+        f"{html.escape(quote.doc_url)}</a></p>"
+        if quote.doc_url
+        else ""
+    )
+    note = f"<p>{html.escape(custom_message)}</p>" if custom_message else ""
+    signoff = (
+        html.escape(email_signature).replace("\n", "<br>")
+        if email_signature
+        else f"Best regards,<br>{html.escape(business_name or 'QuoteFlow Team')}"
+    )
+    next_steps = (
+        "Please review the proposal and join the scheduled meeting at the stated time."
+        if linked is not None
+        else "Please review the proposal and reply to confirm or "
+        "schedule a kickoff call."
+    )
+    return (
+        f"<p>Dear {html.escape(first_name)},</p>"
+        f"<p>Thank you for your interest. Here is your itemised quote "
+        f"proposal for {html.escape(service_name)}.</p>"
+        '<table border="1" cellspacing="0" cellpadding="6">'
+        "<tr><th>Service</th><th>Units</th><th>Amount (USD)</th></tr>"
+        + "".join(rows)
+        + "</table>"
+        + valid
+        + doc
+        + note
+        + meeting
+        + f"<p>{next_steps}</p><p>{signoff}</p>"
+    )
+
+
 class QuoteSendService:
     """Send flow over repositories + confirmation/integration seams."""
 
@@ -302,6 +413,7 @@ class QuoteSendService:
         settings_repo: SettingsRepository | None = None,
         enforce_owner_rules: bool = False,
         signature_allowed: bool = True,
+        google: GoogleOAuthService | None = None,
     ) -> None:
         """Depend on protocols/seams only; no HTTP knowledge here."""
         self._quotes_service = quotes_service
@@ -313,6 +425,7 @@ class QuoteSendService:
         self._settings_repo = settings_repo
         self._enforce = enforce_owner_rules and settings_repo is not None
         self._signature_allowed = signature_allowed
+        self._google = google
 
     def find(self, owner_id: OwnerId, quote_id: str) -> Quote:
         """Case-insensitive lookup; Node 404s before schema parsing."""
@@ -369,7 +482,12 @@ class QuoteSendService:
                 status_code=400,
                 include_code=False,
             )
-        if not settings.n8n_configured:
+        use_gmail = (
+            self._google is not None
+            and self._enforce
+            and self._google.connected(str(owner_id))
+        )
+        if not settings.n8n_configured and not use_gmail:
             # Fail before spending the token (fix #23), same honest
             # shape the dispatch attempt would have produced.
             self._audit.record(
@@ -398,6 +516,9 @@ class QuoteSendService:
             )
 
         enriched = self._quotes_service.enrich_quote(owner_id, quote)
+        if use_gmail:
+            assert self._google is not None
+            return await self._send_via_gmail(owner_id, quote, enriched, inp, settings)
         signature = ""
         business_name = ""
         if self._settings_repo is not None:
@@ -492,4 +613,84 @@ class QuoteSendService:
                 else "Email sent via n8n, but Google Sheets update "
                 f"FAILED: {sync['error']}"
             ),
+        }
+
+    async def _send_via_gmail(
+        self,
+        owner_id: OwnerId,
+        quote: Quote,
+        enriched: dict[str, Any],
+        inp: SendQuoteInput,
+        settings: Settings,
+    ) -> dict[str, Any]:
+        """Phase 3: send from the owner's own Gmail, no n8n involved."""
+        import anyio
+
+        assert self._google is not None
+        signature = ""
+        business_name = ""
+        if self._settings_repo is not None:
+            business = self._settings_repo.get(owner_id).business
+            business_name = business.business_name
+            if self._signature_allowed:
+                signature = business.email_signature
+        body_html = build_send_html(
+            quote,
+            enriched,
+            self._bookings.list(owner_id),
+            inp.custom_message,
+            email_signature=signature,
+            business_name=business_name,
+        )
+        try:
+            message_id = await anyio.to_thread.run_sync(
+                lambda: self._google.send_gmail(  # type: ignore[union-attr]
+                    str(owner_id), inp.recipient_email, inp.subject, body_html
+                )
+            )
+        except IntegrationError as err:
+            self._audit.record(
+                "send_quote_email",
+                "quote",
+                quote.quote_id,
+                AuditStatus.ERROR,
+                DataMode.LIVE,
+                f"Failed to send email via Gmail: {err.message}",
+            )
+            raise IntegrationError(
+                f"Email was NOT sent: {err.message} Quote status "
+                f'remains "{quote.status.value}".',
+                code=ErrorCode.EMAIL_DELIVERY_FAILED,
+            ) from None
+        updated = self._quotes.update(
+            owner_id,
+            replace(
+                quote,
+                status=(
+                    QuoteStatus.APPROVED
+                    if quote.status is QuoteStatus.APPROVED
+                    else QuoteStatus.SENT
+                ),
+                sent_at=now_iso(),
+                execution_mode=ExecutionMode.GOOGLE_LIVE,
+            ),
+        )
+        sync = sheets_sync_body(settings.sheets_configured)
+        self._audit.record(
+            "send_quote_email",
+            "quote",
+            quote.quote_id,
+            AuditStatus.SUCCESS,
+            DataMode.LIVE,
+            f"Sent quote email via Gmail to {inp.recipient_email} "
+            f"[message={message_id}]",
+        )
+        return {
+            "ok": True,
+            "execution_mode": ExecutionMode.GOOGLE_LIVE.value,
+            "quote": self._quotes_service.enrich_quote(owner_id, updated),
+            "sheets_sync": sync,
+            "n8n_reply": None,
+            "gmail_message_id": message_id,
+            "message": f"Email sent via your Gmail to {inp.recipient_email}.",
         }

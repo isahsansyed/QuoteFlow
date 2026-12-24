@@ -49,6 +49,7 @@ class ExecutionMode(StrEnum):
     DEMO = "demo"
     LOCAL = "local"
     N8N_LIVE = "n8n_live"
+    GOOGLE_LIVE = "google_live"
 
 
 class ActivityType(StrEnum):

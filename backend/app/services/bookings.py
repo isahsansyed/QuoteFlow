@@ -43,6 +43,7 @@ from app.repositories.base import (
 )
 from app.services.audit import AuditLog, AuditStatus
 from app.services.confirmations import ConfirmationAction, ConfirmationService
+from app.services.google_oauth import GoogleOAuthService
 from app.services.sheets import SHEETS_UNAVAILABLE_ERROR, sheets_sync_body
 
 CALENDAR_UNAVAILABLE_NOTE = (
@@ -225,6 +226,7 @@ class BookingService:
         audit: AuditLog | None = None,
         settings_repo: SettingsRepository | None = None,
         enforce_owner_rules: bool = False,
+        google: GoogleOAuthService | None = None,
     ) -> None:
         """Depend on protocols only; file today, Postgres later.
 
@@ -239,6 +241,7 @@ class BookingService:
         self._audit = audit or AuditLog()
         self._settings_repo = settings_repo
         self._enforce = enforce_owner_rules and settings_repo is not None
+        self._google = google
 
     def _enrich(self, owner_id: OwnerId, booking: Booking) -> dict[str, Any]:
         """Node enrichBookingFrom fields, appended in Node's order."""
@@ -581,10 +584,15 @@ class BookingService:
                 err.message,
             )
             raise
-        if inp.dispatch_to_n8n:
-            # Dispatch is not built yet: fail before consuming the
-            # token (fix #23) so the human can retry locally with the
-            # same confirmation. Never a local save dressed as success.
+        google_connected = (
+            inp.dispatch_to_n8n
+            and self._enforce
+            and self._google is not None
+            and self._google.connected(str(owner_id))
+        )
+        if inp.dispatch_to_n8n and not google_connected and not self._enforce:
+            # Legacy path: dispatch is not built; fail before consuming
+            # the token (fix #23). Never a local save dressed as success.
             self._audit.record(
                 "book_calendar_slot",
                 "booking",
@@ -597,6 +605,8 @@ class BookingService:
             raise IntegrationError(
                 N8N_UNAVAILABLE_ERROR, code=ErrorCode.CALENDAR_BOOKING_FAILED
             )
+        # Authenticated + dispatch + not connected: honest local
+        # fallback (Phase 3) — saved locally, message says so.
         try:
             if confirmation_required:
                 self._confirmations.consume(
@@ -614,24 +624,60 @@ class BookingService:
                 err.message,
             )
             raise
+        calendar_event_id = ""
+        execution_mode = ExecutionMode.LOCAL
+        if google_connected:
+            assert self._google is not None
+            try:
+                calendar_event_id = self._google.create_calendar_event(
+                    str(owner_id),
+                    summary=f"{inp.meeting_type or 'Kickoff Meeting'} — "
+                    f"{client.full_name}",
+                    start_iso=inp.start_iso,
+                    end_iso=inp.end_iso,
+                    timezone=inp.timezone,
+                    description=inp.notes
+                    or f"Quote {quote.quote_id} booking via QuoteFlow.",
+                    attendee_email=client.email,
+                )
+            except IntegrationError as err:
+                self._audit.record(
+                    "book_calendar_slot",
+                    "booking",
+                    quote.quote_id,
+                    AuditStatus.ERROR,
+                    DataMode.LIVE,
+                    f"Google Calendar booking failed: {err.message}",
+                )
+                raise IntegrationError(
+                    "Google Calendar event was NOT created: "
+                    f"{err.message} No booking record was created.",
+                    code=ErrorCode.CALENDAR_BOOKING_FAILED,
+                ) from None
+            execution_mode = ExecutionMode.GOOGLE_LIVE
         booking = self._bookings.add(
             owner_id,
             Booking(
                 booking_id="",
                 quote_id=quote.quote_id,
                 client_id=client.client_id,
-                calendar_event_id=_local_event_id(
+                calendar_event_id=calendar_event_id
+                or _local_event_id(
                     {b.calendar_event_id for b in self._bookings.list(owner_id)}
                 ),
                 start_iso=inp.start_iso,
                 end_iso=inp.end_iso,
                 timezone=inp.timezone,
                 meeting_type=inp.meeting_type,
-                status=BookingStatus.PENDING,
+                status=(
+                    BookingStatus.CONFIRMED
+                    if execution_mode is ExecutionMode.GOOGLE_LIVE
+                    else BookingStatus.PENDING
+                ),
                 deposit_paid=inp.deposit_paid,
                 notes=inp.notes,
                 created_at=now_iso(),
-                execution_mode=ExecutionMode.LOCAL,
+                execution_mode=execution_mode,
             ),
         )
         sync = sheets_sync_body(sheets_configured)
@@ -645,13 +691,21 @@ class BookingService:
             f"({booking.start_iso}) [event={booking.calendar_event_id}, "
             f"sheets={'skipped' if sync.get('skipped') else 'failed'}]",
         )
-        message = LOCAL_BOOKING_MESSAGE
+        if execution_mode is ExecutionMode.GOOGLE_LIVE:
+            message = "Booking created in your Google Calendar."
+        elif inp.dispatch_to_n8n and self._enforce:
+            message = (
+                "Booking recorded locally — Google is not connected, "
+                "so nothing was written to Google Calendar."
+            )
+        else:
+            message = LOCAL_BOOKING_MESSAGE
         if sheets_configured:
             message = (
                 f"{message} Google Sheets write FAILED: {SHEETS_UNAVAILABLE_ERROR}"
             )
         return CreatedBooking(
-            execution_mode=ExecutionMode.LOCAL.value,
+            execution_mode=execution_mode.value,
             booking=self._enrich(owner_id, booking),
             sheets_sync=sync,
             n8n_reply=None,

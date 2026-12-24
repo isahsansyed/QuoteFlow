@@ -62,6 +62,22 @@ class Settings(BaseSettings):
     # env, never in chat/git). That account is promoted on
     # register/login; unset means no bootstrap promotion.
     super_admin_email: str | None = Field(default=None, alias="SUPER_ADMIN_EMAIL")
+    # Phase 3: per-user Google OAuth. Client id/secret come from the
+    # Google Cloud app Ahsan registers; the encryption key protects
+    # stored Google tokens at rest. All three live in host env only.
+    google_client_id: str | None = Field(default=None, alias="GOOGLE_CLIENT_ID")
+    google_client_secret: SecretStr | None = Field(
+        default=None, alias="GOOGLE_CLIENT_SECRET"
+    )
+    google_redirect_uri: str = Field(
+        default=(
+            "https://quoteflow-python.onrender.com/api/v1/integrations/google/callback"
+        ),
+        alias="GOOGLE_REDIRECT_URI",
+    )
+    integration_encryption_key: SecretStr | None = Field(
+        default=None, alias="INTEGRATION_ENCRYPTION_KEY"
+    )
     n8n_timeout_seconds: str | None = Field(default=None, alias="N8N_TIMEOUT_SECONDS")
 
     @property
@@ -199,6 +215,17 @@ class Settings(BaseSettings):
             and self.database_url.get_secret_value().strip()
             and self.jwt_secret
             and self.jwt_secret.get_secret_value().strip()
+        )
+
+    @property
+    def google_oauth_configured(self) -> bool:
+        """True when Google OAuth + token encryption are all set."""
+        return bool(
+            (self.google_client_id or "").strip()
+            and self.google_client_secret
+            and self.google_client_secret.get_secret_value().strip()
+            and self.integration_encryption_key
+            and self.integration_encryption_key.get_secret_value().strip()
         )
 
     @property

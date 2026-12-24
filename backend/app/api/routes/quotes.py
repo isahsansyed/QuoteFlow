@@ -14,6 +14,7 @@ from app.api.deps import (
     body_or_empty,
     get_audit,
     get_confirmations,
+    get_google_service,
     get_idempotency,
     get_integrations,
     get_owner,
@@ -35,6 +36,7 @@ from app.schemas.quotes import (
 )
 from app.services.audit import AuditLog
 from app.services.confirmations import ConfirmationService
+from app.services.google_oauth import GoogleOAuthService
 from app.services.idempotency import IdempotencyStore
 from app.services.integrations import IntegrationsService
 from app.services.plan_gate import PlanGate
@@ -243,10 +245,11 @@ async def send_quote(
     confirmations: Annotated[ConfirmationService, Depends(get_confirmations)],
     integrations: Annotated[IntegrationsService, Depends(get_integrations)],
     gate: Annotated[PlanGate | None, Depends(get_plan_gate)],
+    google: Annotated[GoogleOAuthService, Depends(get_google_service)],
     payload: Annotated[Any, Body()] = None,
     idempotency_key: Annotated[str | None, Header()] = None,
 ) -> JSONResponse:
-    """Send a quote email via n8n (live only); Node order exactly.
+    """Send a quote email (live only); Gmail if connected, else n8n.
 
     Guard, then idempotency replay/lock, then quote 404, then schema,
     then token consumption inside the service. Only a confirmed
@@ -274,6 +277,7 @@ async def send_quote(
             signature_allowed=(
                 gate.is_enabled("custom_branding") if gate is not None else True
             ),
+            google=google if gate is not None else None,
         )
         quote = service.find(owner_id, quote_id)  # Node 404s before parsing
         parsed = parse_send_quote(body_or_empty(request, payload))
