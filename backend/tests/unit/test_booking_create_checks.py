@@ -19,6 +19,10 @@ PAYLOAD = {
     "end_iso": "2026-12-22T18:30:00.000Z",
     "timezone": "Asia/Karachi",
     "meeting_type": "Kickoff Call",
+    "client_id": None,
+    "deposit_paid": False,
+    "notes": "",
+    "dispatch_to_n8n": False,
 }
 
 

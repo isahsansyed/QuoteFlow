@@ -629,7 +629,9 @@
      "quote_id": "QT-2026-006",
      "recipient_email": "m.chen@veridianhealth.example",
      "total_usd": 627,
-     "subject": "Your QuoteFlow proposal"
+     "subject": "Your QuoteFlow proposal",
+     "custom_message": null,
+     "dispatch_to_n8n": false
     }
    },
    "auth": "key",
@@ -729,12 +731,12 @@
    "status": 400,
    "body": {
     "ok": false,
-    "error": "Live Gmail delivery requires n8n dispatch or Gmail OAuth credentials. Quote status was not changed."
+    "error": "Live Gmail delivery requires n8n dispatch. Enable dispatch_to_n8n to send. Quote status was not changed."
    },
    "auth": "key"
   },
   {
-   "name": "token_reuse_after_consume",
+   "name": "token_still_live_after_dispatch_false",
    "request": {
     "method": "POST",
     "path": "/api/quotes/QT-2026-006/send",
@@ -745,11 +747,10 @@
      "subject": "Your QuoteFlow proposal"
     }
    },
-   "status": 403,
+   "status": 400,
    "body": {
     "ok": false,
-    "code": "CONFIRMATION_REQUIRED",
-    "error": "Confirmation token has already been used and cannot be replayed."
+    "error": "Live Gmail delivery requires n8n dispatch. Enable dispatch_to_n8n to send. Quote status was not changed."
    },
    "auth": "key"
   },
@@ -779,7 +780,9 @@
      "quote_id": "QT-2026-006",
      "recipient_email": "m.chen@veridianhealth.example",
      "total_usd": 627,
-     "subject": "Your QuoteFlow proposal"
+     "subject": "Your QuoteFlow proposal",
+     "custom_message": null,
+     "dispatch_to_n8n": false
     }
    },
    "auth": "key",
@@ -931,7 +934,9 @@
      "quote_id": "QT-2026-006",
      "recipient_email": "m.chen@veridianhealth.example",
      "total_usd": 999,
-     "subject": "Your QuoteFlow proposal"
+     "subject": "Your QuoteFlow proposal",
+     "custom_message": null,
+     "dispatch_to_n8n": false
     }
    },
    "auth": "key",
@@ -982,11 +987,15 @@
     "action": "book_calendar_slot",
     "bound_summary": {
      "quote_id": "QT-2026-006",
+     "client_id": null,
      "client_email": "m.chen@veridianhealth.example",
      "start_iso": "2027-02-01T10:00:00.000Z",
      "end_iso": "2027-02-01T11:00:00.000Z",
      "timezone": "Asia/Karachi",
-     "meeting_type": "Kickoff Call"
+     "meeting_type": "Kickoff Call",
+     "deposit_paid": false,
+     "notes": "",
+     "dispatch_to_n8n": false
     }
    },
    "auth": "key",
@@ -1023,7 +1032,8 @@
       "quote_id": "QT-2026-006",
       "recipient_email": "m.chen@veridianhealth.example",
       "total_usd": 627,
-      "subject": "Your QuoteFlow proposal"
+      "subject": "Your QuoteFlow proposal",
+      "dispatch_to_n8n": true
      }
     }
    },
@@ -1038,7 +1048,9 @@
      "quote_id": "QT-2026-006",
      "recipient_email": "m.chen@veridianhealth.example",
      "total_usd": 627,
-     "subject": "Your QuoteFlow proposal"
+     "subject": "Your QuoteFlow proposal",
+     "custom_message": null,
+     "dispatch_to_n8n": true
     }
    },
    "auth": "key",
@@ -1061,7 +1073,7 @@
    "body": {
     "ok": false,
     "code": "EMAIL_DELIVERY_FAILED",
-    "error": "Email was NOT sent because the n8n Gmail workflow returned an error: n8n is not configured. Set N8N_WEBHOOK_URL in your server environment variables.. Quote status remains \"Draft\"."
+    "error": "Email was NOT sent because the n8n Gmail workflow returned an error: n8n is not configured. Set N8N_WEBHOOK_URL in your server environment variables. Quote status remains \"Draft\"."
    },
    "auth": "key",
    "idempotency_key": "send-retry-1"
@@ -1092,7 +1104,9 @@
      "quote_id": "QT-2026-006",
      "recipient_email": "m.chen@veridianhealth.example",
      "total_usd": 627,
-     "subject": "Your QuoteFlow proposal"
+     "subject": "Your QuoteFlow proposal",
+     "custom_message": null,
+     "dispatch_to_n8n": false
     }
    },
    "auth": "key",
@@ -1113,7 +1127,7 @@
    "status": 400,
    "body": {
     "ok": false,
-    "error": "Live Gmail delivery requires n8n dispatch or Gmail OAuth credentials. Quote status was not changed."
+    "error": "Live Gmail delivery requires n8n dispatch. Enable dispatch_to_n8n to send. Quote status was not changed."
    },
    "auth": "key",
    "idempotency_key": "send-retry-1"
@@ -1183,7 +1197,9 @@
      "quote_id": "QT-2026-006",
      "recipient_email": "m.chen@veridianhealth.example",
      "total_usd": 627,
-     "subject": "Your QuoteFlow proposal"
+     "subject": "Your QuoteFlow proposal",
+     "custom_message": null,
+     "dispatch_to_n8n": false
     }
    },
    "auth": "key",
@@ -1204,7 +1220,7 @@
    "status": 400,
    "body": {
     "ok": false,
-    "error": "Live Gmail delivery requires n8n dispatch or Gmail OAuth credentials. Quote status was not changed."
+    "error": "Live Gmail delivery requires n8n dispatch. Enable dispatch_to_n8n to send. Quote status was not changed."
    },
    "auth": "key"
   },
@@ -1309,16 +1325,6 @@
       "summary": "Incorrect approval code. 4 attempt(s) remaining."
      },
      {
-      "id": "AUD-EF835AE1",
-      "timestamp": "2026-12-23T11:32:19.101Z",
-      "action": "send_quote_email",
-      "resource_type": "quote",
-      "resource_id": "QT-2026-006",
-      "status": "rejected",
-      "mode": "demo",
-      "summary": "Confirmation token has already been used and cannot be replayed."
-     },
-     {
       "id": "AUD-D7F8103B",
       "timestamp": "2026-12-23T11:32:19.066Z",
       "action": "send_quote_email",
@@ -1415,7 +1421,8 @@
       "quote_id": "QT-2026-006",
       "recipient_email": "m.chen@veridianhealth.example",
       "total_usd": 627,
-      "subject": "Your QuoteFlow proposal"
+      "subject": "Your QuoteFlow proposal",
+      "dispatch_to_n8n": true
      }
     }
    },
@@ -1430,7 +1437,9 @@
      "quote_id": "QT-2026-006",
      "recipient_email": "m.chen@veridianhealth.example",
      "total_usd": 627,
-     "subject": "Your QuoteFlow proposal"
+     "subject": "Your QuoteFlow proposal",
+     "custom_message": null,
+     "dispatch_to_n8n": true
     }
    },
    "auth": "key",
@@ -1533,7 +1542,8 @@
       "quote_id": "QT-2026-006",
       "recipient_email": "m.chen@veridianhealth.example",
       "total_usd": 627,
-      "subject": "Your QuoteFlow proposal"
+      "subject": "Your QuoteFlow proposal",
+      "dispatch_to_n8n": true
      }
     }
    },
@@ -1548,7 +1558,9 @@
      "quote_id": "QT-2026-006",
      "recipient_email": "m.chen@veridianhealth.example",
      "total_usd": 627,
-     "subject": "Your QuoteFlow proposal"
+     "subject": "Your QuoteFlow proposal",
+     "custom_message": null,
+     "dispatch_to_n8n": true
     }
    },
    "auth": "key",
@@ -1612,7 +1624,9 @@
       "quote_id": "QT-2026-006",
       "recipient_email": "m.chen@veridianhealth.example",
       "total_usd": 627,
-      "subject": "Your QuoteFlow proposal"
+      "subject": "Your QuoteFlow proposal",
+      "dispatch_to_n8n": true,
+      "custom_message": "Looking forward to it."
      }
     }
    },
@@ -1627,7 +1641,9 @@
      "quote_id": "QT-2026-006",
      "recipient_email": "m.chen@veridianhealth.example",
      "total_usd": 627,
-     "subject": "Your QuoteFlow proposal"
+     "subject": "Your QuoteFlow proposal",
+     "custom_message": "Looking forward to it.",
+     "dispatch_to_n8n": true
     }
    },
    "auth": "key",
@@ -1732,7 +1748,8 @@
       "quote_id": "QT-2026-005",
       "recipient_email": "priya@solsticecommerce.example",
       "total_usd": 2717,
-      "subject": "Your proposal"
+      "subject": "Your proposal",
+      "dispatch_to_n8n": true
      }
     }
    },
@@ -1747,7 +1764,9 @@
      "quote_id": "QT-2026-005",
      "recipient_email": "priya@solsticecommerce.example",
      "total_usd": 2717,
-     "subject": "Your proposal"
+     "subject": "Your proposal",
+     "custom_message": null,
+     "dispatch_to_n8n": true
     }
    },
    "auth": "key",
@@ -1785,7 +1804,8 @@
       "quote_id": "QT-2026-004",
       "recipient_email": "hannah@klarastudio.example",
       "total_usd": 1540,
-      "subject": "Your proposal"
+      "subject": "Your proposal",
+      "dispatch_to_n8n": true
      }
     }
    },
@@ -1800,7 +1820,9 @@
      "quote_id": "QT-2026-004",
      "recipient_email": "hannah@klarastudio.example",
      "total_usd": 1540,
-     "subject": "Your proposal"
+     "subject": "Your proposal",
+     "custom_message": null,
+     "dispatch_to_n8n": true
     }
    },
    "auth": "key",
@@ -1838,7 +1860,8 @@
       "quote_id": "QT-2026-001",
       "recipient_email": "elena@northstarlogistics.example",
       "total_usd": 2664.75,
-      "subject": "Your proposal"
+      "subject": "Your proposal",
+      "dispatch_to_n8n": true
      }
     }
    },
@@ -1853,7 +1876,9 @@
      "quote_id": "QT-2026-001",
      "recipient_email": "elena@northstarlogistics.example",
      "total_usd": 2664.75,
-     "subject": "Your proposal"
+     "subject": "Your proposal",
+     "custom_message": null,
+     "dispatch_to_n8n": true
     }
    },
    "auth": "key",

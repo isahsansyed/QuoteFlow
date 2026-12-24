@@ -268,6 +268,9 @@ export function Bookings() {
           end_iso: range.end_iso,
           timezone,
           meeting_type: meetingType,
+          deposit_paid: depositPaid,
+          notes: notes.trim(),
+          dispatch_to_n8n: dispatchToN8n,
         },
       });
       setPendingIso(range);

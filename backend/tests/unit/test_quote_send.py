@@ -174,6 +174,8 @@ _BOUND = {
     "recipient_email": "m.chen@veridianhealth.example",
     "total_usd": 627,
     "subject": "Your proposal",
+    "custom_message": None,
+    "dispatch_to_n8n": True,
 }
 
 
@@ -252,7 +254,12 @@ def test_in_progress_duplicate_409(tmp_path: Path) -> None:
 
     app = create_app(FileStore(tmp_path / "store.json"))
     app.dependency_overrides[get_settings] = lambda: settings
-    app.state.idempotency.begin("send_quote_email", "dup-1", "in progress")
+    app.state.idempotency.begin(
+        "send_quote_email",
+        "dup-1",
+        "in progress",
+        {"quote_id": "QT-2026-006", "body": {}},
+    )
     client = TestClient(app)
     response = client.post(
         "/api/quotes/QT-2026-006/send",

@@ -178,11 +178,13 @@ _PAYLOAD = {
 }
 
 
-def _issue_booking_token(client: TestClient) -> str:
+def _issue_booking_token(
+    client: TestClient, payload: dict[str, Any] | None = None
+) -> str:
     """Issue a booking confirmation token through the API."""
     response = client.post(
         "/api/confirmations",
-        json={"action": "book_calendar_slot", "payload": _PAYLOAD},
+        json={"action": "book_calendar_slot", "payload": payload or _PAYLOAD},
         headers={"x-admin-key": TEST_KEY},
     )
     assert response.status_code == 201
@@ -191,17 +193,17 @@ def _issue_booking_token(client: TestClient) -> str:
 
 
 def test_dispatch_to_n8n_fails_honestly_without_booking(tmp_path: Path) -> None:
-    """Dispatch true: Node failure semantics, never a claimed dispatch.
+    """Dispatch true: honest failure, never a claimed dispatch.
 
-    502 CALENDAR_BOOKING_FAILED, no booking record, token consumed;
-    the failure is not idempotency-cached, so the same key may retry
-    with a fresh token and dispatch disabled.
+    502 CALENDAR_BOOKING_FAILED, no booking record, token NOT consumed
+    (fix #23: dispatch validated before spending it); the failure is
+    not idempotency-cached, so the same key may retry locally.
     """
     client = _client(tmp_path, Settings(DEMO_MODE="false", ADMIN_API_KEY=TEST_KEY))
     headers = {"x-admin-key": TEST_KEY, "idempotency-key": "dispatch-retry-1"}
     before = client.get("/api/bookings", headers=headers).json()["bookings"]
 
-    token = _issue_booking_token(client)
+    token = _issue_booking_token(client, {**_PAYLOAD, "dispatch_to_n8n": True})
     response = client.post(
         "/api/bookings",
         json={"confirmation_token": token, **_PAYLOAD, "dispatch_to_n8n": True},
@@ -218,11 +220,12 @@ def test_dispatch_to_n8n_fails_honestly_without_booking(tmp_path: Path) -> None:
 
     reuse = client.post(
         "/api/bookings",
-        json={"confirmation_token": token, **_PAYLOAD},
+        json={"confirmation_token": token, **_PAYLOAD, "dispatch_to_n8n": True},
         headers={"x-admin-key": TEST_KEY},
     )
-    assert reuse.status_code == 403
-    assert reuse.json()["code"] == "CONFIRMATION_REQUIRED"
+    # Token still live (fix #23): same honest 502, not a 403 reuse.
+    assert reuse.status_code == 502
+    assert reuse.json()["code"] == "CALENDAR_BOOKING_FAILED"
 
     retry = client.post(
         "/api/bookings",

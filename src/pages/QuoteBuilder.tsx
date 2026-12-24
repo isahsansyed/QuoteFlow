@@ -571,6 +571,8 @@ export function QuoteBuilder() {
             recipient_email: savedQuote.client_email,
             total_usd: savedQuote.total_usd,
             subject: emailSubject.trim(),
+            custom_message: emailCustomMessage.trim() || null,
+            dispatch_to_n8n: true,
           },
         }
       );
@@ -689,11 +691,15 @@ export function QuoteBuilder() {
         action: 'book_calendar_slot',
         payload: {
           quote_id: savedQuote.quote_id,
+          client_id: savedQuote.client_id,
           client_email: savedQuote.client_email,
           start_iso: startIso,
           end_iso: endIso,
           timezone: bookingTimezone,
           meeting_type: bookingMeetingType.trim(),
+          deposit_paid: bookingDepositPaid,
+          notes: bookingNotes.trim(),
+          dispatch_to_n8n: true,
         },
       });
       setPendingAction({

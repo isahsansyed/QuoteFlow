@@ -1,12 +1,12 @@
 """Quote email send — port of Node's POST /quotes/:id/send.
 
-The human confirmation token (bound to quote/recipient/total/subject,
-plus the 6-digit code) is consumed before anything else happens, so
-every later failure — dispatch disabled, n8n unconfigured, workflow
-not confirming — leaves the token spent and the quote status
-unchanged, exactly as Node. Success is claimed only when the n8n
-reply carries ``RESULT: SUCCESS``; nothing here invents a sent
-email, a meeting link, or a document URL.
+The human confirmation token binds the full send shape (including
+custom message and dispatch flag, fix #23) plus the 6-digit code.
+It is verified without being spent until dispatch is actually
+attempted: dispatch disabled or n8n unconfigured fails with the
+token still live for a corrected retry. Success is claimed only
+when the n8n reply carries ``RESULT: SUCCESS``; nothing here
+invents a sent email, a meeting link, or a document URL.
 """
 
 import re
@@ -311,7 +311,7 @@ class QuoteSendService:
         inp: SendQuoteInput,
         settings: Settings,
     ) -> dict[str, Any]:
-        """Consume token, then dispatch or fail exactly as Node."""
+        """Verify token, validate dispatch, then consume and send."""
         bound_payload = {
             "quote_id": quote.quote_id,
             "recipient_email": inp.recipient_email,
@@ -319,9 +319,11 @@ class QuoteSendService:
             if quote.total_usd != quote.total_usd.to_integral_value()
             else int(quote.total_usd),
             "subject": inp.subject,
+            "custom_message": inp.custom_message,
+            "dispatch_to_n8n": inp.dispatch_to_n8n,
         }
         try:
-            self._confirmations.consume(
+            self._confirmations.verify(
                 inp.confirmation_token,
                 ConfirmationAction.SEND_QUOTE_EMAIL,
                 bound_payload,
@@ -339,13 +341,39 @@ class QuoteSendService:
             raise
 
         if not inp.dispatch_to_n8n:
-            # Token already consumed; no audit on this branch (Node).
+            # Token NOT consumed (fix #23): retry with dispatch on.
             raise ValidationFailed(
-                "Live Gmail delivery requires n8n dispatch or Gmail "
-                "OAuth credentials. Quote status was not changed.",
+                "Live Gmail delivery requires n8n dispatch. Enable "
+                "dispatch_to_n8n to send. Quote status was not changed.",
                 status_code=400,
                 include_code=False,
             )
+        if not settings.n8n_configured:
+            # Fail before spending the token (fix #23), same honest
+            # shape the dispatch attempt would have produced.
+            self._audit.record(
+                "send_quote_email",
+                "quote",
+                quote.quote_id,
+                AuditStatus.ERROR,
+                DataMode.LIVE,
+                "Failed to send email via n8n: n8n is not configured. "
+                "Set N8N_WEBHOOK_URL in your server environment variables.",
+            )
+            raise IntegrationError(
+                "Email was NOT sent because the n8n Gmail workflow "
+                "returned an error: n8n is not configured. Set "
+                "N8N_WEBHOOK_URL in your server environment variables. "
+                f'Quote status remains "{quote.status.value}".',
+                code=ErrorCode.EMAIL_DELIVERY_FAILED,
+            )
+        # Dispatch is being attempted: now spend the token.
+        self._confirmations.consume(
+            inp.confirmation_token,
+            ConfirmationAction.SEND_QUOTE_EMAIL,
+            bound_payload,
+            inp.verification_code,
+        )
 
         enriched = self._quotes_service.enrich_quote(owner_id, quote)
         prompt = build_send_prompt(

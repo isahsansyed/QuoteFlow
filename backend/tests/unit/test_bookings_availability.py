@@ -155,6 +155,10 @@ def test_create_without_any_client_404s_before_token_consume() -> None:
         "end_iso": "2027-02-01T11:00:00.000Z",
         "timezone": "Asia/Karachi",
         "meeting_type": "Kickoff Call",
+        "client_id": None,
+        "deposit_paid": False,
+        "notes": "",
+        "dispatch_to_n8n": False,
     }
     issued = confirmations.issue(ConfirmationAction.BOOK_CALENDAR_SLOT, payload)
     clients = _Repo([])

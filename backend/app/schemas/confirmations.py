@@ -78,7 +78,10 @@ class SendConfirmationPayload(BaseModel):
     recipient_email: Email
     total_usd: Money
     subject: Annotated[Trimmed, Field(min_length=3, max_length=200)]
-    custom_message: Annotated[NullableTrimmed, Field(max_length=2000)] = None
+    custom_message: Annotated[
+        Annotated[str, Field(max_length=2000)] | None,
+        BeforeValidator(_nullable_trimmed),
+    ] = None
     dispatch_to_n8n: Boolean = False
 
 
@@ -131,9 +134,9 @@ def parse_confirmation(payload: Any) -> ConfirmationRequest:
     Express's JSON parser (strict mode) rejects primitive bodies
     before routing, answered as malformed JSON; arrays reach Zod and
     fail as expected-object. Both shapes are replicated here. The
-    returned payload is normalised (trimmed, canonical quote id) and
-    carries only the fields the caller sent; defaults for the full
-    bound shape are filled at consume time (fix #23).
+    returned payload is normalised (trimmed, canonical quote id) with
+    defaults filled, so the token binds the full create/send shape
+    including deposit/notes/custom message/dispatch (fixes #10/#23).
     """
     if payload is None or not isinstance(payload, (dict, list)):
         raise ValidationFailed(
@@ -163,7 +166,7 @@ def parse_confirmation(payload: Any) -> ConfirmationRequest:
         raise ValidationFailed(
             _payload_error(err), status_code=400, include_code=False
         ) from err
-    normalised = validated.model_dump(exclude_unset=True)
+    normalised = validated.model_dump()
     if isinstance(normalised.get("client_id"), str):
         normalised["client_id"] = normalised["client_id"].upper()
     return ConfirmationRequest(action=action, payload=normalised)

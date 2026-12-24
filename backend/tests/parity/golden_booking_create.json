@@ -454,7 +454,9 @@
           "quote_id": "QT-2026-004",
           "recipient_email": "hannah@klarastudio.example",
           "total_usd": 1540,
-          "subject": "Quote Proposal QT-2026-004"
+          "subject": "Quote Proposal QT-2026-004",
+          "custom_message": null,
+          "dispatch_to_n8n": false
         }
       }
     },
@@ -1031,11 +1033,15 @@
         "action": "book_calendar_slot",
         "bound_summary": {
           "quote_id": "QT-2026-006",
+          "client_id": null,
           "client_email": "m.chen@veridianhealth.example",
           "start_iso": "2027-01-04T10:00:00.000Z",
           "end_iso": "2027-01-04T11:00:00.000Z",
           "timezone": "Asia/Karachi",
-          "meeting_type": "Kickoff Call"
+          "meeting_type": "Kickoff Call",
+          "deposit_paid": false,
+          "notes": "",
+          "dispatch_to_n8n": false
         }
       }
     },
@@ -1182,7 +1188,11 @@
             "start_iso": "2027-01-05T10:00:00.000Z",
             "end_iso": "2027-01-05T11:00:00.000Z",
             "timezone": "Asia/Karachi",
-            "meeting_type": "Strategy Session"
+            "meeting_type": "Strategy Session",
+            "client_id": "CLI-001",
+            "deposit_paid": true,
+            "notes": "Bring roadmap",
+            "dispatch_to_n8n": false
           }
         }
       },
@@ -1195,11 +1205,15 @@
         "action": "book_calendar_slot",
         "bound_summary": {
           "quote_id": "QT-2026-001",
+          "client_id": "CLI-001",
           "client_email": "elena@northstarlogistics.example",
           "start_iso": "2027-01-05T10:00:00.000Z",
           "end_iso": "2027-01-05T11:00:00.000Z",
           "timezone": "Asia/Karachi",
-          "meeting_type": "Strategy Session"
+          "meeting_type": "Strategy Session",
+          "deposit_paid": true,
+          "notes": "Bring roadmap",
+          "dispatch_to_n8n": false
         }
       }
     },
@@ -1282,11 +1296,15 @@
         "action": "book_calendar_slot",
         "bound_summary": {
           "quote_id": "QT-2026-001",
+          "client_id": null,
           "client_email": "ELENA@NORTHSTARLOGISTICS.EXAMPLE",
           "start_iso": "2027-01-06T10:00:00.000Z",
           "end_iso": "2027-01-06T10:45:00.000Z",
           "timezone": "Asia/Karachi",
-          "meeting_type": "Discovery Call"
+          "meeting_type": "Discovery Call",
+          "deposit_paid": false,
+          "notes": "",
+          "dispatch_to_n8n": false
         }
       }
     },
@@ -1352,7 +1370,8 @@
             "start_iso": "2027-01-07T10:00:00.000Z",
             "end_iso": "2027-01-07T11:00:00.000Z",
             "timezone": "Asia/Karachi",
-            "meeting_type": "Technical Review"
+            "meeting_type": "Technical Review",
+            "client_id": "CLI-004"
           }
         }
       },
@@ -1365,11 +1384,15 @@
         "action": "book_calendar_slot",
         "bound_summary": {
           "quote_id": "QT-2026-003",
+          "client_id": "CLI-004",
           "client_email": "devon@cinderanalytics.example",
           "start_iso": "2027-01-07T10:00:00.000Z",
           "end_iso": "2027-01-07T11:00:00.000Z",
           "timezone": "Asia/Karachi",
-          "meeting_type": "Technical Review"
+          "meeting_type": "Technical Review",
+          "deposit_paid": false,
+          "notes": "",
+          "dispatch_to_n8n": false
         }
       }
     },
@@ -1436,7 +1459,8 @@
             "start_iso": "2027-01-08T10:00:00.000Z",
             "end_iso": "2027-01-08T11:00:00.000Z",
             "timezone": "Asia/Karachi",
-            "meeting_type": "Design Review"
+            "meeting_type": "Design Review",
+            "notes": "padded note"
           }
         }
       },
@@ -1449,11 +1473,15 @@
         "action": "book_calendar_slot",
         "bound_summary": {
           "quote_id": "QT-2026-004",
+          "client_id": null,
           "client_email": "hannah@klarastudio.example",
           "start_iso": "2027-01-08T10:00:00.000Z",
           "end_iso": "2027-01-08T11:00:00.000Z",
           "timezone": "Asia/Karachi",
-          "meeting_type": "Design Review"
+          "meeting_type": "Design Review",
+          "deposit_paid": false,
+          "notes": "padded note",
+          "dispatch_to_n8n": false
         }
       }
     },
@@ -1533,11 +1561,15 @@
         "action": "book_calendar_slot",
         "bound_summary": {
           "quote_id": "QT-2026-005",
+          "client_id": null,
           "client_email": "priya@solsticecommerce.example",
           "start_iso": "2027-01-09T10:00:00.000Z",
           "end_iso": "2027-01-09T11:00:00.000Z",
           "timezone": "Asia/Karachi",
-          "meeting_type": "Planning Call"
+          "meeting_type": "Planning Call",
+          "deposit_paid": false,
+          "notes": "",
+          "dispatch_to_n8n": false
         }
       }
     },
@@ -1662,11 +1694,15 @@
         "action": "book_calendar_slot",
         "bound_summary": {
           "quote_id": "QT-2026-002",
+          "client_id": null,
           "client_email": "m.chen@veridianhealth.example",
           "start_iso": "2027-01-10T10:00:00.000Z",
           "end_iso": "2027-01-10T11:00:00.000Z",
           "timezone": "Asia/Karachi",
-          "meeting_type": "Follow-up Call"
+          "meeting_type": "Follow-up Call",
+          "deposit_paid": false,
+          "notes": "",
+          "dispatch_to_n8n": false
         }
       }
     },

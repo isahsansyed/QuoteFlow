@@ -158,6 +158,8 @@ export function Quotes() {
           recipient_email: quote.client_email,
           total_usd: quote.total_usd,
           subject,
+          custom_message: null,
+          dispatch_to_n8n: true,
         },
       });
       setEmailTarget(quote);

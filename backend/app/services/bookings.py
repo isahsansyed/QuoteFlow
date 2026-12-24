@@ -323,12 +323,11 @@ class BookingService:
     ) -> CreatedBooking:
         """Create a local Pending booking after token verification.
 
-        Identity and overlap are re-checked before the confirmation
-        token is consumed (post-parity fix #10), so a rejected slot
-        can be corrected and retried with the same token. Quote
-        status is still unrestricted and the bound payload still
-        excludes client_id/deposit/notes/dispatch (remainder of
-        #10/#11). Audit entries mirror Node's outcomes.
+        Identity, overlap, and dispatch availability are re-checked
+        before the confirmation token is consumed (fixes #10/#23), so
+        a rejected slot can be corrected and retried with the same
+        token. The bound payload is the full create shape. Quote
+        status restriction remains a product decision for Ahsan.
         """
         start_ms = parse_instant_ms(inp.start_iso)
         end_ms = parse_instant_ms(inp.end_iso)
@@ -341,11 +340,15 @@ class BookingService:
         quote = self._find_quote(owner_id, inp.quote_id)
         bound_payload = {
             "quote_id": quote.quote_id,
+            "client_id": inp.client_id.upper() if inp.client_id else None,
             "client_email": inp.client_email,
             "start_iso": inp.start_iso,
             "end_iso": inp.end_iso,
             "timezone": inp.timezone,
             "meeting_type": inp.meeting_type,
+            "deposit_paid": inp.deposit_paid,
+            "notes": inp.notes,
+            "dispatch_to_n8n": inp.dispatch_to_n8n,
         }
         try:
             # Token validity first (Node order), without spending it:
@@ -388,6 +391,22 @@ class BookingService:
                 err.message,
             )
             raise
+        if inp.dispatch_to_n8n:
+            # Dispatch is not built yet: fail before consuming the
+            # token (fix #23) so the human can retry locally with the
+            # same confirmation. Never a local save dressed as success.
+            self._audit.record(
+                "book_calendar_slot",
+                "booking",
+                quote.quote_id,
+                AuditStatus.ERROR,
+                DataMode.LIVE,
+                "Calendar booking via n8n failed: n8n dispatch is "
+                "not available in the Python backend yet",
+            )
+            raise IntegrationError(
+                N8N_UNAVAILABLE_ERROR, code=ErrorCode.CALENDAR_BOOKING_FAILED
+            )
         try:
             self._confirmations.consume(
                 inp.confirmation_token,
@@ -404,22 +423,6 @@ class BookingService:
                 err.message,
             )
             raise
-        if inp.dispatch_to_n8n:
-            # Integrations component owns real dispatch. Node's
-            # failure semantics: token already consumed, 502, and no
-            # booking record — never a local save dressed as success.
-            self._audit.record(
-                "book_calendar_slot",
-                "booking",
-                quote.quote_id,
-                AuditStatus.ERROR,
-                DataMode.LIVE,
-                "Calendar booking via n8n failed: n8n dispatch is "
-                "not available in the Python backend yet",
-            )
-            raise IntegrationError(
-                N8N_UNAVAILABLE_ERROR, code=ErrorCode.CALENDAR_BOOKING_FAILED
-            )
         booking = self._bookings.add(
             owner_id,
             Booking(
