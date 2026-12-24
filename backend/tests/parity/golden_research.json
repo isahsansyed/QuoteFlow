@@ -466,7 +466,7 @@
       "name": "n8n",
       "description": "Workflow automation for quote, email, and calendar actions.",
       "status": "Not configured",
-      "last_checked_at": null,
+      "last_checked_at": "2026-12-23T11:25:55.200Z",
       "config_summary": "N8N_WEBHOOK_URL missing in server environment",
       "supports_test": true,
       "configured": false
@@ -645,18 +645,18 @@
       "name": "n8n",
       "description": "Workflow automation for quote, email, and calendar actions.",
       "status": "Connection error",
-      "last_checked_at": null,
+      "last_checked_at": "2026-12-23T11:25:55.200Z",
       "config_summary": "Webhook host: https://127.0.0.1:9/webhook/••••••",
       "supports_test": true,
       "configured": true,
-      "latency_ms": 6,
+      "latency_ms": 5,
       "last_error": "Network error reaching n8n webhook. Verify the workflow URL is reachable and active."
      },
      {
       "id": "gmail",
       "name": "Gmail",
       "description": "Proposal email delivery after your confirmation.",
-      "status": "Connection error",
+      "status": "Via n8n",
       "last_checked_at": null,
       "config_summary": "Email delivery runs through the n8n workflow after your confirmation.",
       "supports_test": false,
@@ -667,7 +667,7 @@
       "id": "google_calendar",
       "name": "Google Calendar",
       "description": "Kickoff call availability and event scheduling.",
-      "status": "Connection error",
+      "status": "Via n8n",
       "last_checked_at": null,
       "config_summary": "Calendar events are created through the n8n workflow after your confirmation.",
       "supports_test": true,
@@ -678,7 +678,7 @@
       "id": "gemini",
       "name": "AI provider",
       "description": "AI model behind the assistant and automations.",
-      "status": "Connection error",
+      "status": "Via n8n",
       "last_checked_at": null,
       "config_summary": "AI model runs inside the n8n workflow.",
       "supports_test": false,
@@ -698,14 +698,14 @@
       "id": "tavily",
       "name": "Tavily Market Research",
       "description": "Market rate benchmarking for pricing adjustments.",
-      "status": "Connection error",
+      "status": "Via n8n",
       "last_checked_at": null,
       "config_summary": "Market research runs through the n8n workflow.",
       "supports_test": false,
       "configured": true
      }
     ],
-    "checked_at": "2026-12-23T11:25:58.142Z"
+    "checked_at": "2026-12-23T11:25:55.200Z"
    },
    "auth": "key"
   },

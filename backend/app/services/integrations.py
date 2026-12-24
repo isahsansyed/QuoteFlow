@@ -345,9 +345,7 @@ class IntegrationsService:
                     else {}
                 ),
                 **(
-                    {"last_error": sheets["last_error"]}
-                    if sheets["last_error"]
-                    else {}
+                    {"last_error": sheets["last_error"]} if sheets["last_error"] else {}
                 ),
             },
             "n8n_mcp_client": {
@@ -389,7 +387,9 @@ class IntegrationsService:
                 ),
             },
             "google_calendar": {
-                "status": (cal_status.value if cal_configured else delegated(False).value),
+                "status": (
+                    cal_status.value if cal_configured else delegated(False).value
+                ),
                 "last_checked_at": (
                     self._calendar.checked_at if cal_configured else None
                 ),
