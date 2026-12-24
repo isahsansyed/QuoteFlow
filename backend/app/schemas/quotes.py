@@ -7,6 +7,7 @@ helpers map Pydantic errors back to the exact Zod messages.
 """
 
 import re
+from datetime import date
 from decimal import Decimal
 from typing import Annotated, Any, Literal
 
@@ -39,15 +40,22 @@ Boolean = Annotated[bool, BeforeValidator(_boolean)]
 
 
 def _valid_until(value: Any) -> Any:
-    """Node regex + JS Date refine (2026-02-30 rolls over: parity)."""
+    """Strict YYYY-MM-DD calendar date (post-parity fix #3).
+
+    Node's JS Date refine rolled 2026-02-30 over into March and
+    stored the impossible date verbatim; now it is rejected with
+    Node's own calendar message as a 400.
+    """
     if not isinstance(value, str):
         return value
     text = value.strip()
     if not _VALID_UNTIL_RE.match(text):
         raise ValueError("valid_until_format")
-    _year, month, day = (int(part) for part in text.split("-"))
-    if not 1 <= month <= 12 or not 1 <= day <= 31:
-        raise ValueError("valid_until_calendar")
+    year, month, day = (int(part) for part in text.split("-"))
+    try:
+        date(year, month, day)
+    except ValueError:
+        raise ValueError("valid_until_calendar") from None
     return text
 
 
