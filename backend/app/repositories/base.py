@@ -80,3 +80,19 @@ class ActivityRepository(Protocol):
 
     def list(self, owner_id: OwnerId, limit: int = 12) -> list[ActivityEvent]: ...
     def append(self, owner_id: OwnerId, event: ActivityEvent) -> ActivityEvent: ...
+
+
+class WorkspaceStore(Protocol):
+    """One workspace's repositories: file store or DB store.
+
+    Routes depend on this shape only; which implementation a
+    request gets is decided in deps (authenticated -> DB owner
+    workspace, demo/legacy admin-key -> file store).
+    """
+
+    services: ServiceRepository
+    clients: ClientRepository
+    quotes: QuoteRepository
+    bookings: BookingRepository
+    settings: SettingsRepository
+    activity: ActivityRepository

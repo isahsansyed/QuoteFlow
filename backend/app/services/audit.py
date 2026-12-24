@@ -105,3 +105,96 @@ class AuditLog:
         """Newest first, at most min(limit, 200) — Node getAuditLogs."""
         with self._lock:
             return [e.record() for e in self._entries[: min(limit, MAX_ENTRIES)]]
+
+
+class DbAuditLog(AuditLog):
+    """Persisted audit trail bound to one authenticated owner.
+
+    Same record/logs shape as the in-memory log; entries survive
+    restarts and are only ever listed back to their owner
+    (foundation slice 2, closing the fix #17 remainder).
+    """
+
+    def __init__(
+        self,
+        factory: Any,
+        owner_id: str,
+        clock: Callable[[], str] = now_iso,
+        enabled_provider: Callable[[], bool] | None = None,
+    ) -> None:
+        super().__init__(clock=clock, enabled_provider=enabled_provider)
+        self._factory = factory
+        self._owner_id = owner_id
+
+    def record(
+        self,
+        action: str,
+        resource_type: str,
+        resource_id: str,
+        status: AuditStatus,
+        mode: DataMode,
+        summary: str,
+    ) -> AuditEntry | None:
+        """Persist one entry for this owner; None when logging off."""
+        if self._enabled_provider is not None and not self._enabled_provider():
+            return None
+        from app.db.base import session_scope
+        from app.db.models import AuditLogRow
+
+        entry = AuditEntry(
+            id=f"AUD-{secrets.token_hex(4).upper()}",
+            timestamp=self._clock(),
+            action=action,
+            resource_type=resource_type,
+            resource_id=resource_id,
+            status=status,
+            mode=mode,
+            summary=summary,
+        )
+        with session_scope(self._factory) as session:
+            session.add(
+                AuditLogRow(
+                    owner_id=self._owner_id,
+                    entry_id=entry.id,
+                    timestamp=entry.timestamp,
+                    action=entry.action,
+                    resource_type=entry.resource_type,
+                    resource_id=entry.resource_id,
+                    status=entry.status.value,
+                    mode=entry.mode.value,
+                    summary=entry.summary,
+                )
+            )
+            session.flush()
+        return entry
+
+    def logs(self, limit: int = DEFAULT_LIMIT) -> list[dict[str, Any]]:
+        """This owner's newest entries first, at most min(limit, 200)."""
+        from sqlalchemy import select
+
+        from app.db.base import session_scope
+        from app.db.models import AuditLogRow
+
+        with session_scope(self._factory) as session:
+            rows = session.scalars(
+                select(AuditLogRow)
+                .where(
+                    AuditLogRow.owner_id == self._owner_id,
+                    AuditLogRow.deleted_at.is_(None),
+                )
+                .order_by(AuditLogRow.created_row_at.desc(), AuditLogRow.id.desc())
+                .limit(min(limit, MAX_ENTRIES))
+            ).all()
+            return [
+                {
+                    "id": r.entry_id,
+                    "timestamp": r.timestamp,
+                    "action": r.action,
+                    "resource_type": r.resource_type,
+                    "resource_id": r.resource_id,
+                    "status": r.status,
+                    "mode": r.mode,
+                    "summary": r.summary,
+                }
+                for r in rows
+            ]

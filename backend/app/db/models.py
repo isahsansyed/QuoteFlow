@@ -7,9 +7,21 @@ move here owner-scoped in the next slice.
 
 import uuid
 from datetime import UTC, datetime
+from decimal import Decimal
 from enum import StrEnum
+from typing import Any
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, String
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -78,3 +90,171 @@ class RefreshToken(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
     user: Mapped[User] = relationship(back_populates="refresh_tokens")
+
+
+# -- Business entities (foundation slice 2): owner-scoped, soft-deleted.
+# Legacy string ids (CLI-001, QT-2026-001, ...) are preserved per owner:
+# unique(owner_id, <id>), so two freelancers can both have CLI-001 and
+# neither can see the other's. Money is Numeric -> Decimal, never float.
+
+
+class _Owned:
+    """Shared columns for one owner's business record."""
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    owner_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    insert_seq: Mapped[int] = mapped_column(Integer, default=0)
+    deleted_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_row_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_now
+    )
+    updated_row_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_now, onupdate=_now
+    )
+
+
+class ServiceRow(_Owned, Base):
+    """Rate-card service row (domain: RateCardService)."""
+
+    __tablename__ = "services"
+    __table_args__ = (UniqueConstraint("owner_id", "service_id"),)
+
+    service_id: Mapped[str] = mapped_column(String(32))
+    service_name: Mapped[str] = mapped_column(String(255))
+    category: Mapped[str] = mapped_column(String(120))
+    unit: Mapped[str] = mapped_column(String(60))
+    base_rate_usd: Mapped[Decimal] = mapped_column(Numeric(14, 4))
+    min_units: Mapped[Decimal] = mapped_column(Numeric(14, 4))
+    tax_rate_pct: Mapped[Decimal] = mapped_column(Numeric(8, 4))
+    default_duration_hrs: Mapped[Decimal] = mapped_column(Numeric(10, 4))
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class ClientRow(_Owned, Base):
+    """Client/lead row (domain: Client)."""
+
+    __tablename__ = "clients"
+    __table_args__ = (UniqueConstraint("owner_id", "client_id"),)
+
+    client_id: Mapped[str] = mapped_column(String(32))
+    full_name: Mapped[str] = mapped_column(String(255))
+    company: Mapped[str] = mapped_column(String(255), default="")
+    email: Mapped[str] = mapped_column(String(320), default="")
+    phone: Mapped[str] = mapped_column(String(60), default="")
+    timezone: Mapped[str] = mapped_column(String(80), default="UTC")
+    preferred_currency: Mapped[str] = mapped_column(String(12), default="USD")
+    status: Mapped[str] = mapped_column(String(20))
+    notes: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[str] = mapped_column(String(40))
+
+
+class QuoteRow(_Owned, Base):
+    """Quote row (domain: Quote); market_notes kept as text/JSON-safe."""
+
+    __tablename__ = "quotes"
+    __table_args__ = (UniqueConstraint("owner_id", "quote_id"),)
+
+    quote_id: Mapped[str] = mapped_column(String(32))
+    created_at: Mapped[str] = mapped_column(String(40))
+    client_id: Mapped[str] = mapped_column(String(32), index=True)
+    service_id: Mapped[str] = mapped_column(String(32))
+    units: Mapped[Decimal] = mapped_column(Numeric(14, 4))
+    discount_pct: Mapped[Decimal] = mapped_column(Numeric(8, 4))
+    market_adj_usd: Mapped[Decimal] = mapped_column(Numeric(14, 4))
+    subtotal_usd: Mapped[Decimal] = mapped_column(Numeric(14, 4))
+    tax_usd: Mapped[Decimal] = mapped_column(Numeric(14, 4))
+    total_usd: Mapped[Decimal] = mapped_column(Numeric(14, 4))
+    status: Mapped[str] = mapped_column(String(20))
+    valid_until: Mapped[str] = mapped_column(String(40))
+    doc_url: Mapped[str] = mapped_column(Text, default="")
+    notes: Mapped[str] = mapped_column(Text, default="")
+    execution_mode: Mapped[str] = mapped_column(String(20))
+    market_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    sent_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    approved_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
+
+
+class BookingRow(_Owned, Base):
+    """Booking row (domain: Booking)."""
+
+    __tablename__ = "bookings"
+    __table_args__ = (UniqueConstraint("owner_id", "booking_id"),)
+
+    booking_id: Mapped[str] = mapped_column(String(32))
+    quote_id: Mapped[str] = mapped_column(String(32), index=True)
+    client_id: Mapped[str] = mapped_column(String(32), index=True)
+    calendar_event_id: Mapped[str] = mapped_column(String(160), default="")
+    start_iso: Mapped[str] = mapped_column(String(40))
+    end_iso: Mapped[str] = mapped_column(String(40))
+    timezone: Mapped[str] = mapped_column(String(80), default="UTC")
+    meeting_type: Mapped[str] = mapped_column(String(120), default="")
+    status: Mapped[str] = mapped_column(String(20))
+    deposit_paid: Mapped[bool] = mapped_column(Boolean, default=False)
+    notes: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[str] = mapped_column(String(40))
+    execution_mode: Mapped[str] = mapped_column(String(20))
+
+
+class SettingsRow(Base):
+    """One owner's PortalSettings as JSON (grouped shape, doc §5)."""
+
+    __tablename__ = "settings"
+
+    owner_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    payload: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    deleted_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    updated_row_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_now, onupdate=_now
+    )
+
+
+class AuditLogRow(Base):
+    """Persisted, owner-bound audit entry (fix #17 remainder).
+
+    ``owner_id`` is a plain indexed string, not an FK: guard
+    rejections for demo/legacy callers carry no user account, and
+    those entries must still be recordable. Authenticated entries
+    carry the user id and are only ever listed back to that user.
+    """
+
+    __tablename__ = "audit_logs"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    owner_id: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
+    entry_id: Mapped[str] = mapped_column(String(32), index=True)
+    timestamp: Mapped[str] = mapped_column(String(40))
+    action: Mapped[str] = mapped_column(String(255))
+    resource_type: Mapped[str] = mapped_column(String(80))
+    resource_id: Mapped[str] = mapped_column(String(160))
+    status: Mapped[str] = mapped_column(String(20))
+    mode: Mapped[str] = mapped_column(String(20))
+    summary: Mapped[str] = mapped_column(Text)
+    deleted_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_row_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_now
+    )
+
+
+class ActivityRow(_Owned, Base):
+    """Dashboard activity event row (domain: ActivityEvent)."""
+
+    __tablename__ = "activity_events"
+    __table_args__ = (UniqueConstraint("owner_id", "event_id"),)
+
+    event_id: Mapped[str] = mapped_column(String(80))
+    type: Mapped[str] = mapped_column(String(40))
+    title: Mapped[str] = mapped_column(String(255))
+    detail: Mapped[str] = mapped_column(Text, default="")
+    timestamp: Mapped[str] = mapped_column(String(40))
+    resource_id: Mapped[str] = mapped_column(String(80))
+    route: Mapped[str] = mapped_column(String(160))
