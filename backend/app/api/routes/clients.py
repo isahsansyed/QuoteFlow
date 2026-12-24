@@ -12,9 +12,9 @@ from fastapi.responses import JSONResponse
 from app.api.deps import get_audit, get_owner, get_read_mode, get_store
 from app.core.config import Settings, get_settings
 from app.core.constants import DataMode
-from app.core.security import require_live_access
+from app.core.security import mode_for_owner, require_live_access
 from app.domain.models import OwnerId, client_record
-from app.repositories.file_store import FileStore
+from app.repositories.base import WorkspaceStore
 from app.schemas.clients import (
     client_from_create,
     parse_create_client,
@@ -26,7 +26,7 @@ from app.services.clients import ClientService
 router = APIRouter(tags=["clients"])
 
 
-def _service(store: FileStore, audit: AuditLog | None = None) -> ClientService:
+def _service(store: WorkspaceStore, audit: AuditLog | None = None) -> ClientService:
     """Wire the service to the store's repositories."""
     return ClientService(
         store.clients, store.quotes, store.bookings, store.services, audit
@@ -35,7 +35,7 @@ def _service(store: FileStore, audit: AuditLog | None = None) -> ClientService:
 
 @router.get("/clients")
 def list_clients(
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(get_owner)],
     mode: Annotated[DataMode, Depends(get_read_mode)],
     search: str = "",
@@ -60,7 +60,7 @@ def list_clients(
 @router.get("/clients/{client_id}")
 def get_client(
     client_id: str,
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(get_owner)],
     mode: Annotated[DataMode, Depends(get_read_mode)],
 ) -> dict[str, Any]:
@@ -77,7 +77,7 @@ def get_client(
 
 @router.post("/clients", status_code=201)
 def create_client(
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(require_live_access)],
     settings: Annotated[Settings, Depends(get_settings)],
     audit: Annotated[AuditLog, Depends(get_audit)],
@@ -89,13 +89,13 @@ def create_client(
         owner_id,
         client_from_create(parsed, created_at=""),
         settings.sheets_configured,
-        settings.data_mode,
+        mode_for_owner(owner_id, settings),
     )
     return JSONResponse(
         status_code=201,
         content={
             "ok": True,
-            "data_mode": settings.data_mode.value,
+            "data_mode": mode_for_owner(owner_id, settings).value,
             "client": client_record(client),
             "sheets_sync": sync.body,
             "last_sheets_synced_at": None,
@@ -107,7 +107,7 @@ def create_client(
 @router.patch("/clients/{client_id}")
 def update_client(
     client_id: str,
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(require_live_access)],
     settings: Annotated[Settings, Depends(get_settings)],
     audit: Annotated[AuditLog, Depends(get_audit)],
@@ -123,11 +123,11 @@ def update_client(
         client_id,
         changes,
         settings.sheets_configured,
-        settings.data_mode,
+        mode_for_owner(owner_id, settings),
     )
     body: dict[str, Any] = {
         "ok": True,
-        "data_mode": settings.data_mode.value,
+        "data_mode": mode_for_owner(owner_id, settings).value,
         "client": client_record(client),
         "sheets_sync": sync.body,
     }

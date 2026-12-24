@@ -23,9 +23,9 @@ from app.api.deps import (
 )
 from app.core.config import Settings, get_settings
 from app.core.constants import SINGLE_OWNER_ID, DataMode
-from app.core.security import require_live_access
+from app.core.security import mode_for_owner, require_live_access
 from app.domain.models import OwnerId
-from app.repositories.file_store import FileStore
+from app.repositories.base import WorkspaceStore
 from app.schemas.bookings import parse_availability, parse_create_booking
 from app.services.audit import AuditLog
 from app.services.bookings import BookingService, CreateBookingInput
@@ -36,7 +36,7 @@ router = APIRouter(tags=["bookings"])
 
 
 def _service(
-    store: FileStore,
+    store: WorkspaceStore,
     confirmations: ConfirmationService | None = None,
     audit: AuditLog | None = None,
 ) -> BookingService:
@@ -48,7 +48,7 @@ def _service(
 
 @router.get("/bookings")
 def list_bookings(
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(get_owner)],
     mode: Annotated[DataMode, Depends(get_read_mode)],
     search: str = "",
@@ -71,7 +71,7 @@ def list_bookings(
 @router.get("/bookings/{booking_id}")
 def get_booking(
     booking_id: str,
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(get_owner)],
     mode: Annotated[DataMode, Depends(get_read_mode)],
 ) -> dict[str, Any]:
@@ -85,7 +85,7 @@ def get_booking(
 
 @router.post("/bookings/availability")
 def check_availability(
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(get_owner)],
     mode: Annotated[DataMode, Depends(get_read_mode)],
     settings: Annotated[Settings, Depends(get_settings)],
@@ -117,7 +117,7 @@ def check_availability(
 @router.post("/bookings", status_code=201)
 def create_booking(
     request: Request,
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(require_live_access)],
     settings: Annotated[Settings, Depends(get_settings)],
     confirmations: Annotated[ConfirmationService, Depends(get_confirmations)],
@@ -153,7 +153,7 @@ def create_booking(
                 dispatch_to_n8n=parsed.dispatch_to_n8n,
             ),
             settings.sheets_configured,
-            settings.data_mode,
+            mode_for_owner(owner_id, settings),
         )
         body: dict[str, Any] = {
             "ok": True,

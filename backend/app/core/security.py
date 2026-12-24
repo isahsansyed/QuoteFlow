@@ -53,8 +53,48 @@ def is_valid_admin_key(request: Request, settings: Settings) -> bool:
     return secrets.compare_digest(configured.get_secret_value().strip(), provided)
 
 
+def authenticated_owner(request: Request, settings: Settings) -> OwnerId | None:
+    """Logged-in user's id from a valid Bearer token, else None.
+
+    Foundation slice 2: an authenticated user always works in their
+    own DB workspace, even while the public deployment still runs
+    DEMO_MODE=true for anonymous visitors. Identity comes only from
+    the verified token; any failure reads as "not authenticated"
+    and the legacy demo/admin-key rules decide from there.
+    """
+    if hasattr(request.state, "authenticated_owner"):
+        cached: OwnerId | None = request.state.authenticated_owner
+        return cached
+    owner: OwnerId | None = None
+    header = request.headers.get("authorization", "")
+    scheme, _, token = header.partition(" ")
+    factory = getattr(request.app.state, "db_session_factory", None)
+    if (
+        scheme.lower() == "bearer"
+        and token.strip()
+        and factory is not None
+        and settings.auth_configured
+        and settings.jwt_secret is not None
+    ):
+        from app.db.base import session_scope
+        from app.services.auth import AuthService
+
+        try:
+            with session_scope(factory) as session:
+                user = AuthService(
+                    settings.jwt_secret.get_secret_value()
+                ).user_from_access_token(session, token.strip())
+                owner = OwnerId(user.id)
+        except Exception:
+            owner = None
+    request.state.authenticated_owner = owner
+    return owner
+
+
 def is_live_request(request: Request, settings: Settings) -> bool:
-    """True only when demo is off by env AND the admin key matches."""
+    """Authenticated user, or demo off by env AND admin key matches."""
+    if authenticated_owner(request, settings) is not None:
+        return True
     return (
         settings.live_mode_enabled_by_env
         and settings.admin_key_configured
@@ -63,14 +103,20 @@ def is_live_request(request: Request, settings: Settings) -> bool:
 
 
 def resolve_owner(request: Request, settings: Settings) -> OwnerId:
-    """Live requests see the single owner's workspace; others demo."""
+    """Bearer user -> own workspace; legacy live -> single; else demo."""
+    owner = authenticated_owner(request, settings)
+    if owner is not None:
+        return owner
     if is_live_request(request, settings):
         return OwnerId(SINGLE_OWNER_ID)
     return OwnerId(DEMO_OWNER_ID)
 
 
 def read_data_mode(request: Request, settings: Settings) -> DataMode:
-    """Node dataset.mode: live requests report getDataMode(), else demo."""
+    """Node dataset.mode; a Bearer workspace is live, else demo."""
+    owner = authenticated_owner(request, settings)
+    if owner is not None:
+        return DataMode.LIVE
     if is_live_request(request, settings):
         return settings.data_mode
     return DataMode.DEMO
@@ -104,7 +150,15 @@ def require_live_access(
     request: Request,
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> OwnerId:
-    """Guard write routes exactly as Node requireLiveAccess (403s)."""
+    """Guard writes: Bearer user, else Node requireLiveAccess (403s).
+
+    The legacy ADMIN_API_KEY path keeps the file-store single-owner
+    workspace until the login UI lands; it is unchanged byte-for-byte
+    when no Bearer token is presented (golden parity).
+    """
+    owner = authenticated_owner(request, settings)
+    if owner is not None:
+        return owner
     if not settings.live_mode_enabled_by_env:
         _audit_guard_rejection(
             request,
@@ -146,3 +200,15 @@ def require_live_access(
             ADMIN_MISSING_KEY_MESSAGE, code=ErrorCode.DEMO_MODE_READ_ONLY
         )
     return OwnerId(SINGLE_OWNER_ID)
+
+
+def mode_for_owner(owner_id: OwnerId, settings: Settings) -> DataMode:
+    """Audit/response mode: a Bearer user's workspace is live data.
+
+    Legacy single-owner keeps Node's Sheets-derived data_mode
+    exactly (golden parity); only authenticated DB workspaces,
+    whose owner_id is a user id, report live.
+    """
+    if str(owner_id) not in (SINGLE_OWNER_ID, DEMO_OWNER_ID):
+        return DataMode.LIVE
+    return settings.data_mode

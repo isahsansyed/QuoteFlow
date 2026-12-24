@@ -20,10 +20,9 @@ from app.api.deps import (
     get_store,
 )
 from app.core.config import Settings, get_settings
-from app.core.constants import SINGLE_OWNER_ID, DataMode
-from app.core.security import is_live_request
-from app.domain.models import OwnerId
-from app.repositories.file_store import FileStore
+from app.core.constants import DataMode
+from app.core.security import is_live_request, resolve_owner
+from app.repositories.base import WorkspaceStore
 from app.schemas.agent import parse_agent
 from app.services.audit import AuditLog, AuditStatus
 from app.services.demo_assistant import DemoAssistant
@@ -36,7 +35,7 @@ router = APIRouter(tags=["agent"])
 async def agent_message(
     request: Request,
     settings: Annotated[Settings, Depends(get_settings)],
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     integrations: Annotated[IntegrationsService, Depends(get_integrations)],
     demo_assistant: Annotated[DemoAssistant, Depends(get_demo_assistant)],
     audit: Annotated[AuditLog, Depends(get_audit)],
@@ -71,7 +70,7 @@ async def agent_message(
             "Demo assistant answered locally from the sample workspace",
         )
         return JSONResponse(content=result)
-    portal = store.settings.get(OwnerId(SINGLE_OWNER_ID))
+    portal = store.settings.get(resolve_owner(request, settings))
     if not portal.ai.assistant_enabled:
         return JSONResponse(
             status_code=503,

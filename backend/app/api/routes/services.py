@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends
 from app.api.deps import get_owner, get_read_mode, get_store
 from app.core.constants import DataMode
 from app.domain.models import OwnerId, service_record
-from app.repositories.file_store import FileStore
+from app.repositories.base import WorkspaceStore
 from app.schemas.services import ServiceListQuery
 from app.services.rate_card import CatalogService
 
@@ -21,7 +21,7 @@ router = APIRouter(tags=["services"])
 
 @router.get("/services")
 def list_services(
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(get_owner)],
     mode: Annotated[DataMode, Depends(get_read_mode)],
     query: Annotated[ServiceListQuery, Depends()],
@@ -41,7 +41,7 @@ def list_services(
 @router.get("/services/{service_id}")
 def get_service(
     service_id: str,
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(get_owner)],
     mode: Annotated[DataMode, Depends(get_read_mode)],
 ) -> dict[str, Any]:

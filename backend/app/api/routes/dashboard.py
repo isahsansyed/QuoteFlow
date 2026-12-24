@@ -16,20 +16,20 @@ from app.api.deps import get_owner, get_read_mode, get_store
 from app.core.clock import now_ms
 from app.core.constants import DataMode
 from app.domain.models import OwnerId
-from app.repositories.file_store import FileStore
+from app.repositories.base import WorkspaceStore
 from app.services.dashboard import DashboardService
 
 router = APIRouter(tags=["dashboard"])
 
 
-def _service(store: FileStore) -> DashboardService:
+def _service(store: WorkspaceStore) -> DashboardService:
     """Wire the service to the store's repositories."""
     return DashboardService(store.services, store.clients, store.quotes, store.bookings)
 
 
 @router.get("/dashboard/summary")
 def dashboard_summary(
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(get_owner)],
     mode: Annotated[DataMode, Depends(get_read_mode)],
 ) -> dict[str, Any]:
@@ -43,7 +43,7 @@ def dashboard_summary(
 
 @router.get("/dashboard/analytics")
 def dashboard_analytics(
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(get_owner)],
     mode: Annotated[DataMode, Depends(get_read_mode)],
 ) -> dict[str, Any]:
@@ -57,7 +57,7 @@ def dashboard_analytics(
 
 @router.get("/dashboard/activity")
 def dashboard_activity(
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(get_owner)],
     mode: Annotated[DataMode, Depends(get_read_mode)],
 ) -> dict[str, Any]:

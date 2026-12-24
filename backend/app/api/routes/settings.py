@@ -22,9 +22,13 @@ from app.api.deps import (
 )
 from app.core.config import Settings, get_settings
 from app.core.constants import DataMode
-from app.core.security import is_live_request, require_live_access
+from app.core.security import (
+    is_live_request,
+    mode_for_owner,
+    require_live_access,
+)
 from app.domain.models import OwnerId, portal_settings_record
-from app.repositories.file_store import FileStore
+from app.repositories.base import WorkspaceStore
 from app.schemas.settings import parse_settings_patch
 from app.services.audit import AuditLog
 from app.services.settings import SettingsService
@@ -36,7 +40,7 @@ router = APIRouter(tags=["settings"])
 @router.get("/settings")
 def get_settings_route(
     request: Request,
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(get_owner)],
     mode: Annotated[DataMode, Depends(get_read_mode)],
     settings: Annotated[Settings, Depends(get_settings)],
@@ -59,7 +63,7 @@ def get_settings_route(
 @router.patch("/settings")
 def update_settings_route(
     request: Request,
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(require_live_access)],
     settings: Annotated[Settings, Depends(get_settings)],
     audit: Annotated[AuditLog, Depends(get_audit)],
@@ -72,12 +76,12 @@ def update_settings_route(
         parsed.changes(),
         settings.live_mode_enabled_by_env and settings.admin_key_configured,
         settings.rate_limit_max_per_min,
-        settings.data_mode,
+        mode_for_owner(owner_id, settings),
     )
     sync = sheets_sync_body(settings.sheets_configured)
     body: dict[str, Any] = {
         "ok": True,
-        "data_mode": settings.data_mode.value,
+        "data_mode": mode_for_owner(owner_id, settings).value,
         "settings": portal_settings_record(updated),
         "sheets_sync": sync,
     }

@@ -17,7 +17,7 @@ from app.core.constants import DataMode
 from app.core.exceptions import NotFoundError, ValidationFailed
 from app.core.security import require_live_access
 from app.domain.models import OwnerId
-from app.repositories.file_store import FileStore
+from app.repositories.base import WorkspaceStore
 from app.schemas.research import parse_research
 from app.services.audit import AuditLog, AuditStatus
 from app.services.integrations import IntegrationsService, N8nAgentError
@@ -31,7 +31,7 @@ async def market_rate(
     request: Request,
     owner: Annotated[OwnerId, Depends(require_live_access)],
     settings: Annotated[Settings, Depends(get_settings)],
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     integrations: Annotated[IntegrationsService, Depends(get_integrations)],
     audit: Annotated[AuditLog, Depends(get_audit)],
     payload: Annotated[Any, Body()] = None,

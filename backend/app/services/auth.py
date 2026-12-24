@@ -23,7 +23,15 @@ from app.core.constants import (
     ErrorCode,
 )
 from app.core.exceptions import AuthRequired, ConflictError
-from app.db.models import Plan, RefreshToken, User, UserRole
+from app.db.models import (
+    Plan,
+    RefreshToken,
+    ServiceRow,
+    SettingsRow,
+    User,
+    UserRole,
+)
+from app.repositories.seed import SEED_SERVICES
 
 _hasher = PasswordHasher()
 # Verified against when the email is unknown, so timing stays flat.
@@ -84,7 +92,35 @@ class AuthService:
         )
         session.add(user)
         session.flush()
+        self._seed_workspace(session, user)
         return user
+
+    @staticmethod
+    def _seed_workspace(session: Session, user: User) -> None:
+        """New workspace: rate-card template + default settings.
+
+        Clients/quotes/bookings start empty — a new freelancer must
+        never inherit demo records. The seeded services are the
+        owner's own editable copy (legacy SRV-xx ids, owner-scoped).
+        """
+        for seq, service in enumerate(SEED_SERVICES, start=1):
+            session.add(
+                ServiceRow(
+                    owner_id=user.id,
+                    insert_seq=seq,
+                    service_id=service.service_id,
+                    service_name=service.service_name,
+                    category=service.category,
+                    unit=service.unit,
+                    base_rate_usd=service.base_rate_usd,
+                    min_units=service.min_units,
+                    tax_rate_pct=service.tax_rate_pct,
+                    default_duration_hrs=service.default_duration_hrs,
+                    active=service.active,
+                )
+            )
+        session.add(SettingsRow(owner_id=user.id, payload={}))
+        session.flush()
 
     def create_super_admin(self, session: Session, email: str, password: str) -> User:
         """Operator-only bootstrap: create or promote the super admin."""

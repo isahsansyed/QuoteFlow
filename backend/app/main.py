@@ -36,6 +36,7 @@ from app.core.constants import (
 )
 from app.core.exceptions import QuoteFlowError
 from app.db.base import make_session_factory
+from app.db.migrate import run_migrations
 from app.domain.models import OwnerId
 from app.repositories.file_store import FileStore
 from app.services.audit import AuditLog
@@ -94,12 +95,18 @@ def create_app(
     cfg = get_settings()
     if db_session_factory is not None:
         app.state.db_session_factory = db_session_factory
-    elif cfg.auth_configured and cfg.database_url is not None:
-        app.state.db_session_factory = make_session_factory(
-            cfg.database_url.get_secret_value()
-        )
+    elif cfg.database_url is not None and cfg.database_url.get_secret_value().strip():
+        # Auto-migrate (Render free has no shell); failure disables
+        # auth with an honest 503, never crashes the demo.
+        migrated = run_migrations(cfg.database_url.get_secret_value())
+        if migrated and cfg.auth_configured:
+            app.state.db_session_factory = make_session_factory(
+                cfg.database_url.get_secret_value()
+            )
+        else:
+            app.state.db_session_factory = None
     else:
-        # No DATABASE_URL/JWT_SECRET: auth routes answer honest 503,
+        # No DATABASE_URL: auth routes answer 503 AUTH_NOT_CONFIGURED;
         # demo and existing routes are unaffected.
         app.state.db_session_factory = None
     app.state.store = store or FileStore(get_settings().store_path)

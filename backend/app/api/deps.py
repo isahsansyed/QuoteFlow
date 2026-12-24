@@ -14,12 +14,17 @@ from app.core.exceptions import (
     ForbiddenError,
     IntegrationNotConfigured,
 )
-from app.core.security import read_data_mode, resolve_owner
+from app.core.security import (
+    authenticated_owner,
+    read_data_mode,
+    resolve_owner,
+)
 from app.db.base import session_scope
 from app.db.models import User, UserRole
 from app.domain.models import OwnerId
-from app.repositories.file_store import FileStore
-from app.services.audit import AuditLog
+from app.repositories.base import WorkspaceStore
+from app.repositories.db_store import DbStore
+from app.services.audit import AuditLog, DbAuditLog
 from app.services.auth import AuthService
 from app.services.confirmations import ConfirmationService
 from app.services.demo_assistant import DemoAssistant
@@ -27,9 +32,20 @@ from app.services.idempotency import IdempotencyStore
 from app.services.integrations import IntegrationsService
 
 
-def get_store(request: Request) -> FileStore:
-    """The app-wide file store; tests inject a temp one via factory."""
-    store: FileStore = request.app.state.store
+def get_store(
+    request: Request,
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> WorkspaceStore:
+    """DB store for a Bearer user; file store for demo/legacy.
+
+    Authenticated requests read/write only their own owner-scoped
+    rows; anonymous demo and the legacy ADMIN_API_KEY single-owner
+    path keep the file store exactly as before (slice 2 wiring).
+    """
+    factory = getattr(request.app.state, "db_session_factory", None)
+    if factory is not None and authenticated_owner(request, settings) is not None:
+        return DbStore(factory)
+    store: WorkspaceStore = request.app.state.store
     return store
 
 
@@ -61,8 +77,22 @@ def get_idempotency(request: Request) -> IdempotencyStore:
     return store
 
 
-def get_audit(request: Request) -> AuditLog:
-    """App-wide audit trail (in-memory, Node parity)."""
+def get_audit(
+    request: Request,
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> AuditLog:
+    """Owner-bound persisted audit for Bearer users; else in-memory."""
+    factory = getattr(request.app.state, "db_session_factory", None)
+    owner = authenticated_owner(request, settings)
+    if factory is not None and owner is not None:
+        db_store = DbStore(factory)
+        return DbAuditLog(
+            factory,
+            str(owner),
+            enabled_provider=lambda: (
+                db_store.settings.get(owner).security.audit_logging_enabled
+            ),
+        )
     audit: AuditLog = request.app.state.audit
     return audit
 

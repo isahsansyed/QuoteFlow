@@ -22,9 +22,9 @@ from app.api.deps import (
 )
 from app.core.config import Settings, get_settings
 from app.core.constants import DataMode
-from app.core.security import require_live_access
+from app.core.security import mode_for_owner, require_live_access
 from app.domain.models import OwnerId, QuoteStatus, service_record
-from app.repositories.file_store import FileStore
+from app.repositories.base import WorkspaceStore
 from app.schemas.clients import client_from_create
 from app.schemas.quote_send import parse_send_quote
 from app.schemas.quotes import (
@@ -43,7 +43,7 @@ from app.services.quotes import CreateQuoteInput, QuoteService
 router = APIRouter(tags=["quotes"])
 
 
-def _service(store: FileStore, audit: AuditLog | None = None) -> QuoteService:
+def _service(store: WorkspaceStore, audit: AuditLog | None = None) -> QuoteService:
     """Wire the service to the store's repositories."""
     return QuoteService(
         store.quotes,
@@ -57,7 +57,7 @@ def _service(store: FileStore, audit: AuditLog | None = None) -> QuoteService:
 
 @router.get("/quotes")
 def list_quotes(
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(get_owner)],
     mode: Annotated[DataMode, Depends(get_read_mode)],
     search: str = "",
@@ -71,7 +71,7 @@ def list_quotes(
 @router.get("/quotes/{quote_id}")
 def get_quote(
     quote_id: str,
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(get_owner)],
     mode: Annotated[DataMode, Depends(get_read_mode)],
 ) -> dict[str, Any]:
@@ -82,7 +82,7 @@ def get_quote(
 
 @router.post("/quotes/calculate")
 def calculate_quote(
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(get_owner)],
     mode: Annotated[DataMode, Depends(get_read_mode)],
     payload: Annotated[Any, Body()] = None,
@@ -106,7 +106,7 @@ def calculate_quote(
 
 @router.post("/quotes", status_code=201)
 def create_quote(
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(require_live_access)],
     settings: Annotated[Settings, Depends(get_settings)],
     audit: Annotated[AuditLog, Depends(get_audit)],
@@ -145,11 +145,11 @@ def create_quote(
                 dispatch_to_n8n=parsed.dispatch_to_n8n,
             ),
             settings.sheets_configured,
-            settings.data_mode,
+            mode_for_owner(owner_id, settings),
         )
         body: dict[str, Any] = {
             "ok": True,
-            "data_mode": settings.data_mode.value,
+            "data_mode": mode_for_owner(owner_id, settings).value,
             "execution_mode": "demo",
             "quote": created.quote,
             "calculation": created.calculation,
@@ -167,7 +167,7 @@ def create_quote(
 @router.patch("/quotes/{quote_id}/status")
 def update_quote_status(
     quote_id: str,
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(require_live_access)],
     settings: Annotated[Settings, Depends(get_settings)],
     audit: Annotated[AuditLog, Depends(get_audit)],
@@ -182,11 +182,11 @@ def update_quote_status(
         quote_id,
         QuoteStatus(parsed.status),
         settings.sheets_configured,
-        settings.data_mode,
+        mode_for_owner(owner_id, settings),
     )
     body: dict[str, Any] = {
         "ok": True,
-        "data_mode": settings.data_mode.value,
+        "data_mode": mode_for_owner(owner_id, settings).value,
         "quote": quote,
         "sheets_sync": sync,
     }
@@ -198,7 +198,7 @@ def update_quote_status(
 @router.post("/quotes/{quote_id}/proposal")
 def generate_proposal(
     quote_id: str,
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(require_live_access)],
     settings: Annotated[Settings, Depends(get_settings)],
     audit: Annotated[AuditLog, Depends(get_audit)],
@@ -212,7 +212,7 @@ def generate_proposal(
         store.quotes, store.clients, store.services, store.bookings, audit
     )
     return service.generate(
-        owner_id, quote_id, settings.docs_configured, settings.data_mode
+        owner_id, quote_id, settings.docs_configured, mode_for_owner(owner_id, settings)
     )
 
 
@@ -220,7 +220,7 @@ def generate_proposal(
 async def send_quote(
     quote_id: str,
     request: Request,
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(require_live_access)],
     settings: Annotated[Settings, Depends(get_settings)],
     audit: Annotated[AuditLog, Depends(get_audit)],

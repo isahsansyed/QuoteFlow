@@ -13,20 +13,23 @@ from app.api.deps import get_audit, get_integrations, get_store
 from app.core.config import Settings, get_settings
 from app.core.constants import (
     DEMO_OWNER_ID,
-    SINGLE_OWNER_ID,
     DataMode,
     IntegrationStatus,
 )
-from app.core.security import is_live_request, require_live_access
+from app.core.security import (
+    is_live_request,
+    require_live_access,
+    resolve_owner,
+)
 from app.domain.models import OwnerId
-from app.repositories.file_store import FileStore
+from app.repositories.base import WorkspaceStore
 from app.services.audit import AuditLog, AuditStatus
 from app.services.integrations import IntegrationsService
 
 router = APIRouter(tags=["integrations"])
 
 
-def _counts(store: FileStore, owner: str) -> dict[str, int]:
+def _counts(store: WorkspaceStore, owner: str) -> dict[str, int]:
     """Node currentCounts / seed row_counts."""
     oid = OwnerId(owner)
     return {
@@ -41,7 +44,7 @@ def _counts(store: FileStore, owner: str) -> dict[str, int]:
 def sheets_status(
     request: Request,
     settings: Annotated[Settings, Depends(get_settings)],
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     integrations: Annotated[IntegrationsService, Depends(get_integrations)],
 ) -> dict[str, Any]:
     """One shape both modes (#19); demo values are honest nulls."""
@@ -67,20 +70,20 @@ def sheets_status(
         "data_mode": settings.data_mode.value,
         "request_mode": "live",
         **integrations.sheets_status(settings),
-        "row_counts": _counts(store, SINGLE_OWNER_ID),
+        "row_counts": _counts(store, str(resolve_owner(request, settings))),
     }
 
 
 @router.post("/sheets/sync")
 async def sheets_sync(
-    _owner: Annotated[OwnerId, Depends(require_live_access)],
+    owner: Annotated[OwnerId, Depends(require_live_access)],
     settings: Annotated[Settings, Depends(get_settings)],
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     integrations: Annotated[IntegrationsService, Depends(get_integrations)],
     audit: Annotated[AuditLog, Depends(get_audit)],
 ) -> JSONResponse:
     """Forced sync; 200 ok / 503 not configured / 502 error (Node)."""
-    result = await integrations.sync_sheets(settings, _counts(store, SINGLE_OWNER_ID))
+    result = await integrations.sync_sheets(settings, _counts(store, str(owner)))
     audit.record(
         "sync_google_sheets",
         "integration",
@@ -125,9 +128,9 @@ def integrations_status(
 @router.post("/integrations/test/{integration_id}")
 async def test_integration(
     integration_id: str,
-    _owner: Annotated[OwnerId, Depends(require_live_access)],
+    owner: Annotated[OwnerId, Depends(require_live_access)],
     settings: Annotated[Settings, Depends(get_settings)],
-    store: Annotated[FileStore, Depends(get_store)],
+    store: Annotated[WorkspaceStore, Depends(get_store)],
     integrations: Annotated[IntegrationsService, Depends(get_integrations)],
     audit: Annotated[AuditLog, Depends(get_audit)],
 ) -> JSONResponse:
@@ -136,9 +139,7 @@ async def test_integration(
         result = await integrations.test_n8n(settings)
         mode = DataMode.LIVE
     elif integration_id == "google_sheets":
-        result = await integrations.test_sheets(
-            settings, _counts(store, SINGLE_OWNER_ID)
-        )
+        result = await integrations.test_sheets(settings, _counts(store, str(owner)))
         mode = DataMode.LIVE if result.status.value == "Connected" else DataMode.DEMO
     elif integration_id == "google_calendar":
         result = await integrations.test_calendar(settings)
