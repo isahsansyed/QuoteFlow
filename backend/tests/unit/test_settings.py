@@ -5,7 +5,9 @@ from decimal import Decimal
 import pytest
 
 from app.core.config import Settings
+from app.core.exceptions import ValidationFailed
 from app.domain.models import OwnerId, PortalSettings, portal_settings_record
+from app.schemas.settings import parse_settings_patch
 from app.services.settings import SettingsService
 
 OWNER = OwnerId("owner-1")
@@ -42,12 +44,38 @@ def test_partial_merge_changes_only_sent_fields() -> None:
     assert updated.ai.assistant_enabled is True
 
 
-def test_empty_update_persists_and_returns_current() -> None:
-    """Node PATCH {} succeeds, persists, and returns settings."""
+def test_empty_update_neither_persists_nor_audits() -> None:
+    """Fix #15: no-op update returns current, writes nothing."""
     repo = _FakeRepo()
     updated = SettingsService(repo).update_settings(OWNER, {}, False, 120)
-    assert repo.updates == 1
+    assert repo.updates == 0
     assert updated.general.app_name == "QuoteFlow"
+
+
+@pytest.mark.parametrize(
+    ("body", "message"),
+    [
+        ({}, "No settings fields provided"),
+        ({"general": {}}, "No settings fields provided"),
+        ({"bogus": 1}, "Unknown settings field: bogus"),
+        (
+            {"security": {"admin_key_enforced": False}},
+            "Unknown settings field: security.admin_key_enforced",
+        ),
+        (
+            {"general": {"app_name": "X", "bogus": 1}},
+            "Unknown settings field: general.bogus",
+        ),
+    ],
+)
+def test_patch_rejects_empty_and_unknown_fields(
+    body: dict[str, object], message: str
+) -> None:
+    """Fix #15: silent no-op success is now a field-named 400."""
+    with pytest.raises(ValidationFailed) as err:
+        parse_settings_patch(body)
+    assert err.value.status_code == 400
+    assert message in err.value.message
 
 
 def test_env_overlay_wins_over_stored_security_values() -> None:

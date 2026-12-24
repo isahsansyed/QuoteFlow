@@ -875,6 +875,7 @@
       "status": 200,
       "body": {
         "ok": true,
+        "data_mode": "demo",
         "settings": {
           "general": {
             "app_name": "QuoteFlow",
@@ -902,6 +903,11 @@
             "require_booking_confirmation": true,
             "audit_logging_enabled": true
           }
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
         }
       },
       "auth": "key"
@@ -956,6 +962,7 @@
       "status": 200,
       "body": {
         "ok": true,
+        "data_mode": "demo",
         "settings": {
           "general": {
             "app_name": "QuoteFlow",
@@ -983,6 +990,11 @@
             "require_booking_confirmation": true,
             "audit_logging_enabled": true
           }
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
         }
       },
       "auth": "key"

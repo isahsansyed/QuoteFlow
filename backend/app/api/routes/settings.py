@@ -3,9 +3,10 @@
 GET is demo-readable (seed settings for demo visitors, live settings
 for a live request) and reports data_mode/request_mode; the two
 env-derived security fields are null unless the request is live
-(fix #14). PATCH is live-guarded and answers only {ok, settings},
-with no data_mode or sheets_sync field, exactly as Node. Sync
-endpoints: they do work and wait on nothing (doc §2, rule 11).
+(fix #14). PATCH is live-guarded, rejects unknown/empty bodies, and
+answers {ok, data_mode, settings, sheets_sync} like other writes
+(fix #15). Sync endpoints: they do work and wait on nothing
+(doc §2, rule 11).
 """
 
 from typing import Annotated, Any
@@ -27,6 +28,7 @@ from app.repositories.file_store import FileStore
 from app.schemas.settings import parse_settings_patch
 from app.services.audit import AuditLog
 from app.services.settings import SettingsService
+from app.services.sheets import SHEETS_UNAVAILABLE_ERROR, sheets_sync_body
 
 router = APIRouter(tags=["settings"])
 
@@ -72,4 +74,16 @@ def update_settings_route(
         settings.rate_limit_max_per_min,
         settings.data_mode,
     )
-    return {"ok": True, "settings": portal_settings_record(updated)}
+    sync = sheets_sync_body(settings.sheets_configured)
+    body: dict[str, Any] = {
+        "ok": True,
+        "data_mode": settings.data_mode.value,
+        "settings": portal_settings_record(updated),
+        "sheets_sync": sync,
+    }
+    if not sync["ok"]:  # Node omits notice when sync is skipped
+        body["notice"] = (
+            "Settings saved locally, but Google Sheets update "
+            f"FAILED: {SHEETS_UNAVAILABLE_ERROR}"
+        )
+    return body

@@ -1641,37 +1641,10 @@
         "path": "/api/settings",
         "body": {}
       },
-      "status": 200,
+      "status": 400,
       "body": {
-        "ok": true,
-        "settings": {
-          "general": {
-            "app_name": "QuoteFlow",
-            "default_currency": "USD",
-            "default_timezone": "America/New_York",
-            "default_quote_validity_days": 30,
-            "show_tax_breakdown": true
-          },
-          "quotes": {
-            "default_discount_pct": 0,
-            "currency_locale": "en-US",
-            "auto_flag_expired": true,
-            "max_positive_market_adj_usd": 10000,
-            "max_negative_market_adj_usd": -5000
-          },
-          "ai": {
-            "assistant_enabled": true,
-            "persist_session_in_browser": true,
-            "allow_drawer_shortcut": true
-          },
-          "security": {
-            "admin_key_enforced": true,
-            "rate_limit_max_per_min": 10000,
-            "require_email_confirmation": true,
-            "require_booking_confirmation": true,
-            "audit_logging_enabled": true
-          }
-        }
+        "ok": false,
+        "error": "No settings fields provided: send at least one known field to update."
       }
     },
     {
@@ -1798,6 +1771,7 @@
       "status": 200,
       "body": {
         "ok": true,
+        "data_mode": "demo",
         "settings": {
           "general": {
             "app_name": "QuoteFlow",
@@ -1825,6 +1799,11 @@
             "require_booking_confirmation": true,
             "audit_logging_enabled": false
           }
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
         }
       }
     },
@@ -1922,16 +1901,6 @@
             "status": "rejected",
             "mode": "demo",
             "summary": "Confirmation token is invalid or has expired. Please re-confirm."
-          },
-          {
-            "id": "AUD-6DD146EB",
-            "timestamp": "2026-12-23T08:00:46.113Z",
-            "action": "update_settings",
-            "resource_type": "settings",
-            "resource_id": "portal_config",
-            "status": "success",
-            "mode": "demo",
-            "summary": "Updated QuoteFlow portal settings"
           },
           {
             "id": "AUD-479868D8",
@@ -2047,16 +2016,6 @@
             "status": "rejected",
             "mode": "demo",
             "summary": "Confirmation token is invalid or has expired. Please re-confirm."
-          },
-          {
-            "id": "AUD-6DD146EB",
-            "timestamp": "2026-12-23T08:00:46.113Z",
-            "action": "update_settings",
-            "resource_type": "settings",
-            "resource_id": "portal_config",
-            "status": "success",
-            "mode": "demo",
-            "summary": "Updated QuoteFlow portal settings"
           },
           {
             "id": "AUD-479868D8",

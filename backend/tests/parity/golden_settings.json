@@ -484,37 +484,10 @@
         "path": "/api/settings",
         "body": {}
       },
-      "status": 200,
+      "status": 400,
       "body": {
-        "ok": true,
-        "settings": {
-          "general": {
-            "app_name": "QuoteFlow",
-            "default_currency": "USD",
-            "default_timezone": "America/New_York",
-            "default_quote_validity_days": 30,
-            "show_tax_breakdown": true
-          },
-          "quotes": {
-            "default_discount_pct": 0,
-            "currency_locale": "en-US",
-            "auto_flag_expired": true,
-            "max_positive_market_adj_usd": 10000,
-            "max_negative_market_adj_usd": -5000
-          },
-          "ai": {
-            "assistant_enabled": true,
-            "persist_session_in_browser": true,
-            "allow_drawer_shortcut": true
-          },
-          "security": {
-            "admin_key_enforced": true,
-            "rate_limit_max_per_min": 450,
-            "require_email_confirmation": true,
-            "require_booking_confirmation": true,
-            "audit_logging_enabled": true
-          }
-        }
+        "ok": false,
+        "error": "No settings fields provided: send at least one known field to update."
       }
     },
     {
@@ -525,37 +498,10 @@
         "path": "/api/settings",
         "no_body": true
       },
-      "status": 200,
+      "status": 400,
       "body": {
-        "ok": true,
-        "settings": {
-          "general": {
-            "app_name": "QuoteFlow",
-            "default_currency": "USD",
-            "default_timezone": "America/New_York",
-            "default_quote_validity_days": 30,
-            "show_tax_breakdown": true
-          },
-          "quotes": {
-            "default_discount_pct": 0,
-            "currency_locale": "en-US",
-            "auto_flag_expired": true,
-            "max_positive_market_adj_usd": 10000,
-            "max_negative_market_adj_usd": -5000
-          },
-          "ai": {
-            "assistant_enabled": true,
-            "persist_session_in_browser": true,
-            "allow_drawer_shortcut": true
-          },
-          "security": {
-            "admin_key_enforced": true,
-            "rate_limit_max_per_min": 450,
-            "require_email_confirmation": true,
-            "require_booking_confirmation": true,
-            "audit_logging_enabled": true
-          }
-        }
+        "ok": false,
+        "error": "No settings fields provided: send at least one known field to update."
       }
     },
     {
@@ -575,37 +521,10 @@
           }
         }
       },
-      "status": 200,
+      "status": 400,
       "body": {
-        "ok": true,
-        "settings": {
-          "general": {
-            "app_name": "QuoteFlow",
-            "default_currency": "USD",
-            "default_timezone": "America/New_York",
-            "default_quote_validity_days": 30,
-            "show_tax_breakdown": true
-          },
-          "quotes": {
-            "default_discount_pct": 0,
-            "currency_locale": "en-US",
-            "auto_flag_expired": true,
-            "max_positive_market_adj_usd": 10000,
-            "max_negative_market_adj_usd": -5000
-          },
-          "ai": {
-            "assistant_enabled": true,
-            "persist_session_in_browser": true,
-            "allow_drawer_shortcut": true
-          },
-          "security": {
-            "admin_key_enforced": true,
-            "rate_limit_max_per_min": 450,
-            "require_email_confirmation": true,
-            "require_booking_confirmation": true,
-            "audit_logging_enabled": true
-          }
-        }
+        "ok": false,
+        "error": "Unknown settings field: general.bogus"
       }
     },
     {
@@ -624,6 +543,7 @@
       "status": 200,
       "body": {
         "ok": true,
+        "data_mode": "demo",
         "settings": {
           "general": {
             "app_name": "Acme Ops",
@@ -651,6 +571,11 @@
             "require_booking_confirmation": true,
             "audit_logging_enabled": true
           }
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
         }
       }
     },
@@ -769,6 +694,7 @@
       "status": 200,
       "body": {
         "ok": true,
+        "data_mode": "demo",
         "settings": {
           "general": {
             "app_name": "Acme Ops",
@@ -796,6 +722,11 @@
             "require_booking_confirmation": true,
             "audit_logging_enabled": false
           }
+        },
+        "sheets_sync": {
+          "ok": true,
+          "synced": false,
+          "skipped": true
         }
       }
     },
@@ -852,37 +783,10 @@
           "quotes": {}
         }
       },
-      "status": 200,
+      "status": 400,
       "body": {
-        "ok": true,
-        "settings": {
-          "general": {
-            "app_name": "Acme Ops",
-            "default_currency": "PKR",
-            "default_timezone": "Asia/Karachi",
-            "default_quote_validity_days": 45,
-            "show_tax_breakdown": false
-          },
-          "quotes": {
-            "default_discount_pct": 2.5,
-            "currency_locale": "en-PK",
-            "auto_flag_expired": false,
-            "max_positive_market_adj_usd": 250.5,
-            "max_negative_market_adj_usd": -100
-          },
-          "ai": {
-            "assistant_enabled": false,
-            "persist_session_in_browser": true,
-            "allow_drawer_shortcut": true
-          },
-          "security": {
-            "admin_key_enforced": true,
-            "rate_limit_max_per_min": 450,
-            "require_email_confirmation": false,
-            "require_booking_confirmation": true,
-            "audit_logging_enabled": false
-          }
-        }
+        "ok": false,
+        "error": "No settings fields provided: send at least one known field to update."
       }
     },
     {

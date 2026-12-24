@@ -2,11 +2,12 @@
 
 Every group and field is optional with no defaults, so a PATCH merges
 only what was sent — unlike the clients PATCH, there is no defaults
-reset here. Unknown keys (including security.admin_key_enforced and
-rate_limit_max_per_min, which are env-derived) are stripped by Zod
-and ignored here. Explicit null is rejected everywhere, as in Node.
-Parse failures map to Node's first Zod issue as
-``400 {"ok": false, "error": msg}`` with no code field.
+reset here. Fix #15: unknown keys (including the env-derived
+security.admin_key_enforced / rate_limit_max_per_min) are rejected
+with a field-named 400 instead of silently stripped, and a PATCH
+with no known field at all is rejected instead of a no-op success.
+Explicit null is rejected everywhere, as in Node. Parse failures map
+to ``400 {"ok": false, "error": msg}`` with no code field.
 """
 
 from decimal import Decimal
@@ -56,7 +57,7 @@ OptInt = Annotated[int | None, BeforeValidator(_optional_int)]
 class GeneralPatch(BaseModel):
     """general group; field order matches Node's Zod schema."""
 
-    model_config = ConfigDict(strict=True, extra="ignore")
+    model_config = ConfigDict(strict=True, extra="forbid")
 
     app_name: Annotated[OptionalTrimmed, Field(min_length=1, max_length=60)] = None
     default_currency: Annotated[OptionalTrimmed, Field(min_length=3, max_length=8)] = (
@@ -72,7 +73,7 @@ class GeneralPatch(BaseModel):
 class QuotesPatch(BaseModel):
     """quotes group; caps feed the pricing guardrails."""
 
-    model_config = ConfigDict(strict=True, extra="ignore")
+    model_config = ConfigDict(strict=True, extra="forbid")
 
     default_discount_pct: Annotated[OptNumber, Field(ge=0, le=100)] = None
     currency_locale: Annotated[OptionalTrimmed, Field(min_length=2, max_length=20)] = (
@@ -86,7 +87,7 @@ class QuotesPatch(BaseModel):
 class AiPatch(BaseModel):
     """ai group; assistant_enabled gates Node's /agent route."""
 
-    model_config = ConfigDict(strict=True, extra="ignore")
+    model_config = ConfigDict(strict=True, extra="forbid")
 
     assistant_enabled: OptBoolean = None
     persist_session_in_browser: OptBoolean = None
@@ -96,7 +97,7 @@ class AiPatch(BaseModel):
 class SecurityPatch(BaseModel):
     """security group; only the three toggles are patchable in Node."""
 
-    model_config = ConfigDict(strict=True, extra="ignore")
+    model_config = ConfigDict(strict=True, extra="forbid")
 
     require_email_confirmation: OptBoolean = None
     require_booking_confirmation: OptBoolean = None
@@ -106,7 +107,7 @@ class SecurityPatch(BaseModel):
 class SettingsPatchRequest(BaseModel):
     """PATCH /settings body; group order matches Node's Zod schema."""
 
-    model_config = ConfigDict(strict=True, extra="ignore")
+    model_config = ConfigDict(strict=True, extra="forbid")
 
     general: Annotated[GeneralPatch | None, BeforeValidator(_optional_group)] = None
     quotes: Annotated[QuotesPatch | None, BeforeValidator(_optional_group)] = None
@@ -114,8 +115,12 @@ class SettingsPatchRequest(BaseModel):
     security: Annotated[SecurityPatch | None, BeforeValidator(_optional_group)] = None
 
     def changes(self) -> dict[str, dict[str, Any]]:
-        """Only the groups/fields actually sent (nulls were rejected)."""
-        return self.model_dump(exclude_none=True)
+        """Only sent groups/fields; empty groups carry no change."""
+        return {
+            group: fields
+            for group, fields in self.model_dump(exclude_none=True).items()
+            if fields
+        }
 
 
 _STRING_LIMITS = {
@@ -176,6 +181,8 @@ def _node_message(error: Any, payload: dict[str, Any]) -> str:
     kind = str(error["type"])
     ctx_error = str((error.get("ctx") or {}).get("error", ""))
     value = _field_value(payload, loc)
+    if kind == "extra_forbidden":
+        return f"Unknown settings field: {'.'.join(str(part) for part in loc)}"
     if "invalid_object_null" in ctx_error:
         return "Invalid input: expected object, received null"
     if "invalid_string_null" in ctx_error:
@@ -223,8 +230,16 @@ def parse_settings_patch(payload: Any) -> SettingsPatchRequest:
             include_code=False,
         )
     try:
-        return SettingsPatchRequest.model_validate(payload)
+        parsed = SettingsPatchRequest.model_validate(payload)
     except ValidationError as err:
         errors = err.errors()
         message = _node_message(errors[0], payload) if errors else "Invalid settings"
         raise ValidationFailed(message, status_code=400, include_code=False) from err
+    if not parsed.changes():
+        raise ValidationFailed(
+            "No settings fields provided: send at least one known "
+            "field to update.",
+            status_code=400,
+            include_code=False,
+        )
+    return parsed

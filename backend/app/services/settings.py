@@ -5,9 +5,8 @@ groups/fields change; no defaults reset), with the two env-derived
 security values overlaid on every answer — admin_key_enforced is
 computed from the environment per request, and rate_limit_max_per_min
 comes from RATE_LIMIT_MAX_REQUESTS at startup. Neither is patchable
-or read back from storage, exactly as Node's loadStore ignores them.
-Node records an audit entry on every PATCH, even a no-op one and
-even with audit_logging_enabled off; replicated.
+or read back from storage. A no-op PATCH neither persists nor
+audits (fix #15).
 """
 
 from dataclasses import replace
@@ -68,10 +67,14 @@ class SettingsService:
     ) -> PortalSettings:
         """Merge only sent groups/fields, persist, return overlaid.
 
-        An empty change set still persists and returns current
-        settings, as Node's PATCH does.
+        Fix #15: an empty change set neither persists nor audits
+        (the route rejects it with 400 before reaching here).
         """
         current = self._settings.get(owner_id)
+        if not changes:
+            return self._overlay(
+                current, admin_key_enforced, rate_limit_max_per_min
+            )
         merged = current
         for group in _GROUPS:
             if group in changes:
