@@ -226,12 +226,7 @@ class QuoteService:
     def _resolve_client(
         self, owner_id: OwnerId, inp: CreateQuoteInput, sheets_configured: bool
     ) -> tuple[Client, str | None]:
-        """Existing client, or inline-create one (Node order/side effects).
-
-        Node persists a new client before calculating, so a later
-        guardrail failure still leaves the client saved — replicated
-        for parity and flagged on the post-parity fix list.
-        """
+        """Existing client, or inline-create one after calculation."""
         if inp.client_id:
             for client in self._clients.list(owner_id):
                 if client.client_id.lower() == inp.client_id.lower():
@@ -276,10 +271,12 @@ class QuoteService:
                 status_code=422,
                 include_code=False,
             )
-        client, client_error = self._resolve_client(owner_id, inp, sheets_configured)
+        # Calculate before persisting an inline client: a guardrail
+        # rejection must not leave an orphan client or burn its ID.
         result = self._calculate(
             owner_id, service, inp.units, inp.discount_pct, inp.market_adj_usd
         )
+        client, client_error = self._resolve_client(owner_id, inp, sheets_configured)
         quote = self._quotes.add(
             owner_id,
             Quote(
