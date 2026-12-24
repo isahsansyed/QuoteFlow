@@ -53,6 +53,11 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr | None = Field(default=None, alias="GEMINI_API_KEY")
     sheets_cache_ttl_ms: str | None = Field(default=None, alias="SHEETS_CACHE_TTL_MS")
     app_env: str | None = Field(default=None, alias="APP_ENV")
+    # Foundation phase (decisions #15-#16): Neon Postgres + own auth.
+    # Both must be set or /api/v1/auth answers an honest 503; the
+    # demo and existing /api routes never need them.
+    database_url: SecretStr | None = Field(default=None, alias="DATABASE_URL")
+    jwt_secret: SecretStr | None = Field(default=None, alias="JWT_SECRET")
     n8n_timeout_seconds: str | None = Field(default=None, alias="N8N_TIMEOUT_SECONDS")
 
     @property
@@ -181,6 +186,16 @@ class Settings(BaseSettings):
         if value <= 0 or not value.is_integer():  # covers NaN/Infinity
             return 120
         return int(value)
+
+    @property
+    def auth_configured(self) -> bool:
+        """True when DATABASE_URL and JWT_SECRET are both non-blank."""
+        return bool(
+            self.database_url
+            and self.database_url.get_secret_value().strip()
+            and self.jwt_secret
+            and self.jwt_secret.get_secret_value().strip()
+        )
 
     @property
     def data_mode(self) -> DataMode:

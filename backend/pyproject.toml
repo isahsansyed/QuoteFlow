@@ -4,10 +4,15 @@ version = "0.1.0"
 description = "QuoteFlow client quote & booking operations API (FastAPI)"
 requires-python = ">=3.12"
 dependencies = [
+    "alembic>=1.20.1",
+    "argon2-cffi>=25.1.0",
     "fastapi",
     "httpx",
+    "psycopg[binary]>=3.3.11",
     "pydantic",
     "pydantic-settings",
+    "pyjwt>=2.15.1",
+    "sqlalchemy>=2.1.10",
     "uvicorn",
 ]
 
