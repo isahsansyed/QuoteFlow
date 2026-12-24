@@ -126,6 +126,16 @@ class ConfirmationService:
             bound_summary=payload,
         )
 
+    def verify(
+        self,
+        token: str,
+        expected_action: ConfirmationAction,
+        payload: dict[str, Any],
+        verification_code: str | None = None,
+    ) -> None:
+        """Check a token without consuming it (pre-flight checks)."""
+        self._consume(token, expected_action, payload, verification_code, False)
+
     def consume(
         self,
         token: str,
@@ -139,6 +149,17 @@ class ConfirmationService:
         consume the token (the human may correct and retry); success
         deletes it, so reuse reads as invalid-or-expired in Node too.
         """
+        self._consume(token, expected_action, payload, verification_code, True)
+
+    def _consume(
+        self,
+        token: str,
+        expected_action: ConfirmationAction,
+        payload: dict[str, Any],
+        verification_code: str | None,
+        spend: bool,
+    ) -> None:
+        """Shared verify/consume path; spend=False leaves token live."""
         with self._lock:
             record = self._pending.get(token) if token else None
             if record is None:
@@ -168,10 +189,11 @@ class ConfirmationService:
                     "Please confirm the updated details.",
                     code=ErrorCode.CONFIRMATION_REQUIRED,
                 )
-            if record.verification_code is not None:
+            if record.verification_code is not None and spend:
                 self._check_code(token, record, verification_code)
-            record.used = True
-            del self._pending[token]
+            if spend:
+                record.used = True
+                del self._pending[token]
 
     def _check_code(
         self,

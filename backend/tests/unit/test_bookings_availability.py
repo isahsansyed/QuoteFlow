@@ -115,7 +115,7 @@ def test_parse_instant_rejects_impossible_values() -> None:
 
 
 def test_create_without_any_client_404s_before_token_consume() -> None:
-    """Quote's client deleted + unknown email: Node 404, token kept."""
+    """Quote's client deleted: 404 before token consume, token kept."""
     from dataclasses import replace
 
     import pytest
@@ -150,7 +150,7 @@ def test_create_without_any_client_404s_before_token_consume() -> None:
     confirmations = ConfirmationService()
     payload = {
         "quote_id": "QT-2026-001",
-        "client_email": "nobody@unknown.example",
+        "client_email": "elena@northstarlogistics.example",
         "start_iso": "2027-02-01T10:00:00.000Z",
         "end_iso": "2027-02-01T11:00:00.000Z",
         "timezone": "Asia/Karachi",

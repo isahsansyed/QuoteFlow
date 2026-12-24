@@ -1052,9 +1052,9 @@
           "payload": {
             "meeting_type": "Kickoff Call",
             "timezone": "Asia/Karachi",
-            "end_iso": "2026-12-22T18:00:00.000Z",
-            "start_iso": "2026-12-22T17:00:00.000Z",
-            "client_email": "elena@northstarlogistics.example",
+            "end_iso": "2027-01-04T11:00:00.000Z",
+            "start_iso": "2027-01-04T10:00:00.000Z",
+            "client_email": "m.chen@veridianhealth.example",
             "quote_id": "QT-2026-006"
           }
         }
@@ -1069,15 +1069,15 @@
         "bound_summary": {
           "meeting_type": "Kickoff Call",
           "timezone": "Asia/Karachi",
-          "end_iso": "2026-12-22T18:00:00.000Z",
-          "start_iso": "2026-12-22T17:00:00.000Z",
-          "client_email": "elena@northstarlogistics.example",
+          "end_iso": "2027-01-04T11:00:00.000Z",
+          "start_iso": "2027-01-04T10:00:00.000Z",
+          "client_email": "m.chen@veridianhealth.example",
           "quote_id": "QT-2026-006"
         }
       }
     },
     {
-      "name": "booking_create_happy_draft_overlap_defaults",
+      "name": "booking_create_happy_draft_defaults",
       "auth": "key",
       "request": {
         "method": "POST",
@@ -1085,9 +1085,9 @@
         "body": {
           "confirmation_token": "$token:happy",
           "quote_id": "QT-2026-006",
-          "client_email": "elena@northstarlogistics.example",
-          "start_iso": "2026-12-22T17:00:00.000Z",
-          "end_iso": "2026-12-22T18:00:00.000Z",
+          "client_email": "m.chen@veridianhealth.example",
+          "start_iso": "2027-01-04T10:00:00.000Z",
+          "end_iso": "2027-01-04T11:00:00.000Z",
           "timezone": "Asia/Karachi",
           "meeting_type": "Kickoff Call",
           "unknown_field": "ignored"
@@ -1101,10 +1101,10 @@
         "booking": {
           "booking_id": "BK-2026-004",
           "quote_id": "QT-2026-006",
-          "client_id": "CLI-001",
+          "client_id": "CLI-002",
           "calendar_event_id": "demo-event-mxztz8kj",
-          "start_iso": "2026-12-22T17:00:00.000Z",
-          "end_iso": "2026-12-22T18:00:00.000Z",
+          "start_iso": "2027-01-04T10:00:00.000Z",
+          "end_iso": "2027-01-04T11:00:00.000Z",
           "timezone": "Asia/Karachi",
           "meeting_type": "Kickoff Call",
           "status": "Pending",
@@ -1112,9 +1112,9 @@
           "notes": "",
           "created_at": "2026-12-23T07:48:16.292Z",
           "execution_mode": "demo",
-          "client_name": "Elena Rostova",
-          "client_company": "Northstar Logistics",
-          "client_email": "elena@northstarlogistics.example",
+          "client_name": "Marcus Chen",
+          "client_company": "Veridian Health Systems",
+          "client_email": "m.chen@veridianhealth.example",
           "quote_total_usd": 627,
           "quote_status": "Draft"
         },
@@ -1142,10 +1142,10 @@
         "booking": {
           "booking_id": "BK-2026-004",
           "quote_id": "QT-2026-006",
-          "client_id": "CLI-001",
+          "client_id": "CLI-002",
           "calendar_event_id": "demo-event-mxztz8kj",
-          "start_iso": "2026-12-22T17:00:00.000Z",
-          "end_iso": "2026-12-22T18:00:00.000Z",
+          "start_iso": "2027-01-04T10:00:00.000Z",
+          "end_iso": "2027-01-04T11:00:00.000Z",
           "timezone": "Asia/Karachi",
           "meeting_type": "Kickoff Call",
           "status": "Pending",
@@ -1153,9 +1153,9 @@
           "notes": "",
           "created_at": "2026-12-23T07:48:16.292Z",
           "execution_mode": "demo",
-          "client_name": "Elena Rostova",
-          "client_company": "Northstar Logistics",
-          "client_email": "elena@northstarlogistics.example",
+          "client_name": "Marcus Chen",
+          "client_company": "Veridian Health Systems",
+          "client_email": "m.chen@veridianhealth.example",
           "quote_total_usd": 627,
           "quote_status": "Draft"
         },
@@ -1191,10 +1191,10 @@
         "booking": {
           "booking_id": "BK-2026-004",
           "quote_id": "QT-2026-006",
-          "client_id": "CLI-001",
+          "client_id": "CLI-002",
           "calendar_event_id": "demo-event-mxztz8kj",
-          "start_iso": "2026-12-22T17:00:00.000Z",
-          "end_iso": "2026-12-22T18:00:00.000Z",
+          "start_iso": "2027-01-04T10:00:00.000Z",
+          "end_iso": "2027-01-04T11:00:00.000Z",
           "timezone": "Asia/Karachi",
           "meeting_type": "Kickoff Call",
           "status": "Pending",
@@ -1202,9 +1202,9 @@
           "notes": "",
           "created_at": "2026-12-23T07:48:16.292Z",
           "execution_mode": "demo",
-          "client_name": "Elena Rostova",
-          "client_company": "Northstar Logistics",
-          "client_email": "elena@northstarlogistics.example",
+          "client_name": "Marcus Chen",
+          "client_company": "Veridian Health Systems",
+          "client_email": "m.chen@veridianhealth.example",
           "quote_total_usd": 627,
           "quote_status": "Draft"
         },
@@ -1241,9 +1241,9 @@
         "body": {
           "confirmation_token": "$token:happy",
           "quote_id": "QT-2026-006",
-          "client_email": "elena@northstarlogistics.example",
-          "start_iso": "2026-12-22T17:00:00.000Z",
-          "end_iso": "2026-12-22T18:00:00.000Z",
+          "client_email": "m.chen@veridianhealth.example",
+          "start_iso": "2027-01-04T10:00:00.000Z",
+          "end_iso": "2027-01-04T11:00:00.000Z",
           "timezone": "Asia/Karachi",
           "meeting_type": "Kickoff Call"
         }
@@ -1256,7 +1256,7 @@
       }
     },
     {
-      "name": "confirmations_issue_identity_mismatch",
+      "name": "confirmations_issue_identity_match",
       "auth": "key",
       "request": {
         "method": "POST",
@@ -1291,7 +1291,7 @@
       }
     },
     {
-      "name": "booking_create_client_id_wins",
+      "name": "booking_create_client_id_match",
       "auth": "key",
       "request": {
         "method": "POST",
@@ -1304,7 +1304,7 @@
           "end_iso": "2027-01-05T11:00:00.000Z",
           "timezone": "Asia/Karachi",
           "meeting_type": "Strategy Session",
-          "client_id": "cli-002",
+          "client_id": "cli-001",
           "deposit_paid": true,
           "notes": "  Bring roadmap  ",
           "dispatch_to_n8n": false
@@ -1317,7 +1317,7 @@
         "booking": {
           "booking_id": "BK-2026-005",
           "quote_id": "QT-2026-001",
-          "client_id": "CLI-002",
+          "client_id": "CLI-001",
           "calendar_event_id": "demo-event-mxztz8ll",
           "start_iso": "2027-01-05T10:00:00.000Z",
           "end_iso": "2027-01-05T11:00:00.000Z",
@@ -1328,9 +1328,9 @@
           "notes": "Bring roadmap",
           "created_at": "2026-12-23T07:48:16.329Z",
           "execution_mode": "demo",
-          "client_name": "Marcus Chen",
-          "client_company": "Veridian Health Systems",
-          "client_email": "m.chen@veridianhealth.example",
+          "client_name": "Elena Rostova",
+          "client_company": "Northstar Logistics",
+          "client_email": "elena@northstarlogistics.example",
           "quote_total_usd": 2664.75,
           "quote_status": "Approved"
         },
@@ -1352,7 +1352,7 @@
           "action": "book_calendar_slot",
           "payload": {
             "quote_id": "QT-2026-001",
-            "client_email": "M.CHEN@VERIDIANHEALTH.EXAMPLE",
+            "client_email": "ELENA@NORTHSTARLOGISTICS.EXAMPLE",
             "start_iso": "2027-01-06T10:00:00.000Z",
             "end_iso": "2027-01-06T10:45:00.000Z",
             "timezone": "Asia/Karachi",
@@ -1369,7 +1369,7 @@
         "action": "book_calendar_slot",
         "bound_summary": {
           "quote_id": "QT-2026-001",
-          "client_email": "M.CHEN@VERIDIANHEALTH.EXAMPLE",
+          "client_email": "ELENA@NORTHSTARLOGISTICS.EXAMPLE",
           "start_iso": "2027-01-06T10:00:00.000Z",
           "end_iso": "2027-01-06T10:45:00.000Z",
           "timezone": "Asia/Karachi",
@@ -1386,7 +1386,7 @@
         "body": {
           "confirmation_token": "$token:email",
           "quote_id": "QT-2026-001",
-          "client_email": "M.CHEN@VERIDIANHEALTH.EXAMPLE",
+          "client_email": "ELENA@NORTHSTARLOGISTICS.EXAMPLE",
           "start_iso": "2027-01-06T10:00:00.000Z",
           "end_iso": "2027-01-06T10:45:00.000Z",
           "timezone": "Asia/Karachi",
@@ -1400,7 +1400,7 @@
         "booking": {
           "booking_id": "BK-2026-006",
           "quote_id": "QT-2026-001",
-          "client_id": "CLI-002",
+          "client_id": "CLI-001",
           "calendar_event_id": "demo-event-mxztz8lo",
           "start_iso": "2027-01-06T10:00:00.000Z",
           "end_iso": "2027-01-06T10:45:00.000Z",
@@ -1411,9 +1411,9 @@
           "notes": "",
           "created_at": "2026-12-23T07:48:16.333Z",
           "execution_mode": "demo",
-          "client_name": "Marcus Chen",
-          "client_company": "Veridian Health Systems",
-          "client_email": "m.chen@veridianhealth.example",
+          "client_name": "Elena Rostova",
+          "client_company": "Northstar Logistics",
+          "client_email": "elena@northstarlogistics.example",
           "quote_total_usd": 2664.75,
           "quote_status": "Approved"
         },
@@ -1426,7 +1426,7 @@
       }
     },
     {
-      "name": "confirmations_issue_quote_client_fallback",
+      "name": "confirmations_issue_identity_match",
       "auth": "key",
       "request": {
         "method": "POST",
@@ -1435,7 +1435,7 @@
           "action": "book_calendar_slot",
           "payload": {
             "quote_id": "QT-2026-003",
-            "client_email": "nobody@unknown.example",
+            "client_email": "devon@cinderanalytics.example",
             "start_iso": "2027-01-07T10:00:00.000Z",
             "end_iso": "2027-01-07T11:00:00.000Z",
             "timezone": "Asia/Karachi",
@@ -1452,7 +1452,7 @@
         "action": "book_calendar_slot",
         "bound_summary": {
           "quote_id": "QT-2026-003",
-          "client_email": "nobody@unknown.example",
+          "client_email": "devon@cinderanalytics.example",
           "start_iso": "2027-01-07T10:00:00.000Z",
           "end_iso": "2027-01-07T11:00:00.000Z",
           "timezone": "Asia/Karachi",
@@ -1461,7 +1461,7 @@
       }
     },
     {
-      "name": "booking_create_quote_client_fallback",
+      "name": "booking_create_identity_match",
       "auth": "key",
       "request": {
         "method": "POST",
@@ -1469,12 +1469,12 @@
         "body": {
           "confirmation_token": "$token:fallback",
           "quote_id": "QT-2026-003",
-          "client_email": "nobody@unknown.example",
+          "client_email": "devon@cinderanalytics.example",
           "start_iso": "2027-01-07T10:00:00.000Z",
           "end_iso": "2027-01-07T11:00:00.000Z",
           "timezone": "Asia/Karachi",
           "meeting_type": "Technical Review",
-          "client_id": "CLI-999"
+          "client_id": "CLI-004"
         }
       },
       "status": 201,
@@ -1839,26 +1839,6 @@
             "quote_status": "Approved"
           },
           {
-            "booking_id": "BK-2026-004",
-            "quote_id": "QT-2026-006",
-            "client_id": "CLI-001",
-            "calendar_event_id": "demo-event-mxztz8kj",
-            "start_iso": "2026-12-22T17:00:00.000Z",
-            "end_iso": "2026-12-22T18:00:00.000Z",
-            "timezone": "Asia/Karachi",
-            "meeting_type": "Kickoff Call",
-            "status": "Pending",
-            "deposit_paid": false,
-            "notes": "",
-            "created_at": "2026-12-23T07:48:16.292Z",
-            "execution_mode": "demo",
-            "client_name": "Elena Rostova",
-            "client_company": "Northstar Logistics",
-            "client_email": "elena@northstarlogistics.example",
-            "quote_total_usd": 627,
-            "quote_status": "Draft"
-          },
-          {
             "booking_id": "BK-2026-002",
             "quote_id": "QT-2026-005",
             "client_id": "CLI-005",
@@ -1899,9 +1879,29 @@
             "quote_status": "Approved"
           },
           {
+            "booking_id": "BK-2026-004",
+            "quote_id": "QT-2026-006",
+            "client_id": "CLI-002",
+            "calendar_event_id": "demo-event-mxztz8kj",
+            "start_iso": "2027-01-04T10:00:00.000Z",
+            "end_iso": "2027-01-04T11:00:00.000Z",
+            "timezone": "Asia/Karachi",
+            "meeting_type": "Kickoff Call",
+            "status": "Pending",
+            "deposit_paid": false,
+            "notes": "",
+            "created_at": "2026-12-23T07:48:16.292Z",
+            "execution_mode": "demo",
+            "client_name": "Marcus Chen",
+            "client_company": "Veridian Health Systems",
+            "client_email": "m.chen@veridianhealth.example",
+            "quote_total_usd": 627,
+            "quote_status": "Draft"
+          },
+          {
             "booking_id": "BK-2026-005",
             "quote_id": "QT-2026-001",
-            "client_id": "CLI-002",
+            "client_id": "CLI-001",
             "calendar_event_id": "demo-event-mxztz8ll",
             "start_iso": "2027-01-05T10:00:00.000Z",
             "end_iso": "2027-01-05T11:00:00.000Z",
@@ -1912,16 +1912,16 @@
             "notes": "Bring roadmap",
             "created_at": "2026-12-23T07:48:16.329Z",
             "execution_mode": "demo",
-            "client_name": "Marcus Chen",
-            "client_company": "Veridian Health Systems",
-            "client_email": "m.chen@veridianhealth.example",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
             "quote_total_usd": 2664.75,
             "quote_status": "Approved"
           },
           {
             "booking_id": "BK-2026-006",
             "quote_id": "QT-2026-001",
-            "client_id": "CLI-002",
+            "client_id": "CLI-001",
             "calendar_event_id": "demo-event-mxztz8lo",
             "start_iso": "2027-01-06T10:00:00.000Z",
             "end_iso": "2027-01-06T10:45:00.000Z",
@@ -1932,9 +1932,9 @@
             "notes": "",
             "created_at": "2026-12-23T07:48:16.333Z",
             "execution_mode": "demo",
-            "client_name": "Marcus Chen",
-            "client_company": "Veridian Health Systems",
-            "client_email": "m.chen@veridianhealth.example",
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
             "quote_total_usd": 2664.75,
             "quote_status": "Approved"
           },

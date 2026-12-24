@@ -17,6 +17,7 @@ from typing import Any
 from app.core.clock import now_iso
 from app.core.constants import DataMode, ErrorCode
 from app.core.exceptions import (
+    ConflictError,
     ForbiddenError,
     IntegrationError,
     NotFoundError,
@@ -282,29 +283,33 @@ class BookingService:
     def _resolve_client(
         self, owner_id: OwnerId, inp: CreateBookingInput, quote: Quote
     ) -> Client:
-        """Node order: client_id, else email, else the quote's client.
+        """One consistent identity: the quote's own client.
 
-        The three identities need not agree in Node — an unknown
-        client_id silently falls through to email, and an unknown
-        email to the quote's client. Replicated; flagged post-parity.
+        Post-parity fix #10: a supplied client_id and the client
+        email must both agree with the quote's client; no silent
+        fall-through to a different person.
         """
-        clients = self._clients.list(owner_id)
-        client = None
-        if inp.client_id:
-            client = next(
-                (c for c in clients if c.client_id.lower() == inp.client_id.lower()),
-                None,
-            )
-        if client is None:
-            client = next(
-                (c for c in clients if c.email.lower() == inp.client_email.lower()),
-                None,
-            )
-        if client is None:
-            client = next((c for c in clients if c.client_id == quote.client_id), None)
+        client = next(
+            (c for c in self._clients.list(owner_id) if c.client_id == quote.client_id),
+            None,
+        )
         if client is None:
             raise NotFoundError(
                 f"No client found matching {inp.client_email}.",
+                include_code=False,
+            )
+        if inp.client_id and inp.client_id.lower() != client.client_id.lower():
+            raise ValidationFailed(
+                f'Client "{inp.client_id}" does not match quote '
+                f'"{quote.quote_id}" client "{client.client_id}".',
+                status_code=422,
+                include_code=False,
+            )
+        if inp.client_email.lower() != client.email.lower():
+            raise ValidationFailed(
+                f'Client email "{inp.client_email}" does not match quote '
+                f'"{quote.quote_id}" client email.',
+                status_code=422,
                 include_code=False,
             )
         return client
@@ -318,10 +323,12 @@ class BookingService:
     ) -> CreatedBooking:
         """Create a local Pending booking after token verification.
 
-        Node checks neither availability nor quote status here, and
-        the bound payload excludes client_id/deposit/notes/dispatch,
-        so those may change after confirmation — replicated and
-        flagged. Audit entries mirror Node's three outcomes.
+        Identity and overlap are re-checked before the confirmation
+        token is consumed (post-parity fix #10), so a rejected slot
+        can be corrected and retried with the same token. Quote
+        status is still unrestricted and the bound payload still
+        excludes client_id/deposit/notes/dispatch (remainder of
+        #10/#11). Audit entries mirror Node's outcomes.
         """
         start_ms = parse_instant_ms(inp.start_iso)
         end_ms = parse_instant_ms(inp.end_iso)
@@ -332,19 +339,60 @@ class BookingService:
                 include_code=False,
             )
         quote = self._find_quote(owner_id, inp.quote_id)
-        client = self._resolve_client(owner_id, inp, quote)
+        bound_payload = {
+            "quote_id": quote.quote_id,
+            "client_email": inp.client_email,
+            "start_iso": inp.start_iso,
+            "end_iso": inp.end_iso,
+            "timezone": inp.timezone,
+            "meeting_type": inp.meeting_type,
+        }
+        try:
+            # Token validity first (Node order), without spending it:
+            # identity/overlap rejection below must stay retryable.
+            self._confirmations.verify(
+                inp.confirmation_token,
+                ConfirmationAction.BOOK_CALENDAR_SLOT,
+                bound_payload,
+            )
+        except ForbiddenError as err:
+            self._audit.record(
+                "book_calendar_slot",
+                "booking",
+                quote.quote_id,
+                AuditStatus.REJECTED,
+                data_mode,
+                err.message,
+            )
+            raise
+        try:
+            client = self._resolve_client(owner_id, inp, quote)
+            conflicts = find_conflicts(self._bookings.list(owner_id), start_ms, end_ms)
+            if conflicts:
+                raise ConflictError(
+                    "Requested slot overlaps "
+                    f"{len(conflicts)} existing booking(s); "
+                    "choose another time.",
+                    include_code=False,
+                    details={
+                        "conflicts": [self._enrich(owner_id, b) for b in conflicts]
+                    },
+                )
+        except (ValidationFailed, ConflictError) as err:
+            self._audit.record(
+                "book_calendar_slot",
+                "booking",
+                quote.quote_id,
+                AuditStatus.REJECTED,
+                data_mode,
+                err.message,
+            )
+            raise
         try:
             self._confirmations.consume(
                 inp.confirmation_token,
                 ConfirmationAction.BOOK_CALENDAR_SLOT,
-                {
-                    "quote_id": quote.quote_id,
-                    "client_email": inp.client_email,
-                    "start_iso": inp.start_iso,
-                    "end_iso": inp.end_iso,
-                    "timezone": inp.timezone,
-                    "meeting_type": inp.meeting_type,
-                },
+                bound_payload,
             )
         except ForbiddenError as err:
             self._audit.record(
