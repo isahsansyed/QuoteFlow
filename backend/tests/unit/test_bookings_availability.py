@@ -232,3 +232,59 @@ def test_timezone_contract_offsets_and_iana_names() -> None:
     ]:
         with pytest.raises(ValidationFailed, match=re.escape(message)):
             parse_availability(payload)
+
+
+def test_list_filters_sort_and_invalid_start_placement() -> None:
+    """Fix #8: filters work, invalid starts sort last both ways."""
+    import pytest
+
+    from app.core.exceptions import ValidationFailed
+    from app.domain.models import OwnerId
+    from app.repositories.seed import SEED_BOOKINGS, SEED_CLIENTS, SEED_QUOTES
+    from app.services.bookings import BookingService
+
+    class _Repo:
+        def __init__(self, records: list) -> None:
+            self.records = records
+
+        def list(self, owner_id: OwnerId) -> list:
+            return list(self.records)
+
+        def get(self, owner_id: OwnerId, record_id: str):
+            key = (
+                "client_id"
+                if self.records and hasattr(self.records[0], "full_name")
+                else "quote_id"
+            )
+            return next((r for r in self.records if getattr(r, key) == record_id), None)
+
+    from dataclasses import replace
+
+    broken = replace(
+        _booking("BK-9", "not-a-date", "also-bad"),
+        client_id="CLI-999",
+        quote_id="QT-999",
+    )
+    service = BookingService(
+        _Repo([broken, *SEED_BOOKINGS]),
+        _Repo(list(SEED_CLIENTS)),
+        _Repo(list(SEED_QUOTES)),
+    )
+    owner = OwnerId("owner")
+    ids = lambda rows: [r["booking_id"] for r in rows]  # noqa: E731
+    assert ids(service.list_bookings(owner))[-1] == "BK-9"
+    assert ids(service.list_bookings(owner, sort="desc"))[-1] == "BK-9"
+    assert ids(service.list_bookings(owner, status="PENDING")) == ["BK-2026-002"]
+    assert ids(service.list_bookings(owner, client_id="cli-005")) == ["BK-2026-002"]
+    assert ids(service.list_bookings(owner, search="northstar")) == ["BK-2026-001"]
+    assert ids(
+        service.list_bookings(owner, date_from="2026-12-24", date_to="2026-12-24")
+    ) == ["BK-2026-002"]
+    for kwargs in (
+        {"status": "Nope"},
+        {"sort": "sideways"},
+        {"date_from": "garbage"},
+        {"date_from": "2027-01-02", "date_to": "2027-01-01"},
+    ):
+        with pytest.raises(ValidationFailed):
+            service.list_bookings(owner, **kwargs)

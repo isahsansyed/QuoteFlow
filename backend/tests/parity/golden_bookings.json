@@ -77,7 +77,7 @@
       }
     },
     {
-      "name": "demo_list_query_ignored",
+      "name": "demo_list_query_filters",
       "request": {
         "method": "GET",
         "path": "/api/bookings?search=Northstar&status=Pending&sort=desc",
@@ -87,25 +87,106 @@
       "body": {
         "ok": true,
         "data_mode": "demo",
+        "bookings": []
+      }
+    },
+    {
+      "name": "demo_list_status_pending",
+      "request": {
+        "method": "GET",
+        "path": "/api/bookings?status=pending"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
         "bookings": [
           {
-            "booking_id": "BK-2026-001",
-            "quote_id": "QT-2026-001",
-            "client_id": "CLI-001",
-            "calendar_event_id": "demo-event-901a4f",
-            "start_iso": "2026-12-22T17:00:00.000Z",
-            "end_iso": "2026-12-22T18:00:00.000Z",
-            "timezone": "America/Los_Angeles",
-            "meeting_type": "Northstar Logistics — Project Kickoff",
+            "booking_id": "BK-2026-002",
+            "quote_id": "QT-2026-005",
+            "client_id": "CLI-005",
+            "calendar_event_id": "demo-event-482c1d",
+            "start_iso": "2026-12-24T14:00:00.000Z",
+            "end_iso": "2026-12-24T14:45:00.000Z",
+            "timezone": "Europe/London",
+            "meeting_type": "Solstice Commerce — Scope Walkthrough",
+            "status": "Pending",
+            "deposit_paid": false,
+            "notes": "Walk through MVP milestones and confirm final pricing.",
+            "created_at": "2026-12-16T11:30:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Priya Nair",
+            "client_company": "Solstice Commerce",
+            "client_email": "priya@solsticecommerce.example",
+            "quote_total_usd": 2717,
+            "quote_status": "Sent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_list_search_client",
+      "request": {
+        "method": "GET",
+        "path": "/api/bookings?search=priya"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "bookings": [
+          {
+            "booking_id": "BK-2026-002",
+            "quote_id": "QT-2026-005",
+            "client_id": "CLI-005",
+            "calendar_event_id": "demo-event-482c1d",
+            "start_iso": "2026-12-24T14:00:00.000Z",
+            "end_iso": "2026-12-24T14:45:00.000Z",
+            "timezone": "Europe/London",
+            "meeting_type": "Solstice Commerce — Scope Walkthrough",
+            "status": "Pending",
+            "deposit_paid": false,
+            "notes": "Walk through MVP milestones and confirm final pricing.",
+            "created_at": "2026-12-16T11:30:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Priya Nair",
+            "client_company": "Solstice Commerce",
+            "client_email": "priya@solsticecommerce.example",
+            "quote_total_usd": 2717,
+            "quote_status": "Sent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_list_sort_desc",
+      "request": {
+        "method": "GET",
+        "path": "/api/bookings?sort=desc"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "bookings": [
+          {
+            "booking_id": "BK-2026-003",
+            "quote_id": "QT-2026-003",
+            "client_id": "CLI-004",
+            "calendar_event_id": "demo-event-773b2e",
+            "start_iso": "2026-12-29T16:30:00.000Z",
+            "end_iso": "2026-12-29T17:15:00.000Z",
+            "timezone": "America/Chicago",
+            "meeting_type": "Cinder Analytics — Monthly Architecture Sync",
             "status": "Confirmed",
             "deposit_paid": true,
-            "notes": "Review n8n credentials and Sheets schema mapping.",
-            "created_at": "2026-12-14T16:10:00.000Z",
+            "notes": "Review Q1 API throughput metrics and upcoming automation tasks.",
+            "created_at": "2026-12-18T10:05:00.000Z",
             "execution_mode": "demo",
-            "client_name": "Elena Rostova",
-            "client_company": "Northstar Logistics",
-            "client_email": "elena@northstarlogistics.example",
-            "quote_total_usd": 2664.75,
+            "client_name": "Devon Brooks",
+            "client_company": "Cinder Analytics",
+            "client_email": "devon@cinderanalytics.example",
+            "quote_total_usd": 2376,
             "quote_status": "Approved"
           },
           {
@@ -129,26 +210,72 @@
             "quote_status": "Sent"
           },
           {
-            "booking_id": "BK-2026-003",
-            "quote_id": "QT-2026-003",
-            "client_id": "CLI-004",
-            "calendar_event_id": "demo-event-773b2e",
-            "start_iso": "2026-12-29T16:30:00.000Z",
-            "end_iso": "2026-12-29T17:15:00.000Z",
-            "timezone": "America/Chicago",
-            "meeting_type": "Cinder Analytics — Monthly Architecture Sync",
+            "booking_id": "BK-2026-001",
+            "quote_id": "QT-2026-001",
+            "client_id": "CLI-001",
+            "calendar_event_id": "demo-event-901a4f",
+            "start_iso": "2026-12-22T17:00:00.000Z",
+            "end_iso": "2026-12-22T18:00:00.000Z",
+            "timezone": "America/Los_Angeles",
+            "meeting_type": "Northstar Logistics — Project Kickoff",
             "status": "Confirmed",
             "deposit_paid": true,
-            "notes": "Review Q1 API throughput metrics and upcoming automation tasks.",
-            "created_at": "2026-12-18T10:05:00.000Z",
+            "notes": "Review n8n credentials and Sheets schema mapping.",
+            "created_at": "2026-12-14T16:10:00.000Z",
             "execution_mode": "demo",
-            "client_name": "Devon Brooks",
-            "client_company": "Cinder Analytics",
-            "client_email": "devon@cinderanalytics.example",
-            "quote_total_usd": 2376,
+            "client_name": "Elena Rostova",
+            "client_company": "Northstar Logistics",
+            "client_email": "elena@northstarlogistics.example",
+            "quote_total_usd": 2664.75,
             "quote_status": "Approved"
           }
         ]
+      }
+    },
+    {
+      "name": "demo_list_date_range",
+      "request": {
+        "method": "GET",
+        "path": "/api/bookings?from=2026-12-24&to=2026-12-24"
+      },
+      "status": 200,
+      "body": {
+        "ok": true,
+        "data_mode": "demo",
+        "bookings": [
+          {
+            "booking_id": "BK-2026-002",
+            "quote_id": "QT-2026-005",
+            "client_id": "CLI-005",
+            "calendar_event_id": "demo-event-482c1d",
+            "start_iso": "2026-12-24T14:00:00.000Z",
+            "end_iso": "2026-12-24T14:45:00.000Z",
+            "timezone": "Europe/London",
+            "meeting_type": "Solstice Commerce — Scope Walkthrough",
+            "status": "Pending",
+            "deposit_paid": false,
+            "notes": "Walk through MVP milestones and confirm final pricing.",
+            "created_at": "2026-12-16T11:30:00.000Z",
+            "execution_mode": "demo",
+            "client_name": "Priya Nair",
+            "client_company": "Solstice Commerce",
+            "client_email": "priya@solsticecommerce.example",
+            "quote_total_usd": 2717,
+            "quote_status": "Sent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "demo_list_invalid_status",
+      "request": {
+        "method": "GET",
+        "path": "/api/bookings?status=Nope"
+      },
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid status \"Nope\": expected one of \"Confirmed\", \"Pending\", \"Cancelled\" or \"all\"."
       }
     },
     {

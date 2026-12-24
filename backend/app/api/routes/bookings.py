@@ -7,7 +7,7 @@ Node. Sync endpoints: they do work and wait on nothing (doc §2).
 
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Body, Depends, Header, Request
+from fastapi import APIRouter, Body, Depends, Header, Query, Request
 from fastapi.responses import JSONResponse
 
 from app.api.deps import (
@@ -49,12 +49,20 @@ def list_bookings(
     store: Annotated[FileStore, Depends(get_store)],
     owner_id: Annotated[OwnerId, Depends(get_owner)],
     mode: Annotated[DataMode, Depends(get_read_mode)],
+    search: str = "",
+    status: str = "all",
+    client_id: str = "",
+    date_from: Annotated[str, Query(alias="from")] = "",
+    date_to: Annotated[str, Query(alias="to")] = "",
+    sort: str = "asc",
 ) -> dict[str, Any]:
-    """List enriched bookings by start time; query params ignored."""
+    """List enriched bookings; search/status/client/date/sort (#8)."""
     return {
         "ok": True,
         "data_mode": mode.value,
-        "bookings": _service(store).list_bookings(owner_id),
+        "bookings": _service(store).list_bookings(
+            owner_id, search, status, client_id, date_from, date_to, sort
+        ),
     }
 
 

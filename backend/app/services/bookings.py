@@ -127,6 +127,23 @@ def find_conflicts(
     return conflicts
 
 
+def _date_bound_ms(value: str, field: str, end_of_day: bool) -> int | None:
+    """A from/to bound -> epoch ms; date-only ``to`` covers its day."""
+    text = value.strip()
+    if not text:
+        return None
+    parsed = parse_instant_ms(text)
+    if parsed is None:
+        raise ValidationFailed(
+            f'Invalid {field} date "{value}": expected an ISO date or datetime.',
+            status_code=400,
+            include_code=False,
+        )
+    if end_of_day and re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
+        return parsed + 86_400_000 - 1
+    return parsed
+
+
 @dataclass(frozen=True)
 class Availability:
     """Availability outcome in Node's response field order."""
@@ -207,22 +224,95 @@ class BookingService:
             "quote_status": quote.status.value if quote else None,
         }
 
-    def list_bookings(self, owner_id: OwnerId) -> list[dict[str, Any]]:
-        """Enriched bookings sorted by start instant (Node parity).
+    def list_bookings(
+        self,
+        owner_id: OwnerId,
+        search: str = "",
+        status: str = "all",
+        client_id: str = "",
+        date_from: str = "",
+        date_to: str = "",
+        sort: str = "asc",
+    ) -> list[dict[str, Any]]:
+        """Enriched bookings, filtered and sorted (fix #8).
 
-        Node takes no search/status/sort parameters on this route;
-        query strings are ignored. Bookings with unparseable starts
-        sort last here (Node's NaN comparator leaves their place
-        implementation-defined — flagged on the post-parity list).
+        Node ignored every query parameter; now ``search`` matches
+        booking/quote/client ids, client name/company/email and
+        meeting type, ``status``/``client_id`` filter exactly
+        (case-insensitive), ``from``/``to`` bound the start instant
+        (a date-only ``to`` includes that whole UTC day), and
+        ``sort`` is ``asc`` (default) or ``desc``. Invalid filter
+        values answer a field-named 400 instead of silently doing
+        nothing. Bookings with unparseable stored starts sort last
+        in both directions (ties break by booking id) and are
+        excluded only when a date bound is given. The Sheets-cache
+        refresh Node's list performed lands with integrations; get
+        and list read the same local store until then.
         """
-        bookings = sorted(
-            self._bookings.list(owner_id),
-            key=lambda b: (
-                parse_instant_ms(b.start_iso) is None,
-                parse_instant_ms(b.start_iso) or 0,
-            ),
+        wanted_status = status.strip().lower()
+        if wanted_status not in ("all", *(s.value.lower() for s in BookingStatus)):
+            raise ValidationFailed(
+                f'Invalid status "{status}": expected one of '
+                '"Confirmed", "Pending", "Cancelled" or "all".',
+                status_code=400,
+                include_code=False,
+            )
+        direction = sort.strip().lower()
+        if direction not in ("asc", "desc"):
+            raise ValidationFailed(
+                f'Invalid sort "{sort}": expected "asc" or "desc".',
+                status_code=400,
+                include_code=False,
+            )
+        from_ms = _date_bound_ms(date_from, "from", end_of_day=False)
+        to_ms = _date_bound_ms(date_to, "to", end_of_day=True)
+        if from_ms is not None and to_ms is not None and from_ms > to_ms:
+            raise ValidationFailed(
+                '"from" must not be after "to".',
+                status_code=400,
+                include_code=False,
+            )
+        needle = search.strip().lower()
+        wanted_client = client_id.strip().lower()
+        rows = []
+        for booking in self._bookings.list(owner_id):
+            if wanted_status != "all" and booking.status.value.lower() != wanted_status:
+                continue
+            if wanted_client and booking.client_id.lower() != wanted_client:
+                continue
+            start_ms = parse_instant_ms(booking.start_iso)
+            if from_ms is not None and (start_ms is None or start_ms < from_ms):
+                continue
+            if to_ms is not None and (start_ms is None or start_ms > to_ms):
+                continue
+            row = self._enrich(owner_id, booking)
+            if (
+                needle
+                and needle
+                not in " ".join(
+                    str(row[field])
+                    for field in (
+                        "booking_id",
+                        "quote_id",
+                        "client_id",
+                        "client_name",
+                        "client_company",
+                        "client_email",
+                        "meeting_type",
+                    )
+                ).lower()
+            ):
+                continue
+            rows.append((start_ms, booking.booking_id, row))
+        sign = 1 if direction == "asc" else -1
+        rows.sort(
+            key=lambda item: (
+                item[0] is None,
+                sign * (item[0] or 0),
+                item[1],
+            )
         )
-        return [self._enrich(owner_id, booking) for booking in bookings]
+        return [row for _, _, row in rows]
 
     def get_booking(self, owner_id: OwnerId, booking_id: str) -> dict[str, Any]:
         """One enriched booking by case-insensitive id, or Node 404."""
