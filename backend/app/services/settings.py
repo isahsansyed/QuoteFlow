@@ -72,9 +72,7 @@ class SettingsService:
         """
         current = self._settings.get(owner_id)
         if not changes:
-            return self._overlay(
-                current, admin_key_enforced, rate_limit_max_per_min
-            )
+            return self._overlay(current, admin_key_enforced, rate_limit_max_per_min)
         merged = current
         for group in _GROUPS:
             if group in changes:

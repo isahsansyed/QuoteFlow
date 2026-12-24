@@ -267,7 +267,11 @@ class QuoteService:
         )
 
     def create_quote(
-        self, owner_id: OwnerId, inp: CreateQuoteInput, sheets_configured: bool
+        self,
+        owner_id: OwnerId,
+        inp: CreateQuoteInput,
+        sheets_configured: bool,
+        data_mode: DataMode = DataMode.DEMO,
     ) -> CreatedQuote:
         """Create a Draft quote with server-verified calculation."""
         service = self._find_service(owner_id, inp.service_id)
@@ -329,8 +333,8 @@ class QuoteService:
         notice = " ".join(
             part for part in (base_notice, client_error, sheets_notice) if part
         )
-        # Node create_quote audit; mode stays demo while execution is
-        # local and Sheets unsynced (n8n_live/synced unreachable yet).
+        # Fix #17: audit mode is the request's data mode, not a
+        # hardcoded demo while execution is local.
         self._audit.record(
             "create_quote",
             "quote",
@@ -338,10 +342,10 @@ class QuoteService:
             AuditStatus.SUCCESS
             if sync["ok"] and not client_error
             else AuditStatus.ERROR,
-            DataMode.DEMO,
+            data_mode,
             f"Saved draft quote {quote.quote_id} "
             f"(${quote.total_usd:.2f}) for {client.full_name} "
-            f"[mode=demo, sheets="
+            f"[mode={data_mode.value}, sheets="
             f"{'skipped' if sync.get('skipped') else 'failed'}]",
         )
         return CreatedQuote(

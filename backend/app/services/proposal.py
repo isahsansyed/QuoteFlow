@@ -54,7 +54,11 @@ class ProposalService:
         self._audit = audit
 
     def generate(
-        self, owner_id: OwnerId, quote_id: str, docs_configured: bool
+        self,
+        owner_id: OwnerId,
+        quote_id: str,
+        docs_configured: bool,
+        data_mode: DataMode = DataMode.DEMO,
     ) -> dict[str, Any]:
         """Node proposal handler: 404, else 503/501 with placeholders.
 
@@ -123,7 +127,7 @@ class ProposalService:
                     "quote",
                     quote.quote_id,
                     AuditStatus.REJECTED,
-                    DataMode.DEMO,
+                    data_mode,
                     "Google Docs proposal not configured — returned "
                     "placeholder preview without fabricating URL",
                 )

@@ -4,9 +4,9 @@ Same golden fixture/sequence as the dashboard test; only audit
 cases are compared here, other cases assert status so the write
 sequence that produces the entries stays honest. Entry ids and
 timestamps are shape-asserted; the local-event id inside the
-booking summary is normalised. The sequence proves the
-audit_logging_enabled toggle is unenforced (entries keep coming
-after it is switched off), exactly as Node behaves.
+booking summary is normalised. Fix #17: the sequence proves
+the audit_logging_enabled toggle is enforced (writes after it is
+switched off add no entries) and ?limit=2 returns two entries.
 """
 
 import json

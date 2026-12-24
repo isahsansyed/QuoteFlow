@@ -237,8 +237,7 @@ def parse_settings_patch(payload: Any) -> SettingsPatchRequest:
         raise ValidationFailed(message, status_code=400, include_code=False) from err
     if not parsed.changes():
         raise ValidationFailed(
-            "No settings fields provided: send at least one known "
-            "field to update.",
+            "No settings fields provided: send at least one known field to update.",
             status_code=400,
             include_code=False,
         )

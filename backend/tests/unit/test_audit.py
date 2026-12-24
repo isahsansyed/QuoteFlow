@@ -1,4 +1,4 @@
-"""Unit: audit log cap, limit, order, and entry shape (Node parity)."""
+"""Unit: audit log cap, limit, order, shape, toggle (fix #17)."""
 
 import re
 
@@ -50,3 +50,25 @@ def test_cap_200_and_limit() -> None:
     assert log.logs(500)[-1]["action"] == "action_5"
     assert len(log.logs()) == 50
     assert len(log.logs(2)) == 2
+
+
+def test_toggle_enforced() -> None:
+    """Fix #17: provider off suppresses recording; on resumes."""
+    enabled = {"on": True}
+    log = AuditLog(enabled_provider=lambda: enabled["on"])
+    _record(log, 1)
+    enabled["on"] = False
+    assert (
+        log.record(
+            "action_off",
+            "client",
+            "CLI-002",
+            AuditStatus.SUCCESS,
+            DataMode.DEMO,
+            "suppressed",
+        )
+        is None
+    )
+    enabled["on"] = True
+    _record(log, 3)
+    assert [e["action"] for e in log.logs()] == ["action_3", "action_1"]

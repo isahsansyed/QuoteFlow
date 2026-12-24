@@ -110,9 +110,7 @@ def test_env_overlay_wins_over_stored_security_values() -> None:
         ("0x10", 16),
     ],
 )
-def test_rate_limit_env_parsing_matches_node(
-    raw: str | None, expected: int
-) -> None:
+def test_rate_limit_env_parsing_matches_node(raw: str | None, expected: int) -> None:
     """Fix #14: only a positive integer survives; else 120."""
     settings = Settings(RATE_LIMIT_MAX_REQUESTS=raw)
     assert settings.rate_limit_max_per_min == expected

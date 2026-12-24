@@ -1,5 +1,5 @@
 {
-  "_recorded_from": "Node backend dashboard+audit routes, captured live 2026-12-23: demo DEMO_MODE=true; live DEMO_MODE=false throwaway key, Sheets/n8n unconfigured. Audit ids/timestamps, confirmation token/expiry, generated record timestamps and demo-event ids normalised in tests (shape asserted); summary upcoming_bookings replayed at captured_at_ms.",
+  "_recorded_from": "Node backend dashboard+audit routes, captured live 2026-12-23: demo DEMO_MODE=true; live DEMO_MODE=false throwaway key, Sheets/n8n unconfigured. Audit ids/timestamps, confirmation token/expiry, generated record timestamps and demo-event ids normalised in tests (shape asserted); summary upcoming_bookings replayed at captured_at_ms. Fix #17 (2026-12-24): audit toggle enforced (audit-off writes no longer audited, audit_full 10->8) and ?limit= honoured (audit_limit_honoured returns 2).",
   "captured_at_ms": 1798012846147,
   "demo": [
     {
@@ -185,8 +185,8 @@
           {
             "id": "act-bk-BK-2026-003",
             "type": "booking_confirmed",
-            "title": "Cinder Analytics \u2014 Monthly Architecture Sync (Confirmed)",
-            "detail": "Devon Brooks \u00b7 QT-2026-003",
+            "title": "Cinder Analytics — Monthly Architecture Sync (Confirmed)",
+            "detail": "Devon Brooks · QT-2026-003",
             "timestamp": "2026-12-18T10:05:00.000Z",
             "resource_id": "BK-2026-003",
             "route": "/bookings"
@@ -195,7 +195,7 @@
             "id": "act-qc-QT-2026-006",
             "type": "quote_created",
             "title": "Quote QT-2026-006 created",
-            "detail": "Marcus Chen (Veridian Health Systems) \u00b7 $627.00",
+            "detail": "Marcus Chen (Veridian Health Systems) · $627.00",
             "timestamp": "2026-12-17T09:45:00.000Z",
             "resource_id": "QT-2026-006",
             "route": "/quotes"
@@ -203,8 +203,8 @@
           {
             "id": "act-bk-BK-2026-002",
             "type": "booking_confirmed",
-            "title": "Solstice Commerce \u2014 Scope Walkthrough (Pending)",
-            "detail": "Priya Nair \u00b7 QT-2026-005",
+            "title": "Solstice Commerce — Scope Walkthrough (Pending)",
+            "detail": "Priya Nair · QT-2026-005",
             "timestamp": "2026-12-16T11:30:00.000Z",
             "resource_id": "BK-2026-002",
             "route": "/bookings"
@@ -212,8 +212,8 @@
           {
             "id": "act-bk-BK-2026-001",
             "type": "booking_confirmed",
-            "title": "Northstar Logistics \u2014 Project Kickoff (Confirmed)",
-            "detail": "Elena Rostova \u00b7 QT-2026-001",
+            "title": "Northstar Logistics — Project Kickoff (Confirmed)",
+            "detail": "Elena Rostova · QT-2026-001",
             "timestamp": "2026-12-14T16:10:00.000Z",
             "resource_id": "BK-2026-001",
             "route": "/bookings"
@@ -231,7 +231,7 @@
             "id": "act-qc-QT-2026-005",
             "type": "quote_created",
             "title": "Quote QT-2026-005 created",
-            "detail": "Priya Nair (Solstice Commerce) \u00b7 $2,717.00",
+            "detail": "Priya Nair (Solstice Commerce) · $2,717.00",
             "timestamp": "2026-12-09T15:20:00.000Z",
             "resource_id": "QT-2026-005",
             "route": "/quotes"
@@ -240,7 +240,7 @@
             "id": "act-client-CLI-005",
             "type": "client_added",
             "title": "Client added: Priya Nair",
-            "detail": "Solstice Commerce \u00b7 Lead",
+            "detail": "Solstice Commerce · Lead",
             "timestamp": "2026-12-08T13:20:00.000Z",
             "resource_id": "CLI-005",
             "route": "/clients"
@@ -249,7 +249,7 @@
             "id": "act-client-CLI-004",
             "type": "client_added",
             "title": "Client added: Devon Brooks",
-            "detail": "Cinder Analytics \u00b7 Active",
+            "detail": "Cinder Analytics · Active",
             "timestamp": "2026-11-24T17:40:00.000Z",
             "resource_id": "CLI-004",
             "route": "/clients"
@@ -267,7 +267,7 @@
             "id": "act-qc-QT-2026-004",
             "type": "quote_created",
             "title": "Quote QT-2026-004 created",
-            "detail": "Hannah Lindqvist (Klara Studio AB) \u00b7 $1,540.00",
+            "detail": "Hannah Lindqvist (Klara Studio AB) · $1,540.00",
             "timestamp": "2026-11-19T12:00:00.000Z",
             "resource_id": "QT-2026-004",
             "route": "/quotes"
@@ -276,7 +276,7 @@
             "id": "act-client-CLI-003",
             "type": "client_added",
             "title": "Client added: Hannah Lindqvist",
-            "detail": "Klara Studio AB \u00b7 Lead",
+            "detail": "Klara Studio AB · Lead",
             "timestamp": "2026-11-11T09:05:00.000Z",
             "resource_id": "CLI-003",
             "route": "/clients"
@@ -285,7 +285,7 @@
             "id": "act-qa-QT-2026-003",
             "type": "quote_approved",
             "title": "Quote QT-2026-003 approved",
-            "detail": "Devon Brooks (Cinder Analytics) \u00b7 $2,376.00",
+            "detail": "Devon Brooks (Cinder Analytics) · $2,376.00",
             "timestamp": "2026-11-07T14:30:00.000Z",
             "resource_id": "QT-2026-003",
             "route": "/quotes"
@@ -310,8 +310,8 @@
           {
             "id": "act-bk-BK-2026-003",
             "type": "booking_confirmed",
-            "title": "Cinder Analytics \u2014 Monthly Architecture Sync (Confirmed)",
-            "detail": "Devon Brooks \u00b7 QT-2026-003",
+            "title": "Cinder Analytics — Monthly Architecture Sync (Confirmed)",
+            "detail": "Devon Brooks · QT-2026-003",
             "timestamp": "2026-12-18T10:05:00.000Z",
             "resource_id": "BK-2026-003",
             "route": "/bookings"
@@ -320,7 +320,7 @@
             "id": "act-qc-QT-2026-006",
             "type": "quote_created",
             "title": "Quote QT-2026-006 created",
-            "detail": "Marcus Chen (Veridian Health Systems) \u00b7 $627.00",
+            "detail": "Marcus Chen (Veridian Health Systems) · $627.00",
             "timestamp": "2026-12-17T09:45:00.000Z",
             "resource_id": "QT-2026-006",
             "route": "/quotes"
@@ -328,8 +328,8 @@
           {
             "id": "act-bk-BK-2026-002",
             "type": "booking_confirmed",
-            "title": "Solstice Commerce \u2014 Scope Walkthrough (Pending)",
-            "detail": "Priya Nair \u00b7 QT-2026-005",
+            "title": "Solstice Commerce — Scope Walkthrough (Pending)",
+            "detail": "Priya Nair · QT-2026-005",
             "timestamp": "2026-12-16T11:30:00.000Z",
             "resource_id": "BK-2026-002",
             "route": "/bookings"
@@ -337,8 +337,8 @@
           {
             "id": "act-bk-BK-2026-001",
             "type": "booking_confirmed",
-            "title": "Northstar Logistics \u2014 Project Kickoff (Confirmed)",
-            "detail": "Elena Rostova \u00b7 QT-2026-001",
+            "title": "Northstar Logistics — Project Kickoff (Confirmed)",
+            "detail": "Elena Rostova · QT-2026-001",
             "timestamp": "2026-12-14T16:10:00.000Z",
             "resource_id": "BK-2026-001",
             "route": "/bookings"
@@ -356,7 +356,7 @@
             "id": "act-qc-QT-2026-005",
             "type": "quote_created",
             "title": "Quote QT-2026-005 created",
-            "detail": "Priya Nair (Solstice Commerce) \u00b7 $2,717.00",
+            "detail": "Priya Nair (Solstice Commerce) · $2,717.00",
             "timestamp": "2026-12-09T15:20:00.000Z",
             "resource_id": "QT-2026-005",
             "route": "/quotes"
@@ -365,7 +365,7 @@
             "id": "act-client-CLI-005",
             "type": "client_added",
             "title": "Client added: Priya Nair",
-            "detail": "Solstice Commerce \u00b7 Lead",
+            "detail": "Solstice Commerce · Lead",
             "timestamp": "2026-12-08T13:20:00.000Z",
             "resource_id": "CLI-005",
             "route": "/clients"
@@ -374,7 +374,7 @@
             "id": "act-client-CLI-004",
             "type": "client_added",
             "title": "Client added: Devon Brooks",
-            "detail": "Cinder Analytics \u00b7 Active",
+            "detail": "Cinder Analytics · Active",
             "timestamp": "2026-11-24T17:40:00.000Z",
             "resource_id": "CLI-004",
             "route": "/clients"
@@ -392,7 +392,7 @@
             "id": "act-qc-QT-2026-004",
             "type": "quote_created",
             "title": "Quote QT-2026-004 created",
-            "detail": "Hannah Lindqvist (Klara Studio AB) \u00b7 $1,540.00",
+            "detail": "Hannah Lindqvist (Klara Studio AB) · $1,540.00",
             "timestamp": "2026-11-19T12:00:00.000Z",
             "resource_id": "QT-2026-004",
             "route": "/quotes"
@@ -401,7 +401,7 @@
             "id": "act-client-CLI-003",
             "type": "client_added",
             "title": "Client added: Hannah Lindqvist",
-            "detail": "Klara Studio AB \u00b7 Lead",
+            "detail": "Klara Studio AB · Lead",
             "timestamp": "2026-11-11T09:05:00.000Z",
             "resource_id": "CLI-003",
             "route": "/clients"
@@ -410,7 +410,7 @@
             "id": "act-qa-QT-2026-003",
             "type": "quote_approved",
             "title": "Quote QT-2026-003 approved",
-            "detail": "Devon Brooks (Cinder Analytics) \u00b7 $2,376.00",
+            "detail": "Devon Brooks (Cinder Analytics) · $2,376.00",
             "timestamp": "2026-11-07T14:30:00.000Z",
             "resource_id": "QT-2026-003",
             "route": "/quotes"
@@ -569,8 +569,8 @@
           {
             "id": "act-bk-BK-2026-003",
             "type": "booking_confirmed",
-            "title": "Cinder Analytics \u2014 Monthly Architecture Sync (Confirmed)",
-            "detail": "Devon Brooks \u00b7 QT-2026-003",
+            "title": "Cinder Analytics — Monthly Architecture Sync (Confirmed)",
+            "detail": "Devon Brooks · QT-2026-003",
             "timestamp": "2026-12-18T10:05:00.000Z",
             "resource_id": "BK-2026-003",
             "route": "/bookings"
@@ -579,7 +579,7 @@
             "id": "act-qc-QT-2026-006",
             "type": "quote_created",
             "title": "Quote QT-2026-006 created",
-            "detail": "Marcus Chen (Veridian Health Systems) \u00b7 $627.00",
+            "detail": "Marcus Chen (Veridian Health Systems) · $627.00",
             "timestamp": "2026-12-17T09:45:00.000Z",
             "resource_id": "QT-2026-006",
             "route": "/quotes"
@@ -587,8 +587,8 @@
           {
             "id": "act-bk-BK-2026-002",
             "type": "booking_confirmed",
-            "title": "Solstice Commerce \u2014 Scope Walkthrough (Pending)",
-            "detail": "Priya Nair \u00b7 QT-2026-005",
+            "title": "Solstice Commerce — Scope Walkthrough (Pending)",
+            "detail": "Priya Nair · QT-2026-005",
             "timestamp": "2026-12-16T11:30:00.000Z",
             "resource_id": "BK-2026-002",
             "route": "/bookings"
@@ -596,8 +596,8 @@
           {
             "id": "act-bk-BK-2026-001",
             "type": "booking_confirmed",
-            "title": "Northstar Logistics \u2014 Project Kickoff (Confirmed)",
-            "detail": "Elena Rostova \u00b7 QT-2026-001",
+            "title": "Northstar Logistics — Project Kickoff (Confirmed)",
+            "detail": "Elena Rostova · QT-2026-001",
             "timestamp": "2026-12-14T16:10:00.000Z",
             "resource_id": "BK-2026-001",
             "route": "/bookings"
@@ -615,7 +615,7 @@
             "id": "act-qc-QT-2026-005",
             "type": "quote_created",
             "title": "Quote QT-2026-005 created",
-            "detail": "Priya Nair (Solstice Commerce) \u00b7 $2,717.00",
+            "detail": "Priya Nair (Solstice Commerce) · $2,717.00",
             "timestamp": "2026-12-09T15:20:00.000Z",
             "resource_id": "QT-2026-005",
             "route": "/quotes"
@@ -624,7 +624,7 @@
             "id": "act-client-CLI-005",
             "type": "client_added",
             "title": "Client added: Priya Nair",
-            "detail": "Solstice Commerce \u00b7 Lead",
+            "detail": "Solstice Commerce · Lead",
             "timestamp": "2026-12-08T13:20:00.000Z",
             "resource_id": "CLI-005",
             "route": "/clients"
@@ -633,7 +633,7 @@
             "id": "act-client-CLI-004",
             "type": "client_added",
             "title": "Client added: Devon Brooks",
-            "detail": "Cinder Analytics \u00b7 Active",
+            "detail": "Cinder Analytics · Active",
             "timestamp": "2026-11-24T17:40:00.000Z",
             "resource_id": "CLI-004",
             "route": "/clients"
@@ -651,7 +651,7 @@
             "id": "act-qc-QT-2026-004",
             "type": "quote_created",
             "title": "Quote QT-2026-004 created",
-            "detail": "Hannah Lindqvist (Klara Studio AB) \u00b7 $1,540.00",
+            "detail": "Hannah Lindqvist (Klara Studio AB) · $1,540.00",
             "timestamp": "2026-11-19T12:00:00.000Z",
             "resource_id": "QT-2026-004",
             "route": "/quotes"
@@ -660,7 +660,7 @@
             "id": "act-client-CLI-003",
             "type": "client_added",
             "title": "Client added: Hannah Lindqvist",
-            "detail": "Klara Studio AB \u00b7 Lead",
+            "detail": "Klara Studio AB · Lead",
             "timestamp": "2026-11-11T09:05:00.000Z",
             "resource_id": "CLI-003",
             "route": "/clients"
@@ -669,7 +669,7 @@
             "id": "act-qa-QT-2026-003",
             "type": "quote_approved",
             "title": "Quote QT-2026-003 approved",
-            "detail": "Devon Brooks (Cinder Analytics) \u00b7 $2,376.00",
+            "detail": "Devon Brooks (Cinder Analytics) · $2,376.00",
             "timestamp": "2026-11-07T14:30:00.000Z",
             "resource_id": "QT-2026-003",
             "route": "/quotes"
@@ -813,8 +813,8 @@
           {
             "id": "act-bk-BK-2026-003",
             "type": "booking_confirmed",
-            "title": "Cinder Analytics \u2014 Monthly Architecture Sync (Confirmed)",
-            "detail": "Devon Brooks \u00b7 QT-2026-003",
+            "title": "Cinder Analytics — Monthly Architecture Sync (Confirmed)",
+            "detail": "Devon Brooks · QT-2026-003",
             "timestamp": "2026-12-18T10:05:00.000Z",
             "resource_id": "BK-2026-003",
             "route": "/bookings"
@@ -823,7 +823,7 @@
             "id": "act-qc-QT-2026-006",
             "type": "quote_created",
             "title": "Quote QT-2026-006 created",
-            "detail": "Marcus Chen (Veridian Health Systems) \u00b7 $627.00",
+            "detail": "Marcus Chen (Veridian Health Systems) · $627.00",
             "timestamp": "2026-12-17T09:45:00.000Z",
             "resource_id": "QT-2026-006",
             "route": "/quotes"
@@ -831,8 +831,8 @@
           {
             "id": "act-bk-BK-2026-002",
             "type": "booking_confirmed",
-            "title": "Solstice Commerce \u2014 Scope Walkthrough (Pending)",
-            "detail": "Priya Nair \u00b7 QT-2026-005",
+            "title": "Solstice Commerce — Scope Walkthrough (Pending)",
+            "detail": "Priya Nair · QT-2026-005",
             "timestamp": "2026-12-16T11:30:00.000Z",
             "resource_id": "BK-2026-002",
             "route": "/bookings"
@@ -840,8 +840,8 @@
           {
             "id": "act-bk-BK-2026-001",
             "type": "booking_confirmed",
-            "title": "Northstar Logistics \u2014 Project Kickoff (Confirmed)",
-            "detail": "Elena Rostova \u00b7 QT-2026-001",
+            "title": "Northstar Logistics — Project Kickoff (Confirmed)",
+            "detail": "Elena Rostova · QT-2026-001",
             "timestamp": "2026-12-14T16:10:00.000Z",
             "resource_id": "BK-2026-001",
             "route": "/bookings"
@@ -859,7 +859,7 @@
             "id": "act-qc-QT-2026-005",
             "type": "quote_created",
             "title": "Quote QT-2026-005 created",
-            "detail": "Priya Nair (Solstice Commerce) \u00b7 $2,717.00",
+            "detail": "Priya Nair (Solstice Commerce) · $2,717.00",
             "timestamp": "2026-12-09T15:20:00.000Z",
             "resource_id": "QT-2026-005",
             "route": "/quotes"
@@ -868,7 +868,7 @@
             "id": "act-client-CLI-005",
             "type": "client_added",
             "title": "Client added: Priya Nair",
-            "detail": "Solstice Commerce \u00b7 Lead",
+            "detail": "Solstice Commerce · Lead",
             "timestamp": "2026-12-08T13:20:00.000Z",
             "resource_id": "CLI-005",
             "route": "/clients"
@@ -877,7 +877,7 @@
             "id": "act-client-CLI-004",
             "type": "client_added",
             "title": "Client added: Devon Brooks",
-            "detail": "Cinder Analytics \u00b7 Active",
+            "detail": "Cinder Analytics · Active",
             "timestamp": "2026-11-24T17:40:00.000Z",
             "resource_id": "CLI-004",
             "route": "/clients"
@@ -895,7 +895,7 @@
             "id": "act-qc-QT-2026-004",
             "type": "quote_created",
             "title": "Quote QT-2026-004 created",
-            "detail": "Hannah Lindqvist (Klara Studio AB) \u00b7 $1,540.00",
+            "detail": "Hannah Lindqvist (Klara Studio AB) · $1,540.00",
             "timestamp": "2026-11-19T12:00:00.000Z",
             "resource_id": "QT-2026-004",
             "route": "/quotes"
@@ -904,7 +904,7 @@
             "id": "act-client-CLI-003",
             "type": "client_added",
             "title": "Client added: Hannah Lindqvist",
-            "detail": "Klara Studio AB \u00b7 Lead",
+            "detail": "Klara Studio AB · Lead",
             "timestamp": "2026-11-11T09:05:00.000Z",
             "resource_id": "CLI-003",
             "route": "/clients"
@@ -913,7 +913,7 @@
             "id": "act-qa-QT-2026-003",
             "type": "quote_approved",
             "title": "Quote QT-2026-003 approved",
-            "detail": "Devon Brooks (Cinder Analytics) \u00b7 $2,376.00",
+            "detail": "Devon Brooks (Cinder Analytics) · $2,376.00",
             "timestamp": "2026-11-07T14:30:00.000Z",
             "resource_id": "QT-2026-003",
             "route": "/quotes"
@@ -1021,8 +1021,8 @@
           {
             "id": "act-bk-BK-2026-003",
             "type": "booking_confirmed",
-            "title": "Cinder Analytics \u2014 Monthly Architecture Sync (Confirmed)",
-            "detail": "Devon Brooks \u00b7 QT-2026-003",
+            "title": "Cinder Analytics — Monthly Architecture Sync (Confirmed)",
+            "detail": "Devon Brooks · QT-2026-003",
             "timestamp": "2026-12-18T10:05:00.000Z",
             "resource_id": "BK-2026-003",
             "route": "/bookings"
@@ -1031,7 +1031,7 @@
             "id": "act-qc-QT-2026-006",
             "type": "quote_created",
             "title": "Quote QT-2026-006 created",
-            "detail": "Marcus Chen (Veridian Health Systems) \u00b7 $627.00",
+            "detail": "Marcus Chen (Veridian Health Systems) · $627.00",
             "timestamp": "2026-12-17T09:45:00.000Z",
             "resource_id": "QT-2026-006",
             "route": "/quotes"
@@ -1039,8 +1039,8 @@
           {
             "id": "act-bk-BK-2026-002",
             "type": "booking_confirmed",
-            "title": "Solstice Commerce \u2014 Scope Walkthrough (Pending)",
-            "detail": "Priya Nair \u00b7 QT-2026-005",
+            "title": "Solstice Commerce — Scope Walkthrough (Pending)",
+            "detail": "Priya Nair · QT-2026-005",
             "timestamp": "2026-12-16T11:30:00.000Z",
             "resource_id": "BK-2026-002",
             "route": "/bookings"
@@ -1048,8 +1048,8 @@
           {
             "id": "act-bk-BK-2026-001",
             "type": "booking_confirmed",
-            "title": "Northstar Logistics \u2014 Project Kickoff (Confirmed)",
-            "detail": "Elena Rostova \u00b7 QT-2026-001",
+            "title": "Northstar Logistics — Project Kickoff (Confirmed)",
+            "detail": "Elena Rostova · QT-2026-001",
             "timestamp": "2026-12-14T16:10:00.000Z",
             "resource_id": "BK-2026-001",
             "route": "/bookings"
@@ -1067,7 +1067,7 @@
             "id": "act-qc-QT-2026-005",
             "type": "quote_created",
             "title": "Quote QT-2026-005 created",
-            "detail": "Priya Nair (Solstice Commerce) \u00b7 $2,717.00",
+            "detail": "Priya Nair (Solstice Commerce) · $2,717.00",
             "timestamp": "2026-12-09T15:20:00.000Z",
             "resource_id": "QT-2026-005",
             "route": "/quotes"
@@ -1076,7 +1076,7 @@
             "id": "act-client-CLI-005",
             "type": "client_added",
             "title": "Client added: Priya Nair",
-            "detail": "Solstice Commerce \u00b7 Lead",
+            "detail": "Solstice Commerce · Lead",
             "timestamp": "2026-12-08T13:20:00.000Z",
             "resource_id": "CLI-005",
             "route": "/clients"
@@ -1085,7 +1085,7 @@
             "id": "act-client-CLI-004",
             "type": "client_added",
             "title": "Client added: Devon Brooks",
-            "detail": "Cinder Analytics \u00b7 Active",
+            "detail": "Cinder Analytics · Active",
             "timestamp": "2026-11-24T17:40:00.000Z",
             "resource_id": "CLI-004",
             "route": "/clients"
@@ -1103,7 +1103,7 @@
             "id": "act-qc-QT-2026-004",
             "type": "quote_created",
             "title": "Quote QT-2026-004 created",
-            "detail": "Hannah Lindqvist (Klara Studio AB) \u00b7 $1,540.00",
+            "detail": "Hannah Lindqvist (Klara Studio AB) · $1,540.00",
             "timestamp": "2026-11-19T12:00:00.000Z",
             "resource_id": "QT-2026-004",
             "route": "/quotes"
@@ -1112,7 +1112,7 @@
             "id": "act-client-CLI-003",
             "type": "client_added",
             "title": "Client added: Hannah Lindqvist",
-            "detail": "Klara Studio AB \u00b7 Lead",
+            "detail": "Klara Studio AB · Lead",
             "timestamp": "2026-11-11T09:05:00.000Z",
             "resource_id": "CLI-003",
             "route": "/clients"
@@ -1121,7 +1121,7 @@
             "id": "act-qa-QT-2026-003",
             "type": "quote_approved",
             "title": "Quote QT-2026-003 approved",
-            "detail": "Devon Brooks (Cinder Analytics) \u00b7 $2,376.00",
+            "detail": "Devon Brooks (Cinder Analytics) · $2,376.00",
             "timestamp": "2026-11-07T14:30:00.000Z",
             "resource_id": "QT-2026-003",
             "route": "/quotes"
@@ -1229,8 +1229,8 @@
           {
             "id": "act-bk-BK-2026-003",
             "type": "booking_confirmed",
-            "title": "Cinder Analytics \u2014 Monthly Architecture Sync (Confirmed)",
-            "detail": "Devon Brooks \u00b7 QT-2026-003",
+            "title": "Cinder Analytics — Monthly Architecture Sync (Confirmed)",
+            "detail": "Devon Brooks · QT-2026-003",
             "timestamp": "2026-12-18T10:05:00.000Z",
             "resource_id": "BK-2026-003",
             "route": "/bookings"
@@ -1239,7 +1239,7 @@
             "id": "act-qc-QT-2026-006",
             "type": "quote_created",
             "title": "Quote QT-2026-006 created",
-            "detail": "Marcus Chen (Veridian Health Systems) \u00b7 $627.00",
+            "detail": "Marcus Chen (Veridian Health Systems) · $627.00",
             "timestamp": "2026-12-17T09:45:00.000Z",
             "resource_id": "QT-2026-006",
             "route": "/quotes"
@@ -1247,8 +1247,8 @@
           {
             "id": "act-bk-BK-2026-002",
             "type": "booking_confirmed",
-            "title": "Solstice Commerce \u2014 Scope Walkthrough (Pending)",
-            "detail": "Priya Nair \u00b7 QT-2026-005",
+            "title": "Solstice Commerce — Scope Walkthrough (Pending)",
+            "detail": "Priya Nair · QT-2026-005",
             "timestamp": "2026-12-16T11:30:00.000Z",
             "resource_id": "BK-2026-002",
             "route": "/bookings"
@@ -1256,8 +1256,8 @@
           {
             "id": "act-bk-BK-2026-001",
             "type": "booking_confirmed",
-            "title": "Northstar Logistics \u2014 Project Kickoff (Confirmed)",
-            "detail": "Elena Rostova \u00b7 QT-2026-001",
+            "title": "Northstar Logistics — Project Kickoff (Confirmed)",
+            "detail": "Elena Rostova · QT-2026-001",
             "timestamp": "2026-12-14T16:10:00.000Z",
             "resource_id": "BK-2026-001",
             "route": "/bookings"
@@ -1275,7 +1275,7 @@
             "id": "act-qc-QT-2026-005",
             "type": "quote_created",
             "title": "Quote QT-2026-005 created",
-            "detail": "Priya Nair (Solstice Commerce) \u00b7 $2,717.00",
+            "detail": "Priya Nair (Solstice Commerce) · $2,717.00",
             "timestamp": "2026-12-09T15:20:00.000Z",
             "resource_id": "QT-2026-005",
             "route": "/quotes"
@@ -1284,7 +1284,7 @@
             "id": "act-client-CLI-005",
             "type": "client_added",
             "title": "Client added: Priya Nair",
-            "detail": "Solstice Commerce \u00b7 Lead",
+            "detail": "Solstice Commerce · Lead",
             "timestamp": "2026-12-08T13:20:00.000Z",
             "resource_id": "CLI-005",
             "route": "/clients"
@@ -1293,7 +1293,7 @@
             "id": "act-client-CLI-004",
             "type": "client_added",
             "title": "Client added: Devon Brooks",
-            "detail": "Cinder Analytics \u00b7 Active",
+            "detail": "Cinder Analytics · Active",
             "timestamp": "2026-11-24T17:40:00.000Z",
             "resource_id": "CLI-004",
             "route": "/clients"
@@ -1311,7 +1311,7 @@
             "id": "act-qc-QT-2026-004",
             "type": "quote_created",
             "title": "Quote QT-2026-004 created",
-            "detail": "Hannah Lindqvist (Klara Studio AB) \u00b7 $1,540.00",
+            "detail": "Hannah Lindqvist (Klara Studio AB) · $1,540.00",
             "timestamp": "2026-11-19T12:00:00.000Z",
             "resource_id": "QT-2026-004",
             "route": "/quotes"
@@ -1320,7 +1320,7 @@
             "id": "act-client-CLI-003",
             "type": "client_added",
             "title": "Client added: Hannah Lindqvist",
-            "detail": "Klara Studio AB \u00b7 Lead",
+            "detail": "Klara Studio AB · Lead",
             "timestamp": "2026-11-11T09:05:00.000Z",
             "resource_id": "CLI-003",
             "route": "/clients"
@@ -1329,7 +1329,7 @@
             "id": "act-qa-QT-2026-003",
             "type": "quote_approved",
             "title": "Quote QT-2026-003 approved",
-            "detail": "Devon Brooks (Cinder Analytics) \u00b7 $2,376.00",
+            "detail": "Devon Brooks (Cinder Analytics) · $2,376.00",
             "timestamp": "2026-11-07T14:30:00.000Z",
             "resource_id": "QT-2026-003",
             "route": "/quotes"
@@ -1863,26 +1863,6 @@
         "ok": true,
         "logs": [
           {
-            "id": "AUD-7D3D6996",
-            "timestamp": "2026-12-23T08:00:46.132Z",
-            "action": "create_client",
-            "resource_type": "client",
-            "resource_id": "CLI-007",
-            "status": "success",
-            "mode": "demo",
-            "summary": "Created client Second Probe locally"
-          },
-          {
-            "id": "AUD-0CC5EE41",
-            "timestamp": "2026-12-23T08:00:46.129Z",
-            "action": "update_settings",
-            "resource_type": "settings",
-            "resource_id": "portal_config",
-            "status": "success",
-            "mode": "demo",
-            "summary": "Updated QuoteFlow portal settings"
-          },
-          {
             "id": "AUD-D89433D7",
             "timestamp": "2026-12-23T08:00:46.125Z",
             "action": "book_calendar_slot",
@@ -1966,7 +1946,7 @@
       }
     },
     {
-      "name": "audit_limit_ignored",
+      "name": "audit_limit_honoured",
       "kind": "audit",
       "auth": "key",
       "request": {
@@ -1977,26 +1957,6 @@
       "body": {
         "ok": true,
         "logs": [
-          {
-            "id": "AUD-7D3D6996",
-            "timestamp": "2026-12-23T08:00:46.132Z",
-            "action": "create_client",
-            "resource_type": "client",
-            "resource_id": "CLI-007",
-            "status": "success",
-            "mode": "demo",
-            "summary": "Created client Second Probe locally"
-          },
-          {
-            "id": "AUD-0CC5EE41",
-            "timestamp": "2026-12-23T08:00:46.129Z",
-            "action": "update_settings",
-            "resource_type": "settings",
-            "resource_id": "portal_config",
-            "status": "success",
-            "mode": "demo",
-            "summary": "Updated QuoteFlow portal settings"
-          },
           {
             "id": "AUD-D89433D7",
             "timestamp": "2026-12-23T08:00:46.125Z",
@@ -2016,66 +1976,6 @@
             "status": "rejected",
             "mode": "demo",
             "summary": "Confirmation token is invalid or has expired. Please re-confirm."
-          },
-          {
-            "id": "AUD-479868D8",
-            "timestamp": "2026-12-23T08:00:46.109Z",
-            "action": "update_quote_status",
-            "resource_type": "quote",
-            "resource_id": "QT-2026-007",
-            "status": "success",
-            "mode": "demo",
-            "summary": "Quote QT-2026-007 moved from Draft to Sent"
-          },
-          {
-            "id": "AUD-756FF61D",
-            "timestamp": "2026-12-23T08:00:46.104Z",
-            "action": "create_quote",
-            "resource_type": "quote",
-            "resource_id": "QT-2026-007",
-            "status": "success",
-            "mode": "demo",
-            "summary": "Saved draft quote QT-2026-007 ($1320.00) for Audit Probe [mode=demo, sheets=skipped]"
-          },
-          {
-            "id": "AUD-C594B36C",
-            "timestamp": "2026-12-23T08:00:46.098Z",
-            "action": "update_client",
-            "resource_type": "client",
-            "resource_id": "CLI-006",
-            "status": "success",
-            "mode": "demo",
-            "summary": "Updated client Audit Probe locally"
-          },
-          {
-            "id": "AUD-DC97A0DB",
-            "timestamp": "2026-12-23T08:00:46.091Z",
-            "action": "create_client",
-            "resource_type": "client",
-            "resource_id": "CLI-006",
-            "status": "success",
-            "mode": "demo",
-            "summary": "Created client Audit Probe locally"
-          },
-          {
-            "id": "AUD-D0B6590E",
-            "timestamp": "2026-12-23T08:00:46.069Z",
-            "action": "GET /audit-logs",
-            "resource_type": "auth",
-            "resource_id": "admin_guard",
-            "status": "rejected",
-            "mode": "demo",
-            "summary": "Blocked write/action request with invalid X-Admin-Key"
-          },
-          {
-            "id": "AUD-EDF7E94B",
-            "timestamp": "2026-12-23T08:00:46.067Z",
-            "action": "GET /audit-logs",
-            "resource_type": "auth",
-            "resource_id": "admin_guard",
-            "status": "rejected",
-            "mode": "demo",
-            "summary": "Blocked write/action request missing X-Admin-Key header"
           }
         ]
       }
@@ -2146,7 +2046,7 @@
             "id": "act-client-CLI-007",
             "type": "client_added",
             "title": "Client added: Second Probe",
-            "detail": "Probe Co \u00b7 Lead",
+            "detail": "Probe Co · Lead",
             "timestamp": "2026-12-23T08:00:46.131Z",
             "resource_id": "CLI-007",
             "route": "/clients"
@@ -2155,7 +2055,7 @@
             "id": "act-bk-BK-2026-004",
             "type": "booking_confirmed",
             "title": "Kickoff Call (Pending)",
-            "detail": "Audit Probe \u00b7 QT-2026-007",
+            "detail": "Audit Probe · QT-2026-007",
             "timestamp": "2026-12-23T08:00:46.124Z",
             "resource_id": "BK-2026-004",
             "route": "/bookings"
@@ -2173,7 +2073,7 @@
             "id": "act-qc-QT-2026-007",
             "type": "quote_created",
             "title": "Quote QT-2026-007 created",
-            "detail": "Audit Probe (Probe Co) \u00b7 $1,320.00",
+            "detail": "Audit Probe (Probe Co) · $1,320.00",
             "timestamp": "2026-12-23T08:00:46.103Z",
             "resource_id": "QT-2026-007",
             "route": "/quotes"
@@ -2182,7 +2082,7 @@
             "id": "act-client-CLI-006",
             "type": "client_added",
             "title": "Client added: Audit Probe",
-            "detail": "Probe Co \u00b7 Active",
+            "detail": "Probe Co · Active",
             "timestamp": "2026-12-23T08:00:46.089Z",
             "resource_id": "CLI-006",
             "route": "/clients"
@@ -2190,8 +2090,8 @@
           {
             "id": "act-bk-BK-2026-003",
             "type": "booking_confirmed",
-            "title": "Cinder Analytics \u2014 Monthly Architecture Sync (Confirmed)",
-            "detail": "Devon Brooks \u00b7 QT-2026-003",
+            "title": "Cinder Analytics — Monthly Architecture Sync (Confirmed)",
+            "detail": "Devon Brooks · QT-2026-003",
             "timestamp": "2026-12-18T10:05:00.000Z",
             "resource_id": "BK-2026-003",
             "route": "/bookings"
@@ -2200,7 +2100,7 @@
             "id": "act-qc-QT-2026-006",
             "type": "quote_created",
             "title": "Quote QT-2026-006 created",
-            "detail": "Marcus Chen (Veridian Health Systems) \u00b7 $627.00",
+            "detail": "Marcus Chen (Veridian Health Systems) · $627.00",
             "timestamp": "2026-12-17T09:45:00.000Z",
             "resource_id": "QT-2026-006",
             "route": "/quotes"
@@ -2208,8 +2108,8 @@
           {
             "id": "act-bk-BK-2026-002",
             "type": "booking_confirmed",
-            "title": "Solstice Commerce \u2014 Scope Walkthrough (Pending)",
-            "detail": "Priya Nair \u00b7 QT-2026-005",
+            "title": "Solstice Commerce — Scope Walkthrough (Pending)",
+            "detail": "Priya Nair · QT-2026-005",
             "timestamp": "2026-12-16T11:30:00.000Z",
             "resource_id": "BK-2026-002",
             "route": "/bookings"
@@ -2217,8 +2117,8 @@
           {
             "id": "act-bk-BK-2026-001",
             "type": "booking_confirmed",
-            "title": "Northstar Logistics \u2014 Project Kickoff (Confirmed)",
-            "detail": "Elena Rostova \u00b7 QT-2026-001",
+            "title": "Northstar Logistics — Project Kickoff (Confirmed)",
+            "detail": "Elena Rostova · QT-2026-001",
             "timestamp": "2026-12-14T16:10:00.000Z",
             "resource_id": "BK-2026-001",
             "route": "/bookings"
@@ -2236,7 +2136,7 @@
             "id": "act-qc-QT-2026-005",
             "type": "quote_created",
             "title": "Quote QT-2026-005 created",
-            "detail": "Priya Nair (Solstice Commerce) \u00b7 $2,717.00",
+            "detail": "Priya Nair (Solstice Commerce) · $2,717.00",
             "timestamp": "2026-12-09T15:20:00.000Z",
             "resource_id": "QT-2026-005",
             "route": "/quotes"
@@ -2245,7 +2145,7 @@
             "id": "act-client-CLI-005",
             "type": "client_added",
             "title": "Client added: Priya Nair",
-            "detail": "Solstice Commerce \u00b7 Lead",
+            "detail": "Solstice Commerce · Lead",
             "timestamp": "2026-12-08T13:20:00.000Z",
             "resource_id": "CLI-005",
             "route": "/clients"
@@ -2270,8 +2170,8 @@
           {
             "id": "act-bk-BK-2026-003",
             "type": "booking_confirmed",
-            "title": "Cinder Analytics \u2014 Monthly Architecture Sync (Confirmed)",
-            "detail": "Devon Brooks \u00b7 QT-2026-003",
+            "title": "Cinder Analytics — Monthly Architecture Sync (Confirmed)",
+            "detail": "Devon Brooks · QT-2026-003",
             "timestamp": "2026-12-18T10:05:00.000Z",
             "resource_id": "BK-2026-003",
             "route": "/bookings"
@@ -2280,7 +2180,7 @@
             "id": "act-qc-QT-2026-006",
             "type": "quote_created",
             "title": "Quote QT-2026-006 created",
-            "detail": "Marcus Chen (Veridian Health Systems) \u00b7 $627.00",
+            "detail": "Marcus Chen (Veridian Health Systems) · $627.00",
             "timestamp": "2026-12-17T09:45:00.000Z",
             "resource_id": "QT-2026-006",
             "route": "/quotes"
@@ -2288,8 +2188,8 @@
           {
             "id": "act-bk-BK-2026-002",
             "type": "booking_confirmed",
-            "title": "Solstice Commerce \u2014 Scope Walkthrough (Pending)",
-            "detail": "Priya Nair \u00b7 QT-2026-005",
+            "title": "Solstice Commerce — Scope Walkthrough (Pending)",
+            "detail": "Priya Nair · QT-2026-005",
             "timestamp": "2026-12-16T11:30:00.000Z",
             "resource_id": "BK-2026-002",
             "route": "/bookings"
@@ -2297,8 +2197,8 @@
           {
             "id": "act-bk-BK-2026-001",
             "type": "booking_confirmed",
-            "title": "Northstar Logistics \u2014 Project Kickoff (Confirmed)",
-            "detail": "Elena Rostova \u00b7 QT-2026-001",
+            "title": "Northstar Logistics — Project Kickoff (Confirmed)",
+            "detail": "Elena Rostova · QT-2026-001",
             "timestamp": "2026-12-14T16:10:00.000Z",
             "resource_id": "BK-2026-001",
             "route": "/bookings"
@@ -2316,7 +2216,7 @@
             "id": "act-qc-QT-2026-005",
             "type": "quote_created",
             "title": "Quote QT-2026-005 created",
-            "detail": "Priya Nair (Solstice Commerce) \u00b7 $2,717.00",
+            "detail": "Priya Nair (Solstice Commerce) · $2,717.00",
             "timestamp": "2026-12-09T15:20:00.000Z",
             "resource_id": "QT-2026-005",
             "route": "/quotes"
@@ -2325,7 +2225,7 @@
             "id": "act-client-CLI-005",
             "type": "client_added",
             "title": "Client added: Priya Nair",
-            "detail": "Solstice Commerce \u00b7 Lead",
+            "detail": "Solstice Commerce · Lead",
             "timestamp": "2026-12-08T13:20:00.000Z",
             "resource_id": "CLI-005",
             "route": "/clients"
@@ -2334,7 +2234,7 @@
             "id": "act-client-CLI-004",
             "type": "client_added",
             "title": "Client added: Devon Brooks",
-            "detail": "Cinder Analytics \u00b7 Active",
+            "detail": "Cinder Analytics · Active",
             "timestamp": "2026-11-24T17:40:00.000Z",
             "resource_id": "CLI-004",
             "route": "/clients"
@@ -2352,7 +2252,7 @@
             "id": "act-qc-QT-2026-004",
             "type": "quote_created",
             "title": "Quote QT-2026-004 created",
-            "detail": "Hannah Lindqvist (Klara Studio AB) \u00b7 $1,540.00",
+            "detail": "Hannah Lindqvist (Klara Studio AB) · $1,540.00",
             "timestamp": "2026-11-19T12:00:00.000Z",
             "resource_id": "QT-2026-004",
             "route": "/quotes"
@@ -2361,7 +2261,7 @@
             "id": "act-client-CLI-003",
             "type": "client_added",
             "title": "Client added: Hannah Lindqvist",
-            "detail": "Klara Studio AB \u00b7 Lead",
+            "detail": "Klara Studio AB · Lead",
             "timestamp": "2026-11-11T09:05:00.000Z",
             "resource_id": "CLI-003",
             "route": "/clients"
@@ -2370,7 +2270,7 @@
             "id": "act-qa-QT-2026-003",
             "type": "quote_approved",
             "title": "Quote QT-2026-003 approved",
-            "detail": "Devon Brooks (Cinder Analytics) \u00b7 $2,376.00",
+            "detail": "Devon Brooks (Cinder Analytics) · $2,376.00",
             "timestamp": "2026-11-07T14:30:00.000Z",
             "resource_id": "QT-2026-003",
             "route": "/quotes"

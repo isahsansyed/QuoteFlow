@@ -79,7 +79,7 @@ def read_data_mode(request: Request, settings: Settings) -> DataMode:
 def _audit_guard_rejection(
     request: Request, resource_type: str, resource_id: str, summary: str
 ) -> None:
-    """Node audits demo/auth guard rejections (not not-configured).
+    """Audit every guard rejection (fix #17: not-configured too).
 
     Action is "<METHOD> <mount-stripped path>", as Express req.path
     reads inside the /api router (e.g. "GET /audit-logs").
@@ -114,6 +114,13 @@ def require_live_access(
         )
         raise ForbiddenError(DEMO_WRITE_MESSAGE, code=ErrorCode.DEMO_MODE_READ_ONLY)
     if not settings.admin_key_configured:
+        _audit_guard_rejection(
+            request,
+            "auth",
+            "admin_guard",
+            "Blocked write/action request: ADMIN_API_KEY is not "
+            "configured on the server",
+        )
         raise ForbiddenError(
             ADMIN_NOT_CONFIGURED_MESSAGE,
             code=ErrorCode.ADMIN_KEY_NOT_CONFIGURED,

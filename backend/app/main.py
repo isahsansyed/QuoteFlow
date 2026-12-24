@@ -23,8 +23,9 @@ from app.api.routes import (
 )
 from app.api.spa import register_frontend
 from app.core.config import get_settings
-from app.core.constants import API_PREFIX, SERVICE_NAME
+from app.core.constants import API_PREFIX, SERVICE_NAME, SINGLE_OWNER_ID
 from app.core.exceptions import QuoteFlowError
+from app.domain.models import OwnerId
 from app.repositories.file_store import FileStore
 from app.services.audit import AuditLog
 from app.services.confirmations import ConfirmationService
@@ -64,7 +65,12 @@ def create_app(
     app.state.store = store or FileStore(get_settings().store_path)
     app.state.confirmations = ConfirmationService()
     app.state.idempotency = IdempotencyStore()
-    app.state.audit = AuditLog()
+    store = app.state.store
+    app.state.audit = AuditLog(
+        enabled_provider=lambda: (
+            store.settings.get(OwnerId(SINGLE_OWNER_ID)).security.audit_logging_enabled
+        )
+    )
     app.state.integrations = IntegrationsService()
     app.state.demo_assistant = DemoAssistant()
     app.include_router(health.router, prefix=API_PREFIX)

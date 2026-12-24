@@ -1,10 +1,10 @@
-"""Audit log — port of Node server/security.ts recordAudit.
+"""Audit log — newest first, capped at 200 entries.
 
-In-memory, newest first, capped at 200 entries, exactly as Node:
-a restart loses the log and entries are not owner-bound (Phase 2
-must persist and bind them). The settings audit_logging_enabled
-toggle is not enforced anywhere in Node — recording happens
-regardless; replicated and flagged on the post-parity list.
+Fix #17: the settings audit_logging_enabled toggle is enforced
+via an injected provider (checked on every record, so flipping
+the setting takes effect immediately). Entries still live only
+in process memory and are not owner-bound; persistence waits
+for the database phase.
 """
 
 import secrets
@@ -59,9 +59,18 @@ class AuditEntry:
 class AuditLog:
     """App-wide audit trail (in-memory, Node parity)."""
 
-    def __init__(self, clock: Callable[[], str] = now_iso) -> None:
-        """Clock injectable so expiry/order tests stay deterministic."""
+    def __init__(
+        self,
+        clock: Callable[[], str] = now_iso,
+        enabled_provider: Callable[[], bool] | None = None,
+    ) -> None:
+        """Clock/provider injectable for deterministic tests.
+
+        No provider means always enabled (unit-test default); the
+        app wires the owner's audit_logging_enabled setting.
+        """
         self._clock = clock
+        self._enabled_provider = enabled_provider
         self._entries: list[AuditEntry] = []
         self._lock = threading.Lock()
 
@@ -73,8 +82,10 @@ class AuditLog:
         status: AuditStatus,
         mode: DataMode,
         summary: str,
-    ) -> AuditEntry:
-        """Prepend an entry, trimming to Node's 200 cap."""
+    ) -> AuditEntry | None:
+        """Prepend an entry (200 cap); None when logging is off."""
+        if self._enabled_provider is not None and not self._enabled_provider():
+            return None
         entry = AuditEntry(
             id=f"AUD-{secrets.token_hex(4).upper()}",
             timestamp=self._clock(),

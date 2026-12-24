@@ -145,6 +145,7 @@ def create_quote(
                 dispatch_to_n8n=parsed.dispatch_to_n8n,
             ),
             settings.sheets_configured,
+            settings.data_mode,
         )
         body: dict[str, Any] = {
             "ok": True,
@@ -210,7 +211,9 @@ def generate_proposal(
     service = ProposalService(
         store.quotes, store.clients, store.services, store.bookings, audit
     )
-    return service.generate(owner_id, quote_id, settings.proposal_docs_configured)
+    return service.generate(
+        owner_id, quote_id, settings.proposal_docs_configured, settings.data_mode
+    )
 
 
 @router.post("/quotes/{quote_id}/send")

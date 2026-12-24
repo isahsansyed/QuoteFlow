@@ -555,7 +555,7 @@ class BookingService:
             "booking",
             booking.booking_id,
             AuditStatus.SUCCESS if sync["ok"] else AuditStatus.ERROR,
-            DataMode.DEMO,
+            data_mode,
             f"Booked {booking.meeting_type} for {client.full_name} "
             f"({booking.start_iso}) [event={booking.calendar_event_id}, "
             f"sheets={'skipped' if sync.get('skipped') else 'failed'}]",
