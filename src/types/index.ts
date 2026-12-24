@@ -160,8 +160,9 @@ export interface PortalSettings {
     allow_drawer_shortcut: boolean;
   };
   security: {
-    admin_key_enforced: boolean;
-    rate_limit_max_per_min: number;
+    // Null for unauthenticated/demo callers: posture is live-only.
+    admin_key_enforced: boolean | null;
+    rate_limit_max_per_min: number | null;
     require_email_confirmation: boolean;
     require_booking_confirmation: boolean;
     audit_logging_enabled: boolean;

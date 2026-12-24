@@ -9,7 +9,6 @@ percentages are Decimal; timestamps stay ISO strings, as in Node.
 from dataclasses import dataclass, field
 from decimal import Decimal
 from enum import StrEnum
-from math import isfinite
 from typing import Any, NewType
 
 OwnerId = NewType("OwnerId", str)
@@ -189,9 +188,8 @@ class SecuritySettings:
     """Security toggles; env-derived values are overlaid by config later."""
 
     admin_key_enforced: bool = False
-    # Env-derived in Node (Number(RATE_LIMIT_MAX_REQUESTS) || 120), so
-    # a fractional or negative env value survives verbatim.
-    rate_limit_max_per_min: int | float = 120
+    # Env-derived; validated as a positive integer in core/config.
+    rate_limit_max_per_min: int = 120
     require_email_confirmation: bool = True
     require_booking_confirmation: bool = True
     audit_logging_enabled: bool = True
@@ -304,9 +302,15 @@ def service_record(service: RateCardService) -> dict[str, Any]:
     }
 
 
-def portal_settings_record(settings: PortalSettings) -> dict[str, Any]:
-    """Settings as Node's PortalSettings JSON: same keys, same order."""
-    rate = settings.security.rate_limit_max_per_min
+def portal_settings_record(
+    settings: PortalSettings, *, security_posture: bool = True
+) -> dict[str, Any]:
+    """Settings JSON: same keys/order; posture redacted when not live.
+
+    Fix #14: unauthenticated/demo callers get null for the two
+    env-derived security fields instead of the server's posture.
+    The toggles stay visible so the Settings page can render.
+    """
     return {
         "general": {
             "app_name": settings.general.app_name,
@@ -334,9 +338,12 @@ def portal_settings_record(settings: PortalSettings) -> dict[str, Any]:
             "allow_drawer_shortcut": settings.ai.allow_drawer_shortcut,
         },
         "security": {
-            "admin_key_enforced": settings.security.admin_key_enforced,
-            # Node JSON.stringify turns a non-finite env rate into null.
-            "rate_limit_max_per_min": rate if isfinite(rate) else None,
+            "admin_key_enforced": (
+                settings.security.admin_key_enforced if security_posture else None
+            ),
+            "rate_limit_max_per_min": (
+                settings.security.rate_limit_max_per_min if security_posture else None
+            ),
             "require_email_confirmation": (
                 settings.security.require_email_confirmation
             ),

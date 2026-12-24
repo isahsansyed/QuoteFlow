@@ -172,11 +172,12 @@ class Settings(BaseSettings):
         return 90_000
 
     @property
-    def rate_limit_max_per_min(self) -> int | float:
-        """Node: Number(RATE_LIMIT_MAX_REQUESTS) || 120, verbatim.
+    def rate_limit_max_per_min(self) -> int:
+        """Positive-integer rate limit; anything else falls back to 120.
 
-        Unset/blank/non-numeric/zero fall back to 120; a fractional
-        or negative value survives as-is (flagged post-parity).
+        Fix #14: Node's Number(env) || 120 let fractional, negative,
+        and infinite values through verbatim. Only a positive whole
+        number is a meaningful per-minute limit.
         """
         raw = (self.rate_limit_max_requests or "").strip()
         if not raw:
@@ -188,9 +189,9 @@ class Settings(BaseSettings):
                 value = float(int(raw, 16)) if raw.lower().startswith("0x") else 0.0
             except ValueError:
                 return 120
-        if value == 0 or value != value:  # Node || treats 0/NaN as unset
+        if value <= 0 or not value.is_integer():  # covers NaN/Infinity
             return 120
-        return int(value) if value.is_integer() else value
+        return int(value)
 
     @property
     def data_mode(self) -> DataMode:

@@ -33,8 +33,8 @@
             "allow_drawer_shortcut": true
           },
           "security": {
-            "admin_key_enforced": true,
-            "rate_limit_max_per_min": 450,
+            "admin_key_enforced": null,
+            "rate_limit_max_per_min": null,
             "require_email_confirmation": true,
             "require_booking_confirmation": true,
             "audit_logging_enabled": true
@@ -75,8 +75,8 @@
             "allow_drawer_shortcut": true
           },
           "security": {
-            "admin_key_enforced": true,
-            "rate_limit_max_per_min": 450,
+            "admin_key_enforced": null,
+            "rate_limit_max_per_min": null,
             "require_email_confirmation": true,
             "require_booking_confirmation": true,
             "audit_logging_enabled": true
@@ -117,8 +117,8 @@
             "allow_drawer_shortcut": true
           },
           "security": {
-            "admin_key_enforced": true,
-            "rate_limit_max_per_min": 450,
+            "admin_key_enforced": null,
+            "rate_limit_max_per_min": null,
             "require_email_confirmation": true,
             "require_booking_confirmation": true,
             "audit_logging_enabled": true
@@ -209,8 +209,8 @@
             "allow_drawer_shortcut": true
           },
           "security": {
-            "admin_key_enforced": false,
-            "rate_limit_max_per_min": 120,
+            "admin_key_enforced": null,
+            "rate_limit_max_per_min": null,
             "require_email_confirmation": true,
             "require_booking_confirmation": true,
             "audit_logging_enabled": true
@@ -251,8 +251,8 @@
             "allow_drawer_shortcut": true
           },
           "security": {
-            "admin_key_enforced": false,
-            "rate_limit_max_per_min": 120,
+            "admin_key_enforced": null,
+            "rate_limit_max_per_min": null,
             "require_email_confirmation": true,
             "require_booking_confirmation": true,
             "audit_logging_enabled": true
@@ -339,8 +339,8 @@
             "allow_drawer_shortcut": true
           },
           "security": {
-            "admin_key_enforced": true,
-            "rate_limit_max_per_min": 450,
+            "admin_key_enforced": null,
+            "rate_limit_max_per_min": null,
             "require_email_confirmation": true,
             "require_booking_confirmation": true,
             "audit_logging_enabled": true
@@ -381,8 +381,8 @@
             "allow_drawer_shortcut": true
           },
           "security": {
-            "admin_key_enforced": true,
-            "rate_limit_max_per_min": 450,
+            "admin_key_enforced": null,
+            "rate_limit_max_per_min": null,
             "require_email_confirmation": true,
             "require_booking_confirmation": true,
             "audit_logging_enabled": true
@@ -729,8 +729,8 @@
             "allow_drawer_shortcut": true
           },
           "security": {
-            "admin_key_enforced": true,
-            "rate_limit_max_per_min": 450,
+            "admin_key_enforced": null,
+            "rate_limit_max_per_min": null,
             "require_email_confirmation": true,
             "require_booking_confirmation": true,
             "audit_logging_enabled": true

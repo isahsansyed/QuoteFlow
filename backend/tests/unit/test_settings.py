@@ -75,25 +75,29 @@ def test_env_overlay_wins_over_stored_security_values() -> None:
         ("not-a-number", 120),
         ("450", 450),
         (" 45 ", 45),
-        ("12.5", 12.5),
-        ("-5", -5),
+        ("12.5", 120),
+        ("-5", 120),
+        ("Infinity", 120),
+        ("NaN", 120),
         ("0x10", 16),
     ],
 )
 def test_rate_limit_env_parsing_matches_node(
-    raw: str | None, expected: int | float
+    raw: str | None, expected: int
 ) -> None:
-    """Number(RATE_LIMIT_MAX_REQUESTS) || 120, replicated."""
+    """Fix #14: only a positive integer survives; else 120."""
     settings = Settings(RATE_LIMIT_MAX_REQUESTS=raw)
     assert settings.rate_limit_max_per_min == expected
 
 
-def test_non_finite_rate_serialises_as_null_like_node() -> None:
-    """JSON.stringify(Infinity) is null in Node's settings answer."""
-    settings = Settings(RATE_LIMIT_MAX_REQUESTS="Infinity")
-    assert settings.rate_limit_max_per_min == float("inf")
-    current = SettingsService(_FakeRepo()).get_settings(
-        OWNER, True, settings.rate_limit_max_per_min
-    )
-    record = portal_settings_record(current)
-    assert record["security"]["rate_limit_max_per_min"] is None
+def test_security_posture_redacted_for_non_live_callers() -> None:
+    """Fix #14: posture fields null unless the request is live."""
+    current = SettingsService(_FakeRepo()).get_settings(OWNER, True, 450)
+    public = portal_settings_record(current, security_posture=False)
+    assert public["security"]["admin_key_enforced"] is None
+    assert public["security"]["rate_limit_max_per_min"] is None
+    # Toggles stay visible so the Settings page can render.
+    assert public["security"]["audit_logging_enabled"] is True
+    live = portal_settings_record(current)
+    assert live["security"]["admin_key_enforced"] is True
+    assert live["security"]["rate_limit_max_per_min"] == 450

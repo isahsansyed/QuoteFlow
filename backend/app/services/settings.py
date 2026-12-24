@@ -35,7 +35,7 @@ class SettingsService:
     def _overlay(
         settings: PortalSettings,
         admin_key_enforced: bool,
-        rate_limit_max_per_min: int | float,
+        rate_limit_max_per_min: int,
     ) -> PortalSettings:
         """Env-derived security values win over stored ones (Node)."""
         return replace(
@@ -51,7 +51,7 @@ class SettingsService:
         self,
         owner_id: OwnerId,
         admin_key_enforced: bool,
-        rate_limit_max_per_min: int | float,
+        rate_limit_max_per_min: int,
     ) -> PortalSettings:
         """Owner's settings (seed for demo) with the env overlay."""
         return self._overlay(
@@ -63,7 +63,7 @@ class SettingsService:
         owner_id: OwnerId,
         changes: dict[str, dict[str, Any]],
         admin_key_enforced: bool,
-        rate_limit_max_per_min: int | float,
+        rate_limit_max_per_min: int,
         data_mode: DataMode = DataMode.DEMO,
     ) -> PortalSettings:
         """Merge only sent groups/fields, persist, return overlaid.

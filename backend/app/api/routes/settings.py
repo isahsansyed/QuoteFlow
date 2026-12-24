@@ -1,10 +1,11 @@
-"""Settings endpoints — thin routes over SettingsService (Node parity).
+"""Settings endpoints — thin routes over SettingsService.
 
 GET is demo-readable (seed settings for demo visitors, live settings
-for a live request) and reports data_mode/request_mode; PATCH is
-live-guarded and answers only {ok, settings}, with no data_mode or
-sheets_sync field, exactly as Node. Sync endpoints: they do work
-and wait on nothing (architecture doc §2, rule 11).
+for a live request) and reports data_mode/request_mode; the two
+env-derived security fields are null unless the request is live
+(fix #14). PATCH is live-guarded and answers only {ok, settings},
+with no data_mode or sheets_sync field, exactly as Node. Sync
+endpoints: they do work and wait on nothing (doc §2, rule 11).
 """
 
 from typing import Annotated, Any
@@ -39,14 +40,17 @@ def get_settings_route(
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> dict[str, Any]:
     """Settings for this request's dataset, env overlay applied."""
+    live = is_live_request(request, settings)
     current = SettingsService(store.settings).get_settings(
-        owner_id, settings.admin_key_configured, settings.rate_limit_max_per_min
+        owner_id,
+        settings.live_mode_enabled_by_env and settings.admin_key_configured,
+        settings.rate_limit_max_per_min,
     )
     return {
         "ok": True,
         "data_mode": mode.value,
-        "request_mode": "live" if is_live_request(request, settings) else "demo",
-        "settings": portal_settings_record(current),
+        "request_mode": "live" if live else "demo",
+        "settings": portal_settings_record(current, security_posture=live),
     }
 
 
@@ -64,7 +68,7 @@ def update_settings_route(
     updated = SettingsService(store.settings, audit).update_settings(
         owner_id,
         parsed.changes(),
-        settings.admin_key_configured,
+        settings.live_mode_enabled_by_env and settings.admin_key_configured,
         settings.rate_limit_max_per_min,
         settings.data_mode,
     )
