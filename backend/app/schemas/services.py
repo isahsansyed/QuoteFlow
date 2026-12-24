@@ -2,9 +2,9 @@
 
 Services are read-only in Node (no POST/PATCH/DELETE), so the only
 input is the list query. Normalisation mirrors server.ts exactly:
-search trimmed + lowercased, category trimmed only (case preserved —
-Node's ``category !== 'all'`` check is case-sensitive, so ``ALL``
-filters to nothing; replicated for parity), status trimmed +
+search/category/status trimmed + lowercased (post-parity fix #2:
+Node's ``category !== 'all'`` check was case-sensitive, so ``ALL``
+filtered to nothing; now ``ALL`` means all, like ``all``), status trimmed +
 lowercased with default ``all``.
 """
 
@@ -18,14 +18,8 @@ class ServiceListQuery(BaseModel):
     category: str = ""
     status: str = "all"
 
-    @field_validator("search", "status", mode="before")
+    @field_validator("search", "category", "status", mode="before")
     @classmethod
     def _trim_lower(cls, value: object) -> str:
         """Node: String(req.query.x || '').trim().toLowerCase()."""
         return str(value or "").strip().lower()
-
-    @field_validator("category", mode="before")
-    @classmethod
-    def _trim(cls, value: object) -> str:
-        """Node: String(req.query.category || '').trim() — no lowering."""
-        return str(value or "").strip()

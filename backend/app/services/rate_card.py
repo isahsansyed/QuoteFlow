@@ -24,9 +24,9 @@ class CatalogService:
         """Filtered services plus every category, sorted (Node shape).
 
         ``search``/``status`` arrive trimmed + lowercased and
-        ``category`` trimmed only (schemas.services). Unknown status
-        values filter nothing; only exact ``all`` skips the category
-        filter, so ``ALL`` matches no category — Node parity.
+        ``category`` trimmed + lowercased (schemas.services), so
+        ``all``/``ALL`` both skip the category filter (fix #2).
+        Unknown status values filter nothing.
         """
         all_services = self._services.list(owner_id)
         rows = all_services

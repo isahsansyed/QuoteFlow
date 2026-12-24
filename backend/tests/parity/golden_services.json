@@ -480,7 +480,74 @@
           "Development",
           "Support"
         ],
-        "services": []
+        "services": [
+          {
+            "service_id": "SRV-01",
+            "service_name": "Full-Stack Web MVP",
+            "category": "Development",
+            "unit": "project",
+            "base_rate_usd": 2400,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 40,
+            "active": true
+          },
+          {
+            "service_id": "SRV-02",
+            "service_name": "AI Automation Workflow (n8n)",
+            "category": "Automation",
+            "unit": "project",
+            "base_rate_usd": 1200,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 16,
+            "active": true
+          },
+          {
+            "service_id": "SRV-03",
+            "service_name": "UI/UX Design System",
+            "category": "Design",
+            "unit": "screen_pack",
+            "base_rate_usd": 650,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 12,
+            "active": true
+          },
+          {
+            "service_id": "SRV-04",
+            "service_name": "API & Database Audit",
+            "category": "Consulting",
+            "unit": "hour",
+            "base_rate_usd": 95,
+            "min_units": 2,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 4,
+            "active": true
+          },
+          {
+            "service_id": "SRV-05",
+            "service_name": "Monthly Retainer Support",
+            "category": "Support",
+            "unit": "month",
+            "base_rate_usd": 800,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 10,
+            "active": true
+          },
+          {
+            "service_id": "SRV-06",
+            "service_name": "Legacy Monolith Migration Plan",
+            "category": "Consulting",
+            "unit": "project",
+            "base_rate_usd": 1850,
+            "min_units": 1,
+            "tax_rate_pct": 10,
+            "default_duration_hrs": 24,
+            "active": false
+          }
+        ]
       }
     },
     {
