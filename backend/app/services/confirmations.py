@@ -2,9 +2,11 @@
 
 A token binds the exact payload a human reviewed: it is single-use,
 expires after five minutes, and consuming it with changed parameters
-fails. State is in-memory exactly as Node (Phase 1 parity); Phase 2
-must also bind tokens to the owning user. ``send_quote_email`` tokens
+fails. State is in-memory; Phase 2 must also bind tokens to the
+owning user (post-parity #11 remainder). ``send_quote_email`` tokens
 additionally carry a 6-digit verification code; booking tokens do not.
+Consumed/locked tokens stay as tombstones until after expiry so reuse
+is reported honestly instead of as invalid-or-expired (fix #11).
 """
 
 import hashlib
@@ -31,7 +33,6 @@ class ConfirmationAction(StrEnum):
 
     SEND_QUOTE_EMAIL = "send_quote_email"
     BOOK_CALENDAR_SLOT = "book_calendar_slot"
-    AGENT_ACTION = "agent_action"
 
 
 @dataclass(frozen=True)
@@ -56,6 +57,7 @@ class _PendingConfirmation:
     failed_attempts: int
     expires_at: float
     used: bool = False
+    locked: bool = False
 
 
 def _normalize(value: Any) -> Any:
@@ -96,10 +98,12 @@ class ConfirmationService:
         """Mint a token bound to ``payload`` (Node issueConfirmationToken)."""
         now = self._clock()
         with self._lock:
+            # Tombstones (used/locked/expired) are kept one extra TTL
+            # so reuse/expiry can be reported accurately (fix #11).
             expired = [
                 token
                 for token, record in self._pending.items()
-                if record.expires_at < now or record.used
+                if record.expires_at + CONFIRMATION_TTL_SECONDS < now
             ]
             for token in expired:
                 del self._pending[token]
@@ -147,7 +151,7 @@ class ConfirmationService:
 
         Mismatched action/payload and wrong verification codes do not
         consume the token (the human may correct and retry); success
-        deletes it, so reuse reads as invalid-or-expired in Node too.
+        leaves a tombstone, so reuse is reported as already used.
         """
         self._consume(token, expected_action, payload, verification_code, True)
 
@@ -172,8 +176,13 @@ class ConfirmationService:
                     "Confirmation token has already been used and cannot be replayed.",
                     code=ErrorCode.CONFIRMATION_REQUIRED,
                 )
+            if record.locked:
+                raise ForbiddenError(
+                    "Too many incorrect approval codes. Please request "
+                    "a new confirmation code.",
+                    code=ErrorCode.VERIFICATION_CODE_LOCKED,
+                )
             if self._clock() > record.expires_at:
-                del self._pending[token]
                 raise ForbiddenError(
                     "Confirmation token has expired. Please review and confirm again.",
                     code=ErrorCode.CONFIRMATION_REQUIRED,
@@ -189,11 +198,12 @@ class ConfirmationService:
                     "Please confirm the updated details.",
                     code=ErrorCode.CONFIRMATION_REQUIRED,
                 )
-            if record.verification_code is not None and spend:
+            if record.verification_code is not None:
+                # Checked on verify too (fix #23): a wrong code counts
+                # an attempt even when the token is not spent yet.
                 self._check_code(token, record, verification_code)
             if spend:
                 record.used = True
-                del self._pending[token]
 
     def _check_code(
         self,
@@ -213,7 +223,7 @@ class ConfirmationService:
         if not secrets.compare_digest(record.verification_code, cleaned):
             record.failed_attempts += 1
             if record.failed_attempts >= MAX_VERIFICATION_ATTEMPTS:
-                del self._pending[token]
+                record.locked = True
                 raise ForbiddenError(
                     "Too many incorrect approval codes. Please request "
                     "a new confirmation code.",

@@ -283,7 +283,7 @@
       "status": 400,
       "body": {
         "ok": false,
-        "error": "Invalid option: expected one of \"send_quote_email\"|\"book_calendar_slot\"|\"agent_action\""
+        "error": "Invalid option: expected one of \"send_quote_email\"|\"book_calendar_slot\""
       }
     },
     {
@@ -300,7 +300,7 @@
       "status": 400,
       "body": {
         "ok": false,
-        "error": "Invalid option: expected one of \"send_quote_email\"|\"book_calendar_slot\"|\"agent_action\""
+        "error": "Invalid option: expected one of \"send_quote_email\"|\"book_calendar_slot\""
       }
     },
     {
@@ -480,24 +480,10 @@
           "ignored_extra": "strip-me"
         }
       },
-      "save_token": "agent",
-      "status": 201,
+      "status": 400,
       "body": {
-        "ok": true,
-        "confirmation_token": "<confirmation-token>",
-        "expires_at": "<expires-at>",
-        "action": "agent_action",
-        "bound_summary": {
-          "nested": {
-            "b": 2,
-            "a": [
-              true,
-              null,
-              1.5
-            ]
-          },
-          "label": "review"
-        }
+        "ok": false,
+        "error": "Invalid option: expected one of \"send_quote_email\"|\"book_calendar_slot\""
       }
     },
     {
@@ -996,29 +982,6 @@
       }
     },
     {
-      "name": "booking_agent_token_action_mismatch",
-      "auth": "key",
-      "request": {
-        "method": "POST",
-        "path": "/api/bookings",
-        "body": {
-          "confirmation_token": "$token:agent",
-          "quote_id": "QT-2026-006",
-          "client_email": "elena@northstarlogistics.example",
-          "start_iso": "2026-12-22T17:00:00.000Z",
-          "end_iso": "2026-12-22T18:00:00.000Z",
-          "timezone": "Asia/Karachi",
-          "meeting_type": "Kickoff Call"
-        }
-      },
-      "status": 403,
-      "body": {
-        "ok": false,
-        "code": "CONFIRMATION_REQUIRED",
-        "error": "Confirmation token does not match the requested action type."
-      }
-    },
-    {
       "name": "booking_send_token_action_mismatch",
       "auth": "key",
       "request": {
@@ -1067,12 +1030,12 @@
         "expires_at": "<expires-at>",
         "action": "book_calendar_slot",
         "bound_summary": {
-          "meeting_type": "Kickoff Call",
-          "timezone": "Asia/Karachi",
-          "end_iso": "2027-01-04T11:00:00.000Z",
-          "start_iso": "2027-01-04T10:00:00.000Z",
+          "quote_id": "QT-2026-006",
           "client_email": "m.chen@veridianhealth.example",
-          "quote_id": "QT-2026-006"
+          "start_iso": "2027-01-04T10:00:00.000Z",
+          "end_iso": "2027-01-04T11:00:00.000Z",
+          "timezone": "Asia/Karachi",
+          "meeting_type": "Kickoff Call"
         }
       }
     },
@@ -1252,7 +1215,7 @@
       "body": {
         "ok": false,
         "code": "CONFIRMATION_REQUIRED",
-        "error": "Confirmation token is invalid or has expired. Please re-confirm."
+        "error": "Confirmation token has already been used and cannot be replayed."
       }
     },
     {
@@ -1826,7 +1789,7 @@
             "start_iso": "2026-12-22T17:00:00.000Z",
             "end_iso": "2026-12-22T18:00:00.000Z",
             "timezone": "America/Los_Angeles",
-            "meeting_type": "Northstar Logistics \u2014 Project Kickoff",
+            "meeting_type": "Northstar Logistics — Project Kickoff",
             "status": "Confirmed",
             "deposit_paid": true,
             "notes": "Review n8n credentials and Sheets schema mapping.",
@@ -1846,7 +1809,7 @@
             "start_iso": "2026-12-24T14:00:00.000Z",
             "end_iso": "2026-12-24T14:45:00.000Z",
             "timezone": "Europe/London",
-            "meeting_type": "Solstice Commerce \u2014 Scope Walkthrough",
+            "meeting_type": "Solstice Commerce — Scope Walkthrough",
             "status": "Pending",
             "deposit_paid": false,
             "notes": "Walk through MVP milestones and confirm final pricing.",
@@ -1866,7 +1829,7 @@
             "start_iso": "2026-12-29T16:30:00.000Z",
             "end_iso": "2026-12-29T17:15:00.000Z",
             "timezone": "America/Chicago",
-            "meeting_type": "Cinder Analytics \u2014 Monthly Architecture Sync",
+            "meeting_type": "Cinder Analytics — Monthly Architecture Sync",
             "status": "Confirmed",
             "deposit_paid": true,
             "notes": "Review Q1 API throughput metrics and upcoming automation tasks.",

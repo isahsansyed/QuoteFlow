@@ -1,9 +1,8 @@
 """Confirmation token endpoint — thin route (Node parity).
 
-Live-guarded. All three Node actions issue here; booking consumes its
-token in the bookings slice, send_quote_email consumption arrives
-with the email component, and agent_action has no consumer in Node.
-Sync endpoint: it does work and waits on nothing (doc §2).
+Live-guarded. Payload is validated per action at issue (fix #11);
+the dead Node ``agent_action`` is rejected. Sync endpoint: it does
+work and waits on nothing (doc §2).
 """
 
 from typing import Annotated, Any

@@ -749,7 +749,7 @@
    "body": {
     "ok": false,
     "code": "CONFIRMATION_REQUIRED",
-    "error": "Confirmation token is invalid or has expired. Please re-confirm."
+    "error": "Confirmation token has already been used and cannot be replayed."
    },
    "auth": "key"
   },
@@ -900,8 +900,8 @@
    "status": 403,
    "body": {
     "ok": false,
-    "code": "CONFIRMATION_REQUIRED",
-    "error": "Confirmation token is invalid or has expired. Please re-confirm."
+    "code": "VERIFICATION_CODE_LOCKED",
+    "error": "Too many incorrect approval codes. Please request a new confirmation code."
    },
    "auth": "key"
   },
@@ -966,9 +966,11 @@
      "action": "book_calendar_slot",
      "payload": {
       "quote_id": "QT-2026-006",
-      "recipient_email": "m.chen@veridianhealth.example",
-      "total_usd": 627,
-      "subject": "Your QuoteFlow proposal"
+      "client_email": "m.chen@veridianhealth.example",
+      "start_iso": "2027-02-01T10:00:00.000Z",
+      "end_iso": "2027-02-01T11:00:00.000Z",
+      "timezone": "Asia/Karachi",
+      "meeting_type": "Kickoff Call"
      }
     }
    },
@@ -980,9 +982,11 @@
     "action": "book_calendar_slot",
     "bound_summary": {
      "quote_id": "QT-2026-006",
-     "recipient_email": "m.chen@veridianhealth.example",
-     "total_usd": 627,
-     "subject": "Your QuoteFlow proposal"
+     "client_email": "m.chen@veridianhealth.example",
+     "start_iso": "2027-02-01T10:00:00.000Z",
+     "end_iso": "2027-02-01T11:00:00.000Z",
+     "timezone": "Asia/Karachi",
+     "meeting_type": "Kickoff Call"
     }
    },
    "auth": "key",
@@ -1252,7 +1256,7 @@
       "resource_id": "QT-2026-006",
       "status": "rejected",
       "mode": "demo",
-      "summary": "Confirmation token is invalid or has expired. Please re-confirm."
+      "summary": "Too many incorrect approval codes. Please request a new confirmation code."
      },
      {
       "id": "AUD-C70AB239",
@@ -1312,7 +1316,7 @@
       "resource_id": "QT-2026-006",
       "status": "rejected",
       "mode": "demo",
-      "summary": "Confirmation token is invalid or has expired. Please re-confirm."
+      "summary": "Confirmation token has already been used and cannot be replayed."
      },
      {
       "id": "AUD-D7F8103B",

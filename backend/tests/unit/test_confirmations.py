@@ -42,8 +42,8 @@ def test_issue_shape_booking_has_no_verification_code() -> None:
     assert issued.bound_summary == PAYLOAD
 
 
-def test_consume_success_then_reuse_is_invalid() -> None:
-    """Single-use: second consume reads invalid-or-expired (Node)."""
+def test_consume_success_then_reuse_is_already_used() -> None:
+    """Single-use: reuse reads already-used via tombstone (fix #11)."""
     service = ConfirmationService(clock=_Clock())
     issued = service.issue(ConfirmationAction.BOOK_CALENDAR_SLOT, PAYLOAD)
     service.consume(
@@ -54,7 +54,7 @@ def test_consume_success_then_reuse_is_invalid() -> None:
             issued.confirmation_token, ConfirmationAction.BOOK_CALENDAR_SLOT, PAYLOAD
         )
     assert err.value.code is ErrorCode.CONFIRMATION_REQUIRED
-    assert "invalid or has expired" in err.value.message
+    assert "already been used" in err.value.message
 
 
 def test_expiry_boundary_and_after() -> None:
@@ -81,7 +81,7 @@ def test_action_and_payload_mismatch_do_not_consume() -> None:
     issued = service.issue(ConfirmationAction.BOOK_CALENDAR_SLOT, PAYLOAD)
     with pytest.raises(ForbiddenError, match="action type"):
         service.consume(
-            issued.confirmation_token, ConfirmationAction.AGENT_ACTION, PAYLOAD
+            issued.confirmation_token, ConfirmationAction.SEND_QUOTE_EMAIL, PAYLOAD
         )
     with pytest.raises(ForbiddenError, match="parameters changed"):
         service.consume(
@@ -147,10 +147,68 @@ def test_verification_code_locks_after_five_failures() -> None:
             wrong,
         )
     assert err.value.code is ErrorCode.VERIFICATION_CODE_LOCKED
-    with pytest.raises(ForbiddenError, match="invalid or has expired"):
+    with pytest.raises(ForbiddenError, match="Too many incorrect"):
         service.consume(
             issued.confirmation_token,
             ConfirmationAction.SEND_QUOTE_EMAIL,
             payload,
             issued.verification_code,
         )
+
+
+def test_parse_confirmation_validates_payload_per_action() -> None:
+    """Fix #11: unmatchable payloads and agent_action are refused."""
+    from app.core.exceptions import ValidationFailed
+    from app.schemas.confirmations import parse_confirmation
+
+    ok = parse_confirmation(
+        {
+            "action": "book_calendar_slot",
+            "payload": {
+                "quote_id": " qt-2026-001 ",
+                "client_email": " a@b.example ",
+                "start_iso": "2027-01-04T10:00:00.000Z",
+                "end_iso": "2027-01-04T11:00:00.000Z",
+                "timezone": "Asia/Karachi",
+                "meeting_type": "Kickoff Call",
+            },
+        }
+    )
+    assert ok.payload["quote_id"] == "QT-2026-001"  # canonicalised
+    assert ok.payload["client_email"] == "a@b.example"
+    for body in (
+        {"action": "agent_action", "payload": {}},
+        {"action": "book_calendar_slot", "payload": {"quote_id": "QT-1"}},
+        {
+            "action": "send_quote_email",
+            "payload": {
+                "quote_id": "QT-1",
+                "recipient_email": "not-an-email",
+                "total_usd": 10,
+                "subject": "Hello there",
+            },
+        },
+        {
+            "action": "send_quote_email",
+            "payload": {
+                "quote_id": "QT-1",
+                "recipient_email": "a@b.example",
+                "total_usd": -5,
+                "subject": "Hello there",
+            },
+        },
+        {
+            "action": "book_calendar_slot",
+            "payload": {
+                "quote_id": "QT-1",
+                "client_email": "a@b.example",
+                "start_iso": "2027-01-04T10:00:00.000Z",
+                "end_iso": "2027-01-04T11:00:00.000Z",
+                "timezone": "Asia/Karachi",
+                "meeting_type": "Kickoff Call",
+                "surprise": True,
+            },
+        },
+    ):
+        with pytest.raises(ValidationFailed):
+            parse_confirmation(body)
