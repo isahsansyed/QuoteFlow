@@ -6,10 +6,14 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.orm import Session, sessionmaker
 
+from app.api.responses import envelope_error
 from app.api.routes import (
+    admin,
     agent,
     audit,
+    auth,
     bookings,
     clients,
     confirmations,
@@ -23,8 +27,15 @@ from app.api.routes import (
 )
 from app.api.spa import register_frontend
 from app.core.config import get_settings
-from app.core.constants import API_PREFIX, SERVICE_NAME, SINGLE_OWNER_ID
+from app.core.constants import (
+    API_PREFIX,
+    API_V1_PREFIX,
+    SERVICE_NAME,
+    SINGLE_OWNER_ID,
+    ErrorCode,
+)
 from app.core.exceptions import QuoteFlowError
+from app.db.base import make_session_factory
 from app.domain.models import OwnerId
 from app.repositories.file_store import FileStore
 from app.services.audit import AuditLog
@@ -37,7 +48,9 @@ from app.services.integrations import IntegrationsService
 async def quoteflow_error_handler(
     _request: Request, exc: QuoteFlowError
 ) -> JSONResponse:
-    """Map a domain exception to Node's Phase 1 error body shape."""
+    """Node shape on /api; Phase 2 envelope on /api/v1 (doc §4)."""
+    if str(_request.scope.get("path", "")).startswith(API_V1_PREFIX):
+        return envelope_error(exc.status_code, exc.code.value, exc.message, exc.details)
     body: dict[str, Any] = {"ok": False}
     if exc.include_code:
         body["code"] = exc.code.value
@@ -49,7 +62,21 @@ async def quoteflow_error_handler(
 async def request_validation_handler(
     _request: Request, exc: RequestValidationError
 ) -> JSONResponse:
-    """Malformed JSON answers as Node does; other 422s stay Node-shaped."""
+    """Malformed JSON answers as Node does; v1 gets the envelope."""
+    if str(_request.scope.get("path", "")).startswith(API_V1_PREFIX):
+        fields = [
+            {
+                "field": ".".join(str(part) for part in error["loc"][1:]),
+                "message": error["msg"],
+            }
+            for error in exc.errors()
+        ]
+        return envelope_error(
+            422,
+            ErrorCode.VALIDATION_FAILED.value,
+            "Invalid request payload.",
+            {"fields": fields},
+        )
     if any(error["type"] == "json_invalid" for error in exc.errors()):
         message = "Malformed JSON request body."
     else:
@@ -58,10 +85,23 @@ async def request_validation_handler(
 
 
 def create_app(
-    store: FileStore | None = None, frontend_dist: Path | None = None
+    store: FileStore | None = None,
+    frontend_dist: Path | None = None,
+    db_session_factory: sessionmaker[Session] | None = None,
 ) -> FastAPI:
     """Build the app; tests inject a temp store and/or frontend build."""
     app = FastAPI(title=SERVICE_NAME)
+    cfg = get_settings()
+    if db_session_factory is not None:
+        app.state.db_session_factory = db_session_factory
+    elif cfg.auth_configured and cfg.database_url is not None:
+        app.state.db_session_factory = make_session_factory(
+            cfg.database_url.get_secret_value()
+        )
+    else:
+        # No DATABASE_URL/JWT_SECRET: auth routes answer honest 503,
+        # demo and existing routes are unaffected.
+        app.state.db_session_factory = None
     app.state.store = store or FileStore(get_settings().store_path)
     app.state.confirmations = ConfirmationService()
     app.state.idempotency = IdempotencyStore()
@@ -85,6 +125,8 @@ def create_app(
     app.include_router(integrations.router, prefix=API_PREFIX)
     app.include_router(agent.router, prefix=API_PREFIX)
     app.include_router(research.router, prefix=API_PREFIX)
+    app.include_router(auth.router, prefix=API_V1_PREFIX)
+    app.include_router(admin.router, prefix=API_V1_PREFIX)
     # Last, so API routers win; the catch-all only sees what they did not.
     register_frontend(
         app,

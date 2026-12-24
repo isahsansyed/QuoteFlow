@@ -1,15 +1,26 @@
 """Shared route dependencies: settings, store, owner resolution."""
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import Annotated, Any
 
 from fastapi import Depends, Request
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import Settings, get_settings
-from app.core.constants import DataMode
+from app.core.constants import DataMode, ErrorCode
+from app.core.exceptions import (
+    AuthRequired,
+    ForbiddenError,
+    IntegrationNotConfigured,
+)
 from app.core.security import read_data_mode, resolve_owner
+from app.db.base import session_scope
+from app.db.models import User, UserRole
 from app.domain.models import OwnerId
 from app.repositories.file_store import FileStore
 from app.services.audit import AuditLog
+from app.services.auth import AuthService
 from app.services.confirmations import ConfirmationService
 from app.services.demo_assistant import DemoAssistant
 from app.services.idempotency import IdempotencyStore
@@ -74,3 +85,63 @@ def get_demo_assistant(request: Request) -> DemoAssistant:
     """App-wide demo assistant (clock injectable for parity tests)."""
     service: DemoAssistant = request.app.state.demo_assistant
     return service
+
+
+# -- Foundation phase: accounts (decisions #15-#17) -------------------
+
+
+def get_session_factory(request: Request) -> sessionmaker[Session]:
+    """DB session factory, or honest 503 when auth is not configured."""
+    factory: sessionmaker[Session] | None = request.app.state.db_session_factory
+    if factory is None:
+        raise IntegrationNotConfigured(
+            "Accounts are not configured on this deployment.",
+            code=ErrorCode.AUTH_NOT_CONFIGURED,
+        )
+    return factory
+
+
+def get_auth_service(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> AuthService:
+    """Auth service bound to JWT_SECRET, or honest 503 without it."""
+    if not settings.auth_configured or settings.jwt_secret is None:
+        raise IntegrationNotConfigured(
+            "Accounts are not configured on this deployment.",
+            code=ErrorCode.AUTH_NOT_CONFIGURED,
+        )
+    return AuthService(settings.jwt_secret.get_secret_value())
+
+
+@contextmanager
+def db_session(request: Request) -> Iterator[Session]:
+    """Transactional session for one auth/admin request."""
+    with session_scope(get_session_factory(request)) as session:
+        yield session
+
+
+def get_current_user(
+    request: Request,
+    auth: Annotated[AuthService, Depends(get_auth_service)],
+) -> User:
+    """The logged-in user from the Bearer token — owner_id source.
+
+    Identity comes only from the verified token, never the body.
+    """
+    header = request.headers.get("authorization", "")
+    scheme, _, token = header.partition(" ")
+    if scheme.lower() != "bearer" or not token.strip():
+        raise AuthRequired("Authentication required.", code=ErrorCode.AUTH_REQUIRED)
+    with db_session(request) as session:
+        user = auth.user_from_access_token(session, token.strip())
+        session.expunge(user)
+        return user
+
+
+def require_super_admin(
+    user: Annotated[User, Depends(get_current_user)],
+) -> User:
+    """Super-admin guard skeleton: accounts/plans only, never content."""
+    if user.role != UserRole.SUPER_ADMIN.value:
+        raise ForbiddenError("Super admin access required.", code=ErrorCode.FORBIDDEN)
+    return user
