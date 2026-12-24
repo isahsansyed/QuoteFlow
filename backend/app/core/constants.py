@@ -84,3 +84,13 @@ ACCESS_TOKEN_TTL_MINUTES = 15
 REFRESH_TOKEN_TTL_DAYS = 30
 PASSWORD_MIN_LENGTH = 10
 PASSWORD_MAX_LENGTH = 128
+DISPLAY_NAME_MAX_LENGTH = 120
+
+# Refresh-cookie transport (slice 3): httpOnly + Secure + SameSite,
+# scoped to the auth routes so it rides no other request. The custom
+# header requirement on cookie refresh/logout is the CSRF belt to
+# SameSite's braces — cross-site forms cannot set custom headers.
+REFRESH_COOKIE_NAME = "quoteflow_refresh"
+REFRESH_COOKIE_PATH = "/api/v1/auth"
+CLIENT_HEADER = "x-quoteflow-client"
+CLIENT_HEADER_VALUE = "web"

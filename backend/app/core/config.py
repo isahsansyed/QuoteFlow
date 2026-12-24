@@ -58,6 +58,10 @@ class Settings(BaseSettings):
     # demo and existing /api routes never need them.
     database_url: SecretStr | None = Field(default=None, alias="DATABASE_URL")
     jwt_secret: SecretStr | None = Field(default=None, alias="JWT_SECRET")
+    # Slice 3: the one fixed super-admin email (operator-set in host
+    # env, never in chat/git). That account is promoted on
+    # register/login; unset means no bootstrap promotion.
+    super_admin_email: str | None = Field(default=None, alias="SUPER_ADMIN_EMAIL")
     n8n_timeout_seconds: str | None = Field(default=None, alias="N8N_TIMEOUT_SECONDS")
 
     @property

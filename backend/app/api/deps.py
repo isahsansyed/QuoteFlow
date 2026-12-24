@@ -140,7 +140,9 @@ def get_auth_service(
             "Accounts are not configured on this deployment.",
             code=ErrorCode.AUTH_NOT_CONFIGURED,
         )
-    return AuthService(settings.jwt_secret.get_secret_value())
+    return AuthService(
+        settings.jwt_secret.get_secret_value(), settings.super_admin_email
+    )
 
 
 @contextmanager

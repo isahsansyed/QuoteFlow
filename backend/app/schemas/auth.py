@@ -4,18 +4,32 @@ import re
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.core.constants import PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH
+from app.core.constants import (
+    DISPLAY_NAME_MAX_LENGTH,
+    PASSWORD_MAX_LENGTH,
+    PASSWORD_MIN_LENGTH,
+)
 
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 class RegisterRequest(BaseModel):
-    """New account: email plus a password of at least 10 characters."""
+    """New account: name, email, password of at least 10 characters.
 
+    No role/plan fields exist here on purpose — nobody self-promotes;
+    the fixed super-admin email is promoted server-side (slice 3).
+    """
+
+    display_name: str = Field(default="", max_length=DISPLAY_NAME_MAX_LENGTH)
     email: str = Field(max_length=320)
     password: str = Field(
         min_length=PASSWORD_MIN_LENGTH, max_length=PASSWORD_MAX_LENGTH
     )
+
+    @field_validator("display_name")
+    @classmethod
+    def _trim_name(cls, value: str) -> str:
+        return value.strip()
 
     @field_validator("email")
     @classmethod
@@ -33,6 +47,9 @@ class LoginRequest(BaseModel):
 
 
 class RefreshRequest(BaseModel):
-    """The opaque refresh token issued at login/last refresh."""
+    """Optional body refresh token for non-browser clients.
 
-    refresh_token: str = Field(min_length=1, max_length=512)
+    The web UI never sends this: its token rides the httpOnly cookie.
+    """
+
+    refresh_token: str | None = Field(default=None, max_length=512)

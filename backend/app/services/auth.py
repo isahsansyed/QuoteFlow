@@ -32,6 +32,7 @@ from app.db.models import (
     UserRole,
 )
 from app.repositories.seed import SEED_SERVICES
+from app.services.audit import record_audit_row
 
 _hasher = PasswordHasher()
 # Verified against when the email is unknown, so timing stays flat.
@@ -47,6 +48,14 @@ class TokenPair:
     access_token: str
     refresh_token: str
     expires_in: int
+
+
+@dataclass(frozen=True)
+class LoginResult:
+    """The authenticated user plus their fresh token pair."""
+
+    user: User
+    pair: TokenPair
 
 
 def normalize_email(email: str) -> str:
@@ -66,12 +75,21 @@ def _aware(moment: datetime) -> datetime:
 class AuthService:
     """Register/login/refresh/logout against the users table."""
 
-    def __init__(self, jwt_secret: str) -> None:
-        """Hold the signing secret; never logged or returned."""
+    def __init__(self, jwt_secret: str, super_admin_email: str | None = None) -> None:
+        """Hold the signing secret; never logged or returned.
+
+        ``super_admin_email`` is the one fixed bootstrap admin
+        (SUPER_ADMIN_EMAIL env, slice 3); unset disables promotion.
+        """
         self._secret = jwt_secret
+        self._super_admin_email = (
+            normalize_email(super_admin_email) if super_admin_email else None
+        )
 
     # -- account creation -------------------------------------------------
-    def register(self, session: Session, email: str, password: str) -> User:
+    def register(
+        self, session: Session, email: str, password: str, display_name: str = ""
+    ) -> User:
         """Create a free user account; duplicate email is a 409.
 
         Soft-deleted emails stay taken until an admin restore/purge
@@ -86,6 +104,7 @@ class AuthService:
             )
         user = User(
             email=normalized,
+            display_name=display_name.strip(),
             password_hash=_hasher.hash(password),
             role=UserRole.USER.value,
             plan=Plan.FREE.value,
@@ -93,7 +112,33 @@ class AuthService:
         session.add(user)
         session.flush()
         self._seed_workspace(session, user)
+        self._bootstrap_super_admin(session, user)
         return user
+
+    def _bootstrap_super_admin(self, session: Session, user: User) -> None:
+        """Promote the one fixed SUPER_ADMIN_EMAIL account (slice 3).
+
+        Runs on register and on login (for an account created before
+        the env was set). Nobody else can self-promote: the register
+        payload carries no role, and this checks the operator-set
+        env value only. Promotion is audited under the account.
+        """
+        if (
+            self._super_admin_email is None
+            or user.email != self._super_admin_email
+            or user.role == UserRole.SUPER_ADMIN.value
+        ):
+            return
+        user.role = UserRole.SUPER_ADMIN.value
+        session.flush()
+        record_audit_row(
+            session,
+            user.id,
+            "auth.super_admin_bootstrapped",
+            "user",
+            user.id,
+            "Super admin role granted via SUPER_ADMIN_EMAIL bootstrap.",
+        )
 
     @staticmethod
     def _seed_workspace(session: Session, user: User) -> None:
@@ -136,8 +181,20 @@ class AuthService:
         return user
 
     # -- login / tokens ----------------------------------------------------
-    def login(self, session: Session, email: str, password: str) -> TokenPair:
-        """Verify credentials; every failure is the same generic 401."""
+    def login(
+        self,
+        session: Session,
+        email: str,
+        password: str,
+        *,
+        require_super_admin: bool = False,
+    ) -> LoginResult:
+        """Verify credentials; every failure is the same generic 401.
+
+        ``require_super_admin`` backs /admin/login: a normal user with
+        correct credentials gets the identical generic error, so the
+        admin entry point enumerates neither accounts nor roles.
+        """
         user = session.scalar(select(User).where(User.email == normalize_email(email)))
         password_ok = self._verify(password, user)
         if (
@@ -147,9 +204,13 @@ class AuthService:
             or user.deleted_at is not None
         ):
             raise AuthRequired(_GENERIC_LOGIN_ERROR, code=ErrorCode.INVALID_CREDENTIALS)
-        return self._issue(session, user, family_id=str(uuid.uuid4()))
+        self._bootstrap_super_admin(session, user)
+        if require_super_admin and user.role != UserRole.SUPER_ADMIN.value:
+            raise AuthRequired(_GENERIC_LOGIN_ERROR, code=ErrorCode.INVALID_CREDENTIALS)
+        pair = self._issue(session, user, family_id=str(uuid.uuid4()))
+        return LoginResult(user=user, pair=pair)
 
-    def refresh(self, session: Session, raw_token: str) -> TokenPair:
+    def refresh(self, session: Session, raw_token: str) -> LoginResult:
         """Rotate a refresh token; reuse revokes the whole family."""
         row = session.scalar(
             select(RefreshToken).where(
@@ -186,7 +247,7 @@ class AuthService:
                 RefreshToken.token_hash == _hash_token(pair.refresh_token)
             )
         )
-        return pair
+        return LoginResult(user=user, pair=pair)
 
     def logout(self, session: Session, raw_token: str) -> None:
         """Revoke the presented refresh token; unknown tokens are fine."""

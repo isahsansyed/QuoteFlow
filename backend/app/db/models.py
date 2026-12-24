@@ -16,11 +16,14 @@ from sqlalchemy import (
     Boolean,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
+    Index,
     Integer,
     Numeric,
     String,
     Text,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -56,6 +59,7 @@ class User(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
     email: Mapped[str] = mapped_column(String(320), unique=True, index=True)
+    display_name: Mapped[str] = mapped_column(String(120), default="")
     password_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(20), default=UserRole.USER.value)
     plan: Mapped[str] = mapped_column(String(20), default=Plan.FREE.value)
@@ -86,7 +90,9 @@ class RefreshToken(Base):
     revoked_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
-    replaced_by_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    replaced_by_id: Mapped[str | None] = mapped_column(
+        ForeignKey("refresh_tokens.id", ondelete="SET NULL"), nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
     user: Mapped[User] = relationship(back_populates="refresh_tokens")
@@ -138,7 +144,19 @@ class ClientRow(_Owned, Base):
     """Client/lead row (domain: Client)."""
 
     __tablename__ = "clients"
-    __table_args__ = (UniqueConstraint("owner_id", "client_id"),)
+    __table_args__ = (
+        UniqueConstraint("owner_id", "client_id"),
+        # One active client per email per owner (empty email exempt);
+        # soft-deleted rows free the address again.
+        Index(
+            "uq_clients_owner_email_active",
+            "owner_id",
+            "email",
+            unique=True,
+            sqlite_where=text("deleted_at IS NULL AND email <> ''"),
+            postgresql_where=text("deleted_at IS NULL AND email <> ''"),
+        ),
+    )
 
     client_id: Mapped[str] = mapped_column(String(32))
     full_name: Mapped[str] = mapped_column(String(255))
@@ -156,7 +174,19 @@ class QuoteRow(_Owned, Base):
     """Quote row (domain: Quote); market_notes kept as text/JSON-safe."""
 
     __tablename__ = "quotes"
-    __table_args__ = (UniqueConstraint("owner_id", "quote_id"),)
+    __table_args__ = (
+        UniqueConstraint("owner_id", "quote_id"),
+        # Composite FKs: a quote can never reference another owner's
+        # client/service, even if application code errs (slice 3
+        # normalization review).
+        ForeignKeyConstraint(
+            ["owner_id", "client_id"], ["clients.owner_id", "clients.client_id"]
+        ),
+        ForeignKeyConstraint(
+            ["owner_id", "service_id"], ["services.owner_id", "services.service_id"]
+        ),
+        Index("ix_quotes_owner_status", "owner_id", "status"),
+    )
 
     quote_id: Mapped[str] = mapped_column(String(32))
     created_at: Mapped[str] = mapped_column(String(40))
@@ -182,7 +212,16 @@ class BookingRow(_Owned, Base):
     """Booking row (domain: Booking)."""
 
     __tablename__ = "bookings"
-    __table_args__ = (UniqueConstraint("owner_id", "booking_id"),)
+    __table_args__ = (
+        UniqueConstraint("owner_id", "booking_id"),
+        ForeignKeyConstraint(
+            ["owner_id", "quote_id"], ["quotes.owner_id", "quotes.quote_id"]
+        ),
+        ForeignKeyConstraint(
+            ["owner_id", "client_id"], ["clients.owner_id", "clients.client_id"]
+        ),
+        Index("ix_bookings_owner_start", "owner_id", "start_iso"),
+    )
 
     booking_id: Mapped[str] = mapped_column(String(32))
     quote_id: Mapped[str] = mapped_column(String(32), index=True)

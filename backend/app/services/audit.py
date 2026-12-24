@@ -198,3 +198,35 @@ class DbAuditLog(AuditLog):
                 }
                 for r in rows
             ]
+
+
+def record_audit_row(
+    session: Any,
+    owner_id: str,
+    action: str,
+    resource_type: str,
+    resource_id: str,
+    summary: str,
+) -> None:
+    """Persist one audit entry inside the caller's transaction.
+
+    Used by auth bootstrap and super-admin actions (slice 3), where
+    the entry must commit or roll back with the action itself —
+    unlike DbAuditLog, which opens its own session.
+    """
+    from app.db.models import AuditLogRow
+
+    session.add(
+        AuditLogRow(
+            owner_id=owner_id,
+            entry_id=f"AUD-{secrets.token_hex(4).upper()}",
+            timestamp=now_iso(),
+            action=action,
+            resource_type=resource_type,
+            resource_id=resource_id,
+            status=AuditStatus.SUCCESS.value,
+            mode=DataMode.LIVE.value,
+            summary=summary,
+        )
+    )
+    session.flush()
