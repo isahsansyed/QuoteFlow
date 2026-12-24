@@ -963,9 +963,9 @@
         "client": {
           "client_id": "CLI-006",
           "full_name": "Test Person",
-          "company": "",
+          "company": "Acme",
           "email": "Test@Acme.example",
-          "phone": "",
+          "phone": "+1 555",
           "timezone": "Asia/Karachi",
           "preferred_currency": "USD",
           "status": "Active",
@@ -1042,13 +1042,13 @@
         "client": {
           "client_id": "CLI-006",
           "full_name": "Test Person",
-          "company": "",
+          "company": "Acme",
           "email": "Test@Acme.example",
-          "phone": "",
+          "phone": "+1 555",
           "timezone": "Asia/Karachi",
           "preferred_currency": "USD",
-          "status": "Lead",
-          "notes": "",
+          "status": "Active",
+          "notes": "updated",
           "created_at": "<timestamp>"
         },
         "sheets_sync": {
@@ -1075,13 +1075,13 @@
         "client": {
           "client_id": "CLI-006",
           "full_name": "Test Person",
-          "company": "",
+          "company": "Acme",
           "email": "Test@Acme.example",
-          "phone": "",
+          "phone": "+1 555",
           "timezone": "Asia/Karachi",
           "preferred_currency": "USD",
-          "status": "Lead",
-          "notes": "",
+          "status": "Active",
+          "notes": "updated",
           "created_at": "<timestamp>"
         },
         "sheets_sync": {

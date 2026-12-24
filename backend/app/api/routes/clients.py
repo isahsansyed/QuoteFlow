@@ -117,9 +117,7 @@ def update_client(
     service = _service(store, audit)
     service.find(owner_id, client_id)  # Node 404 before validation
     parsed = parse_update_client(payload)
-    changes = {
-        key: value for key, value in parsed.model_dump().items() if value is not None
-    }
+    changes = parsed.model_dump(exclude_unset=True)
     client, sync = service.update_client(
         owner_id,
         client_id,

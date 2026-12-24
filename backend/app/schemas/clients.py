@@ -9,7 +9,14 @@ exact Zod messages (custom ones verbatim, defaults reproduced).
 import re
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationError
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    ValidationError,
+    model_validator,
+)
 
 from app.core.exceptions import ValidationFailed
 from app.domain.models import Client, ClientStatus
@@ -51,24 +58,37 @@ class CreateClientRequest(BaseModel):
 
 
 class UpdateClientRequest(BaseModel):
-    """PATCH /clients/{id} body — Node createClientSchema.partial().
+    """PATCH /clients/{id} body — only sent fields change.
 
-    Parity note: Zod .partial() keeps field defaults, so a PATCH that
-    omits company/phone/preferred_currency/status/notes resets them to
-    defaults. The frontend sends the full form, hiding this; Phase 1
-    replicates Node exactly and flags it as a post-parity fix.
+    Post-parity fix #1 (2026-12-23): Node's Zod .partial() kept field
+    defaults, so an empty PATCH reset company/phone/currency/status/
+    notes (Active flipped to Lead). Now every field is optional with
+    no default; the route applies ``model_dump(exclude_unset=True)``.
+    Explicit null is still rejected, as Node rejected it.
     """
 
     model_config = ConfigDict(strict=True, extra="ignore")
 
     full_name: Annotated[Trimmed, Field(min_length=2, max_length=120)] | None = None
-    company: Annotated[Trimmed, Field(max_length=120)] = ""
+    company: Annotated[Trimmed, Field(max_length=120)] | None = None
     email: Annotated[Email, Field(max_length=160)] | None = None
-    phone: Annotated[Trimmed, Field(max_length=40)] = ""
+    phone: Annotated[Trimmed, Field(max_length=40)] | None = None
     timezone: Annotated[Trimmed, Field(min_length=2, max_length=64)] | None = None
-    preferred_currency: Annotated[Trimmed, Field(min_length=3, max_length=8)] = "USD"
-    status: Literal["Active", "Lead"] = "Lead"
-    notes: Annotated[Trimmed, Field(max_length=2000)] = ""
+    preferred_currency: Annotated[Trimmed, Field(min_length=3, max_length=8)] | None = (
+        None
+    )
+    status: Literal["Active", "Lead"] | None = None
+    notes: Annotated[Trimmed, Field(max_length=2000)] | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _reject_nulls(cls, data: Any) -> Any:
+        """Node partial schema: absent is fine, explicit null is not."""
+        if isinstance(data, dict):
+            for field in cls.model_fields:
+                if field in data and data[field] is None:
+                    raise ValueError(f"null_field:{field}")
+        return data
 
 
 _CUSTOM_MESSAGES = {
@@ -105,6 +125,9 @@ def _node_message(error: Any, payload: dict[str, Any]) -> str:
     """One Pydantic error -> the message Node's Zod would produce."""
     field = str(error["loc"][0]) if error["loc"] else ""
     kind = str(error["type"])
+    ctx_error = str((error.get("ctx") or {}).get("error", ""))
+    if "null_field:" in ctx_error:
+        return "Invalid input: expected string, received null"
     if (field, kind) in _CUSTOM_MESSAGES:
         return _CUSTOM_MESSAGES[(field, kind)]
     if kind == "missing":

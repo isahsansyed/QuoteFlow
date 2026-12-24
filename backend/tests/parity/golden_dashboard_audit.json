@@ -2214,7 +2214,7 @@
             "id": "act-qc-QT-2026-007",
             "type": "quote_created",
             "title": "Quote QT-2026-007 created",
-            "detail": "Audit Probe () \u00b7 $1,320.00",
+            "detail": "Audit Probe (Probe Co) \u00b7 $1,320.00",
             "timestamp": "2026-12-23T08:00:46.103Z",
             "resource_id": "QT-2026-007",
             "route": "/quotes"
@@ -2223,7 +2223,7 @@
             "id": "act-client-CLI-006",
             "type": "client_added",
             "title": "Client added: Audit Probe",
-            "detail": "Active",
+            "detail": "Probe Co \u00b7 Active",
             "timestamp": "2026-12-23T08:00:46.089Z",
             "resource_id": "CLI-006",
             "route": "/clients"
