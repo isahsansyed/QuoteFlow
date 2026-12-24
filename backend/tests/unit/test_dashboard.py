@@ -114,26 +114,35 @@ def _service(
     )
 
 
-def test_analytics_buckets_by_creation_month_not_sent_month() -> None:
-    """Sent/approved in Dec still bucket under Nov creation (Node)."""
+def test_analytics_buckets_each_event_in_its_own_month() -> None:
+    """#16: created Nov; sent/approved/revenue Dec, not Nov."""
     result = _service([_quote()]).analytics(OWNER)
     assert result["monthly_performance"] == [
         {
             "month": "Nov 2026",
             "created": 1,
+            "sent": 0,
+            "approved": 0,
+            "revenue_usd": 0,
+        },
+        {
+            "month": "Dec 2026",
+            "created": 0,
             "sent": 1,
             "approved": 1,
             "revenue_usd": 1234.5,
-        }
+        },
     ]
     assert result["total_approved_revenue_usd"] == 1234.5
 
 
-def test_analytics_unparseable_created_at_nan_bucket() -> None:
-    """Node: NaN-NaN sort key, em-dash label, still counted."""
+def test_analytics_unparseable_created_at_no_nan_bucket() -> None:
+    """#16: no NaN-NaN bucket; sent/approved months still count."""
     result = _service([_quote(created_at="not-a-date")]).analytics(OWNER)
-    assert result["monthly_performance"][0]["month"] == "—"
-    assert result["monthly_performance"][0]["created"] == 1
+    months = [m["month"] for m in result["monthly_performance"]]
+    assert months == ["Dec 2026"]
+    assert result["monthly_performance"][0]["created"] == 0
+    assert result["monthly_performance"][0]["approved"] == 1
 
 
 def test_summary_upcoming_excludes_cancelled_and_past() -> None:
@@ -151,11 +160,11 @@ def test_summary_upcoming_excludes_cancelled_and_past() -> None:
 
 
 def test_activity_derivation_labels_and_money() -> None:
-    """Empty company shows () in quote label, bare status for client."""
+    """Empty company: bare name, no (); bare status for client."""
     events = _service([_quote()], [_booking()]).activity(OWNER)
     by_id = {e["id"]: e for e in events}
     assert by_id["act-client-CLI-001"]["detail"] == "Active"
-    assert by_id["act-qc-QT-2026-001"]["detail"] == ("Probe Person () · $1,234.50")
+    assert by_id["act-qc-QT-2026-001"]["detail"] == ("Probe Person · $1,234.50")
     assert by_id["act-qs-QT-2026-001"]["detail"] == ("Delivered to probe@example.com")
     assert by_id["act-bk-BK-2026-001"]["title"] == "Kickoff Call (Confirmed)"
     stamps = [e["timestamp"] for e in events]

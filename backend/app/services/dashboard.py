@@ -4,10 +4,11 @@ Node computes all three per request from the request's dataset
 (seed for demo visitors, live workspace for a live request) and
 activity is derived from records, never stored — so this service
 derives too and ignores the stored ActivityRepository events.
-Quirks replicated for parity (post-parity list): analytics buckets
-sent/approved/revenue by the quote's creation month, not the
-sent/approved month; an unparseable created_at buckets under a
-"NaN-NaN" key labelled "—"; activity dedupes on
+Post-parity #16 fixed: analytics buckets created by created_at,
+sent by sent_at and approved/revenue by approved_at (falling back
+to created_at for legacy rows missing those stamps); a quote whose
+relevant timestamp does not parse is left out of that monthly count
+instead of a "NaN-NaN" bucket. Activity dedupes on
 type|resource|timestamp and title|detail|timestamp, newest first,
 limit 12, dropping events whose timestamp does not parse.
 """
@@ -93,35 +94,42 @@ class DashboardService:
         }
 
     def analytics(self, owner_id: OwnerId) -> dict[str, Any]:
-        """Monthly buckets by quote creation month (Node parity)."""
+        """Monthly buckets; each event in its own month (#16)."""
         quotes = self._quotes.list(owner_id)
         buckets: dict[str, dict[str, Any]] = {}
-        for quote in quotes:
-            created_ms = parse_instant_ms(quote.created_at)
-            if created_ms is None:
-                sort_key, label = "NaN-NaN", "—"
-            else:
-                moment = datetime.fromtimestamp(created_ms / 1000, tz=UTC)
-                sort_key = f"{moment.year}-{moment.month:02d}"
-                label = f"{_MONTHS[moment.month - 1]} {moment.year}"
-            bucket = buckets.setdefault(
-                sort_key,
+
+        def bucket_for(stamp: str | None) -> dict[str, Any] | None:
+            ms = parse_instant_ms(stamp) if stamp else None
+            if ms is None:
+                return None
+            moment = datetime.fromtimestamp(ms / 1000, tz=UTC)
+            key = f"{moment.year}-{moment.month:02d}"
+            return buckets.setdefault(
+                key,
                 {
-                    "month": label,
+                    "month": f"{_MONTHS[moment.month - 1]} {moment.year}",
                     "created": 0,
                     "sent": 0,
                     "approved": 0,
                     "revenue": Decimal(0),
                 },
             )
-            bucket["created"] += 1
+
+        for quote in quotes:
+            created = bucket_for(quote.created_at)
+            if created is not None:
+                created["created"] += 1
             if quote.status in (QuoteStatus.SENT, QuoteStatus.APPROVED):
-                bucket["sent"] += 1
+                sent = bucket_for(quote.sent_at or quote.created_at)
+                if sent is not None:
+                    sent["sent"] += 1
             if quote.status == QuoteStatus.APPROVED:
-                bucket["approved"] += 1
-                bucket["revenue"] = Decimal(
-                    str(_cents(bucket["revenue"] + quote.total_usd))
-                )
+                approved = bucket_for(quote.approved_at or quote.created_at)
+                if approved is not None:
+                    approved["approved"] += 1
+                    approved["revenue"] = Decimal(
+                        str(_cents(approved["revenue"] + quote.total_usd))
+                    )
         monthly = [
             {
                 "month": buckets[key]["month"],
@@ -176,11 +184,12 @@ class DashboardService:
             )
         for quote in self._quotes.list(owner_id):
             quote_client = by_id.get(quote.client_id)
-            label = (
-                f"{quote_client.full_name} ({quote_client.company})"
-                if quote_client
-                else quote.client_id
-            )
+            if quote_client and quote_client.company:
+                label = f"{quote_client.full_name} ({quote_client.company})"
+            elif quote_client:
+                label = quote_client.full_name
+            else:
+                label = quote.client_id
             events.append(
                 {
                     "id": f"act-qc-{quote.quote_id}",
