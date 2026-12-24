@@ -383,7 +383,7 @@
    "status": 503,
    "body": {
     "ok": false,
-    "error": "Live Tavily market research via n8n failed: n8n is not configured. Set N8N_WEBHOOK_URL in your server environment variables.. QuoteFlow will not fabricate market rates or sources."
+    "error": "Live Tavily market research via n8n failed: n8n is not configured. Set N8N_WEBHOOK_URL in your server environment variables. QuoteFlow will not fabricate market rates or sources."
    },
    "auth": "key"
   },
@@ -399,7 +399,7 @@
    "status": 503,
    "body": {
     "ok": false,
-    "error": "Live Tavily market research via n8n failed: n8n is not configured. Set N8N_WEBHOOK_URL in your server environment variables.. QuoteFlow will not fabricate market rates or sources."
+    "error": "Live Tavily market research via n8n failed: n8n is not configured. Set N8N_WEBHOOK_URL in your server environment variables. QuoteFlow will not fabricate market rates or sources."
    },
    "auth": "key"
   },
@@ -417,7 +417,7 @@
    "status": 503,
    "body": {
     "ok": false,
-    "error": "Live Tavily market research via n8n failed: n8n is not configured. Set N8N_WEBHOOK_URL in your server environment variables.. QuoteFlow will not fabricate market rates or sources."
+    "error": "Live Tavily market research via n8n failed: n8n is not configured. Set N8N_WEBHOOK_URL in your server environment variables. QuoteFlow will not fabricate market rates or sources."
    },
    "auth": "key"
   },
@@ -435,7 +435,7 @@
    "status": 503,
    "body": {
     "ok": false,
-    "error": "Live Tavily market research via n8n failed: n8n is not configured. Set N8N_WEBHOOK_URL in your server environment variables.. QuoteFlow will not fabricate market rates or sources."
+    "error": "Live Tavily market research via n8n failed: n8n is not configured. Set N8N_WEBHOOK_URL in your server environment variables. QuoteFlow will not fabricate market rates or sources."
    },
    "auth": "key"
   },
@@ -614,7 +614,7 @@
    "status": 502,
    "body": {
     "ok": false,
-    "error": "Live Tavily market research via n8n failed: Network error reaching n8n webhook. Verify the workflow URL is reachable and active.. QuoteFlow will not fabricate market rates or sources."
+    "error": "Live Tavily market research via n8n failed: Network error reaching n8n webhook. Verify the workflow URL is reachable and active. QuoteFlow will not fabricate market rates or sources."
    },
    "auth": "key"
   },
@@ -747,7 +747,7 @@
    "status": 502,
    "body": {
     "ok": false,
-    "error": "Live Tavily market research via n8n failed: Configured N8N_WEBHOOK_URL is not a valid URL.. QuoteFlow will not fabricate market rates or sources."
+    "error": "Live Tavily market research via n8n failed: Configured N8N_WEBHOOK_URL is not a valid URL. QuoteFlow will not fabricate market rates or sources."
    },
    "auth": "key"
   },

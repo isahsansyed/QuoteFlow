@@ -139,9 +139,9 @@ def test_human_lines_strip_markers_bullets_and_short_lines() -> None:
         "MARKET_RANGE_USD: 2000-4500\n"
         "RESULT: SUCCESS\n"
     )
-    # Leading year eaten by Node's bullet regex — parity, flagged.
+    # Leading year survives; only real list markers strip (fix #22).
     assert human_lines(reply) == [
-        "market rates rose for MVP builds this year.",
+        "2026 market rates rose for MVP builds this year.",
         "Numbered finding about agency pricing today.",
     ]
 
@@ -166,7 +166,7 @@ def test_parse_reply_full_shape_and_conflicting_sources() -> None:
     ]
     assert result["market_rate_range"] == "$2,000 - $4,500"
     assert result["suggested_market_adj_usd"] == 250
-    assert result["summary"] == result["findings"][0]
+    assert result["summary"] not in result["findings"]
     assert result["sources"] == [
         {"title": "Upwork guide", "url": "https://example.com/upwork"},
         {"title": "rates.example.org", "url": "https://rates.example.org/mvp"},
@@ -222,3 +222,13 @@ def test_run_unconfigured_maps_503() -> None:
     with pytest.raises(N8nAgentError) as caught:
         asyncio.run(service.run(Settings(DEMO_MODE="false"), SERVICE, None, None))
     assert caught.value.http_status == 503
+
+
+def test_run_markerless_reply_fails_honestly() -> None:
+    def handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"reply": "Rates look fine, trust me."})
+
+    with pytest.raises(N8nAgentError) as caught:
+        asyncio.run(_service(handler).run(_settings(), SERVICE, None, None))
+    assert caught.value.http_status == 502
+    assert "incomplete" in str(caught.value)

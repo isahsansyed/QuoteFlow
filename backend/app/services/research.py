@@ -4,10 +4,12 @@ The prompt goes to the n8n agent (Tavily behind it) and the reply
 is free text: range/adjustment come only from the explicit
 MARKET_RANGE_USD / SUGGESTED_ADJUSTMENT_USD markers (or the exact
 "Suggested Adjustment" phrase), never guessed from unrelated
-dollar figures. There is no conflict weighting across sources —
+dollar figures. There is no conflict weighting across sources yet
+(structured per-source values are an integrations-phase item) —
 the agent's single suggested adjustment is returned as a
-suggestion for a human to apply, never auto-applied. Failure is
-honest: no range, adjustment, or source is ever fabricated.
+suggestion for a human to apply, never auto-applied. A reply
+missing markers or sources fails honestly (502) instead of
+answering ok with invented-looking defaults (fix #22).
 """
 
 import math
@@ -20,7 +22,7 @@ from urllib.parse import urlparse
 from app.core.clock import now_iso, now_ms
 from app.core.config import Settings
 from app.domain.models import RateCardService, json_number
-from app.services.integrations import IntegrationsService
+from app.services.integrations import IntegrationsService, N8nAgentError
 
 RESEARCH_TIMEOUT_S = 45.0
 DEFAULT_REGION = "US / Global remote market"
@@ -50,7 +52,7 @@ _RANGE_MARKER = re.compile(
     re.IGNORECASE,
 )
 _CONTROL = re.compile(r"[\r\n\t\x00-\x1f\x7f]+")
-_BULLET_PREFIX = re.compile(r"^[-*•\d.]+\s*")
+_BULLET_PREFIX = re.compile(r"^(?:[-*•]\s+|\d+[.)]\s+)")
 
 
 def sanitize_prompt_field(value: str, max_len: int = 300) -> str:
@@ -138,10 +140,9 @@ def parse_market_range(reply: str) -> str:
 
 
 def human_lines(reply: str) -> list[str]:
-    """Node summary/findings lines: markers out, bullets stripped.
+    """Summary/findings lines: markers out, list bullets stripped.
 
-    The bullet regex also eats leading digits/dots, so a line
-    starting "2026 market…" loses the year — Node parity, flagged.
+    Only real list markers strip, so "2026 market…" keeps its year.
     """
     lines = []
     for raw in reply.splitlines():
@@ -198,7 +199,7 @@ def parse_research_reply(
         "base_rate_usd": json_number(service.base_rate_usd),
         "market_rate_range": parse_market_range(reply),
         "summary": lines[0] if lines else DEFAULT_SUMMARY,
-        "findings": lines[:5],
+        "findings": lines[1:6],
         "sources": extract_urls(reply),
         "suggested_market_adj_usd": parse_suggested_adjustment(reply),
         "researched_at": researched_at,
@@ -239,4 +240,22 @@ class ResearchService:
             build_prompt(service, region_context, notes),
             RESEARCH_TIMEOUT_S,
         )
-        return parse_research_reply(service, reply, self._clock())
+        result = parse_research_reply(service, reply, self._clock())
+        missing = []
+        if result["market_rate_range"] == NO_RANGE:
+            missing.append("MARKET_RANGE_USD marker")
+        has_adjustment = any(
+            _ADJUSTMENT_MARKER.match(strip_markdown_emphasis(line))
+            for line in reply.splitlines()
+        ) or _ADJUSTMENT_PHRASE.search(strip_markdown_emphasis(reply))
+        if not has_adjustment:
+            missing.append("SUGGESTED_ADJUSTMENT_USD marker")
+        if not result["sources"]:
+            missing.append("source URLs")
+        if missing:
+            raise N8nAgentError(
+                "Market research reply was incomplete (missing "
+                + ", ".join(missing) + ")",
+                502,
+            )
+        return result

@@ -14,7 +14,7 @@ from fastapi.responses import JSONResponse
 from app.api.deps import body_or_empty, get_audit, get_integrations, get_store
 from app.core.config import Settings, get_settings
 from app.core.constants import DataMode
-from app.core.exceptions import NotFoundError
+from app.core.exceptions import NotFoundError, ValidationFailed
 from app.core.security import require_live_access
 from app.domain.models import OwnerId
 from app.repositories.file_store import FileStore
@@ -50,6 +50,12 @@ async def market_rate(
         raise NotFoundError(
             f'Service "{parsed.service_id}" not found.', include_code=False
         )
+    if not service.active:
+        raise ValidationFailed(
+            f'Service "{service.service_id}" is inactive and cannot be researched.',
+            status_code=422,
+            include_code=False,
+        )
     try:
         result = await ResearchService(integrations).run(
             settings, service, parsed.region_context, parsed.notes
@@ -68,7 +74,7 @@ async def market_rate(
             content={
                 "ok": False,
                 "error": (
-                    f"Live Tavily market research via n8n failed: {err}. "
+                    f"Live Tavily market research via n8n failed: {str(err).rstrip('.')}. "
                     "QuoteFlow will not fabricate market rates or sources."
                 ),
             },
