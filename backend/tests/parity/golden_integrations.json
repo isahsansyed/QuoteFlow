@@ -14,11 +14,14 @@
         "request_mode": "demo",
         "configured": false,
         "status": "Demo Mode",
-        "spreadsheet_id_masked": "",
-        "credential_source": "none",
-        "cache_ttl_seconds": 0,
+        "spreadsheet_id_masked": "Not configured",
         "last_synced_at": null,
+        "last_checked_at": null,
+        "latency_ms": null,
         "last_error": null,
+        "cache_ttl_ms": 0,
+        "tab_headers": {},
+        "credential_source": "none",
         "row_counts": {
           "services": 6,
           "clients": 5,
@@ -41,11 +44,14 @@
         "request_mode": "demo",
         "configured": false,
         "status": "Demo Mode",
-        "spreadsheet_id_masked": "",
-        "credential_source": "none",
-        "cache_ttl_seconds": 0,
+        "spreadsheet_id_masked": "Not configured",
         "last_synced_at": null,
+        "last_checked_at": null,
+        "latency_ms": null,
         "last_error": null,
+        "cache_ttl_ms": 0,
+        "tab_headers": {},
+        "credential_source": "none",
         "row_counts": {
           "services": 6,
           "clients": 5,
@@ -304,11 +310,14 @@
         "request_mode": "demo",
         "configured": false,
         "status": "Demo Mode",
-        "spreadsheet_id_masked": "",
-        "credential_source": "none",
-        "cache_ttl_seconds": 0,
+        "spreadsheet_id_masked": "Not configured",
         "last_synced_at": null,
+        "last_checked_at": null,
+        "latency_ms": null,
         "last_error": null,
+        "cache_ttl_ms": 0,
+        "tab_headers": {},
+        "credential_source": "none",
         "row_counts": {
           "services": 6,
           "clients": 5,
@@ -450,11 +459,14 @@
         "request_mode": "demo",
         "configured": false,
         "status": "Demo Mode",
-        "spreadsheet_id_masked": "",
-        "credential_source": "none",
-        "cache_ttl_seconds": 0,
+        "spreadsheet_id_masked": "Not configured",
         "last_synced_at": null,
+        "last_checked_at": null,
+        "latency_ms": null,
         "last_error": null,
+        "cache_ttl_ms": 0,
+        "tab_headers": {},
+        "credential_source": "none",
         "row_counts": {
           "services": 6,
           "clients": 5,
@@ -477,11 +489,14 @@
         "request_mode": "demo",
         "configured": false,
         "status": "Demo Mode",
-        "spreadsheet_id_masked": "",
-        "credential_source": "none",
-        "cache_ttl_seconds": 0,
+        "spreadsheet_id_masked": "Not configured",
         "last_synced_at": null,
+        "last_checked_at": null,
+        "latency_ms": null,
         "last_error": null,
+        "cache_ttl_ms": 0,
+        "tab_headers": {},
+        "credential_source": "none",
         "row_counts": {
           "services": 6,
           "clients": 5,
@@ -507,9 +522,17 @@
         "spreadsheet_id_masked": "Not configured",
         "last_synced_at": null,
         "last_checked_at": null,
+        "latency_ms": null,
+        "last_error": null,
         "cache_ttl_ms": 90000,
         "tab_headers": {},
-        "credential_source": "none"
+        "credential_source": "none",
+        "row_counts": {
+          "services": 6,
+          "clients": 5,
+          "quotes": 6,
+          "bookings": 3
+        }
       }
     },
     {
@@ -770,7 +793,7 @@
             "configured": false
           }
         ],
-        "checked_at": "<iso>"
+        "checked_at": null
       }
     },
     {
@@ -845,10 +868,18 @@
         "status": "Not configured",
         "spreadsheet_id_masked": "Not configured",
         "last_synced_at": null,
-        "last_checked_at": null,
+        "last_checked_at": "<iso>",
+        "latency_ms": null,
+        "last_error": null,
         "cache_ttl_ms": 90000,
         "tab_headers": {},
-        "credential_source": "none"
+        "credential_source": "none",
+        "row_counts": {
+          "services": 6,
+          "clients": 5,
+          "quotes": 6,
+          "bookings": 3
+        }
       }
     },
     {
@@ -869,7 +900,7 @@
             "name": "Google Sheets",
             "description": "Rate card, clients, quotes, and bookings records.",
             "status": "Not configured",
-            "last_checked_at": null,
+            "last_checked_at": "<iso>",
             "config_summary": "Set GOOGLE_SPREADSHEET_ID and the Google service account in server environment variables.",
             "supports_test": true,
             "configured": false
@@ -1064,7 +1095,7 @@
             "name": "Google Sheets",
             "description": "Rate card, clients, quotes, and bookings records.",
             "status": "Not configured",
-            "last_checked_at": null,
+            "last_checked_at": "<iso>",
             "config_summary": "Set GOOGLE_SPREADSHEET_ID and the Google service account in server environment variables.",
             "supports_test": true,
             "configured": false
@@ -1074,7 +1105,7 @@
             "name": "n8n",
             "description": "Workflow automation for quote, email, and calendar actions.",
             "status": "Not configured",
-            "last_checked_at": null,
+            "last_checked_at": "<iso>",
             "config_summary": "N8N_WEBHOOK_URL missing in server environment",
             "supports_test": true,
             "configured": false
@@ -1266,9 +1297,17 @@
         "spreadsheet_id_masked": "••••123456",
         "last_synced_at": null,
         "last_checked_at": null,
+        "latency_ms": null,
+        "last_error": null,
         "cache_ttl_ms": 90000,
         "tab_headers": {},
-        "credential_source": "GOOGLE_SERVICE_ACCOUNT_JSON"
+        "credential_source": "GOOGLE_SERVICE_ACCOUNT_JSON",
+        "row_counts": {
+          "services": 6,
+          "clients": 5,
+          "quotes": 6,
+          "bookings": 3
+        }
       }
     },
     {
@@ -1355,7 +1394,7 @@
             "configured": true
           }
         ],
-        "checked_at": "<iso>"
+        "checked_at": null
       }
     },
     {
@@ -1402,12 +1441,18 @@
         "status": "Connection error",
         "spreadsheet_id_masked": "••••123456",
         "last_synced_at": null,
-        "last_checked_at": null,
+        "last_checked_at": "<iso>",
         "latency_ms": "<ms>",
         "last_error": "Service account credentials are missing client_email or private_key.",
         "cache_ttl_ms": 90000,
         "tab_headers": {},
-        "credential_source": "GOOGLE_SERVICE_ACCOUNT_JSON"
+        "credential_source": "GOOGLE_SERVICE_ACCOUNT_JSON",
+        "row_counts": {
+          "services": 6,
+          "clients": 5,
+          "quotes": 6,
+          "bookings": 3
+        }
       }
     },
     {
@@ -1483,7 +1528,7 @@
             "name": "Google Sheets",
             "description": "Rate card, clients, quotes, and bookings records.",
             "status": "Connection error",
-            "last_checked_at": null,
+            "last_checked_at": "<iso>",
             "config_summary": "Spreadsheet ••••123456 via GOOGLE_SERVICE_ACCOUNT_JSON",
             "supports_test": true,
             "configured": true,
@@ -1495,7 +1540,7 @@
             "name": "n8n",
             "description": "Workflow automation for quote, email, and calendar actions.",
             "status": "Connection error",
-            "last_checked_at": null,
+            "last_checked_at": "<iso>",
             "config_summary": "Webhook host: https://127.0.0.1:9/webhook/••••••",
             "supports_test": true,
             "configured": true,
@@ -1518,7 +1563,7 @@
             "name": "Google Calendar",
             "description": "Kickoff call availability and event scheduling.",
             "status": "Connection error",
-            "last_checked_at": null,
+            "last_checked_at": "<iso>",
             "config_summary": "Calendar dum••••@example.com via Service Account",
             "supports_test": true,
             "configured": true,

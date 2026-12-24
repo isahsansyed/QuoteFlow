@@ -41,7 +41,7 @@ def _normalise(value: Any) -> Any:
             ):
                 assert ISO.match(item), f"{key} shape: {item}"
                 out[key] = "<iso>"
-            elif key == "latency_ms":
+            elif key == "latency_ms" and item is not None:
                 assert isinstance(item, int) and item >= 0
                 out[key] = "<ms>"
             elif key == "id" and isinstance(item, str) and item.startswith("AUD-"):

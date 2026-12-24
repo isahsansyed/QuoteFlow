@@ -211,11 +211,9 @@ export function normalizeIntegrations(raw: unknown): IntegrationState[] {
       name: def.name,
       description: def.description,
       status,
-      // A check time is only meaningful after a successful live check.
+      // Last probe attempt time, success or failure (#19).
       last_checked_at:
-        status === 'Connected' && typeof item.last_checked_at === 'string'
-          ? item.last_checked_at
-          : null,
+        typeof item.last_checked_at === 'string' ? item.last_checked_at : null,
       config_summary:
         typeof item.config_summary === 'string' && item.config_summary
           ? item.config_summary

@@ -68,7 +68,7 @@ def test_n8n_probe_http_error() -> None:
     assert "HTTP 500" in result.message
     items = {i["id"]: i for i in service.status_list(settings)}
     assert items["n8n_mcp_client"]["status"] == "Connection error"
-    assert items["n8n_mcp_client"]["last_checked_at"] is None
+    assert items["n8n_mcp_client"]["last_checked_at"] is not None  # failure time (#19)
 
 
 def test_n8n_probe_empty_reply_is_error() -> None:
@@ -97,14 +97,15 @@ def test_n8n_probe_network_error() -> None:
     assert result.message.startswith("Network error reaching n8n webhook.")
 
 
-def test_n8n_invalid_url_leaves_state_untouched() -> None:
+def test_n8n_invalid_url_records_connection_error() -> None:
     service = IntegrationsService()
     settings = _settings(N8N_WEBHOOK_URL="not a url")
     result = asyncio.run(service.test_n8n(settings))
     assert result.status is IntegrationStatus.CONNECTION_ERROR
-    assert result.latency_ms is None  # Node: stale/undefined latency
+    assert result.latency_ms is None
     items = {i["id"]: i for i in service.status_list(settings)}
-    assert items["n8n_mcp_client"]["status"] == "Not checked"
+    assert items["n8n_mcp_client"]["status"] == "Connection error"  # no stale (#19)
+    assert items["n8n_mcp_client"]["last_checked_at"] is not None
 
 
 def test_sheets_sync_configured_valid_creds_honest_unavailable() -> None:
@@ -122,4 +123,4 @@ def test_sheets_sync_configured_valid_creds_honest_unavailable() -> None:
     assert "not available in the Python backend yet" in res["error"]
     status = service.sheets_status(settings)
     assert status["status"] == "Connection error"
-    assert status["last_checked_at"] is None
+    assert status["last_checked_at"] is not None  # failure time (#19)

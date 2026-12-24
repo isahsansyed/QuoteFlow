@@ -10,7 +10,6 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 
 from app.api.deps import get_audit, get_integrations, get_store
-from app.core.clock import now_iso
 from app.core.config import Settings, get_settings
 from app.core.constants import DEMO_OWNER_ID, SINGLE_OWNER_ID, DataMode
 from app.core.security import is_live_request, require_live_access
@@ -41,7 +40,7 @@ def sheets_status(
     store: Annotated[FileStore, Depends(get_store)],
     integrations: Annotated[IntegrationsService, Depends(get_integrations)],
 ) -> dict[str, Any]:
-    """Demo shape for non-live callers; live shape otherwise (Node)."""
+    """One shape both modes (#19); demo values are honest nulls."""
     if not is_live_request(request, settings):
         return {
             "ok": True,
@@ -49,11 +48,14 @@ def sheets_status(
             "request_mode": "demo",
             "configured": False,
             "status": "Demo Mode",
-            "spreadsheet_id_masked": "",
-            "credential_source": "none",
-            "cache_ttl_seconds": 0,
+            "spreadsheet_id_masked": "Not configured",
             "last_synced_at": None,
+            "last_checked_at": None,
+            "latency_ms": None,
             "last_error": None,
+            "cache_ttl_ms": 0,
+            "tab_headers": {},
+            "credential_source": "none",
             "row_counts": _counts(store, DEMO_OWNER_ID),
         }
     return {
@@ -61,6 +63,7 @@ def sheets_status(
         "data_mode": settings.data_mode.value,
         "request_mode": "live",
         **integrations.sheets_status(settings),
+        "row_counts": _counts(store, SINGLE_OWNER_ID),
     }
 
 
@@ -97,7 +100,7 @@ def integrations_status(
     settings: Annotated[Settings, Depends(get_settings)],
     integrations: Annotated[IntegrationsService, Depends(get_integrations)],
 ) -> dict[str, Any]:
-    """Demo list + checked_at null; live list + response time (Node)."""
+    """checked_at is the last probe attempt, never response time."""
     if not is_live_request(request, settings):
         return {
             "ok": True,
@@ -111,7 +114,7 @@ def integrations_status(
         "data_mode": settings.data_mode.value,
         "request_mode": "live",
         "integrations": integrations.status_list(settings),
-        "checked_at": now_iso(),
+        "checked_at": integrations.last_probe_at(),
     }
 
 

@@ -276,36 +276,40 @@ class IntegrationsService:
         return derive_status(settings.n8n_configured, ok)
 
     def sheets_status(self, settings: Settings) -> dict[str, Any]:
-        """Node getSheetsStatus body (live requests only)."""
+        """One shape both modes (#19); last_checked = last attempt."""
         configured = settings.sheets_configured
         status = self._sheets.status if configured else IntegrationStatus.NOT_CONFIGURED
-        body: dict[str, Any] = {
+        return {
             "configured": configured,
             "status": status.value,
             "spreadsheet_id_masked": masked_spreadsheet_id(settings),
             "last_synced_at": self.last_synced_at,
-            "last_checked_at": (
-                (self._sheets.checked_at or self.last_synced_at)
-                if status is IntegrationStatus.CONNECTED
+            "last_checked_at": self._sheets.checked_at or self.last_synced_at,
+            "latency_ms": self._sheets.latency_ms,
+            "last_error": (
+                self._sheets.error
+                if status is IntegrationStatus.CONNECTION_ERROR
                 else None
             ),
+            "cache_ttl_ms": settings.sheets_cache_ttl,
+            "tab_headers": self.tab_headers,
+            "credential_source": settings.credential_source,
         }
-        if self._sheets.latency_ms is not None:
-            body["latency_ms"] = self._sheets.latency_ms
-        if status is IntegrationStatus.CONNECTION_ERROR and self._sheets.error:
-            body["last_error"] = self._sheets.error
-        body["cache_ttl_ms"] = settings.sheets_cache_ttl
-        body["tab_headers"] = self.tab_headers
-        body["credential_source"] = settings.credential_source
-        return body
+
+    def last_probe_at(self) -> str | None:
+        """Latest probe attempt time, or None — never response time."""
+        stamps = [
+            p.checked_at
+            for p in (self._n8n, self._sheets, self._calendar)
+            if p.checked_at
+        ]
+        return max(stamps) if stamps else None
 
     def status_list(self, settings: Settings) -> list[dict[str, Any]]:
         """Node getIntegrationsStatusList, exact summaries/key order."""
         has_webhook = settings.n8n_configured
         n8n_status = self._n8n_status(settings)
-        n8n_checked = (
-            self._n8n.checked_at if n8n_status is IntegrationStatus.CONNECTED else None
-        )
+        n8n_checked = self._n8n.checked_at  # last attempt, win or lose
         sheets = self.sheets_status(settings)
         cal_configured = settings.calendar_configured
         cal_status = (
@@ -326,11 +330,7 @@ class IntegrationsService:
         by_id: dict[str, dict[str, Any]] = {
             "google_sheets": {
                 "status": sheets["status"],
-                "last_checked_at": (
-                    sheets["last_checked_at"]
-                    if sheets["status"] == "Connected"
-                    else None
-                ),
+                "last_checked_at": sheets["last_checked_at"],
                 "config_summary": (
                     f"Spreadsheet {sheets['spreadsheet_id_masked']} via "
                     f"{sheets['credential_source']}"
@@ -341,12 +341,12 @@ class IntegrationsService:
                 "configured": sheets["configured"],
                 **(
                     {"latency_ms": sheets["latency_ms"]}
-                    if "latency_ms" in sheets
+                    if sheets["latency_ms"] is not None
                     else {}
                 ),
                 **(
                     {"last_error": sheets["last_error"]}
-                    if "last_error" in sheets
+                    if sheets["last_error"]
                     else {}
                 ),
             },
@@ -391,9 +391,7 @@ class IntegrationsService:
             "google_calendar": {
                 "status": (cal_status.value if cal_configured else delegated(False).value),
                 "last_checked_at": (
-                    self._calendar.checked_at
-                    if cal_configured and cal_status is IntegrationStatus.CONNECTED
-                    else None
+                    self._calendar.checked_at if cal_configured else None
                 ),
                 "config_summary": (
                     self._calendar_summary(settings)
@@ -667,7 +665,10 @@ class IntegrationsService:
         )
         url_error = _validate_webhook_url(raw, settings)
         if url_error:
-            # Node throws before its try: last-check state untouched.
+            # #19: record the failure; no stale previous status.
+            self._n8n = ProbeState(
+                IntegrationStatus.CONNECTION_ERROR, self.clock(), None, url_error
+            )
             raise _ProbeError(IntegrationStatus.CONNECTION_ERROR, url_error)
         headers = {"Content-Type": "application/json", "Accept": "application/json"}
         if settings.n8n_api_key and settings.n8n_api_key.get_secret_value().strip():
