@@ -474,19 +474,22 @@ class QuoteSendService:
             )
             raise
 
-        if not inp.dispatch_to_n8n:
-            # Token NOT consumed (fix #23): retry with dispatch on.
-            raise ValidationFailed(
-                "Live Gmail delivery requires n8n dispatch. Enable "
-                "dispatch_to_n8n to send. Quote status was not changed.",
-                status_code=400,
-                include_code=False,
-            )
         use_gmail = (
             self._google is not None
             and self._enforce
             and self._google.connected(str(owner_id))
         )
+        if not inp.dispatch_to_n8n and not use_gmail:
+            # Token NOT consumed (fix #23): retry with dispatch on.
+            # A connected Google account sends directly; the legacy
+            # n8n dispatch flag must not block it.
+            raise ValidationFailed(
+                "Live Gmail delivery requires Google connected or n8n "
+                "dispatch. Connect Google in Integrations, or enable "
+                "dispatch_to_n8n. Quote status was not changed.",
+                status_code=400,
+                include_code=False,
+            )
         if not settings.n8n_configured and not use_gmail:
             # Fail before spending the token (fix #23), same honest
             # shape the dispatch attempt would have produced.
@@ -500,9 +503,8 @@ class QuoteSendService:
                 "Set N8N_WEBHOOK_URL in your server environment variables.",
             )
             raise IntegrationError(
-                "Email was NOT sent because the n8n Gmail workflow "
-                "returned an error: n8n is not configured. Set "
-                "N8N_WEBHOOK_URL in your server environment variables. "
+                "Email was NOT sent: Google is not connected and n8n "
+                "is not configured. Connect Google in Integrations. "
                 f'Quote status remains "{quote.status.value}".',
                 code=ErrorCode.EMAIL_DELIVERY_FAILED,
             )

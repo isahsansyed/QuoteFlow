@@ -429,13 +429,13 @@ export function QuoteBuilder() {
       if (res.data.sheets_sync && res.data.sheets_sync.ok === false) {
         toast(
           'warning',
-          `Quote ${res.data.quote.quote_id} saved locally — Sheets write failed`,
+          `Quote ${res.data.quote.quote_id} saved to your workspace — Sheets write failed`,
           res.data.sheets_sync.error || res.data.notice
         );
       } else if (dispatchToN8n && res.data.execution_mode !== 'n8n_live') {
         toast(
           'warning',
-          `Quote ${res.data.quote.quote_id} saved locally`,
+          `Quote ${res.data.quote.quote_id} saved to your workspace`,
           res.data.notice ||
             res.data.n8n_verification ||
             'n8n did not confirm the workflow completed.'
@@ -449,8 +449,8 @@ export function QuoteBuilder() {
       } else {
         toast(
           'info',
-          `Quote ${res.data.quote.quote_id} saved locally`,
-          'Saved locally only — live dispatch was not selected.'
+          `Quote ${res.data.quote.quote_id} saved to your workspace`,
+          res.data.notice || 'Send it from Quotes when ready.'
         );
       }
     } catch (err) {

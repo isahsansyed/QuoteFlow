@@ -305,7 +305,9 @@ class IntegrationsService:
         ]
         return max(stamps) if stamps else None
 
-    def status_list(self, settings: Settings) -> list[dict[str, Any]]:
+    def status_list(
+        self, settings: Settings, google_linked_email: str | None = None
+    ) -> list[dict[str, Any]]:
         """Node getIntegrationsStatusList, exact summaries/key order."""
         has_webhook = settings.n8n_configured
         n8n_status = self._n8n_status(settings)
@@ -370,15 +372,24 @@ class IntegrationsService:
                 ),
             },
             "gmail": {
-                "status": delegated(False).value,
+                "status": (
+                    IntegrationStatus.CONNECTED.value
+                    if google_linked_email
+                    else delegated(False).value
+                ),
                 "last_checked_at": None,
                 "config_summary": (
-                    "Email delivery runs through the n8n workflow after "
+                    f"Connected via your Google account "
+                    f"({google_linked_email}). Quotes send from your Gmail."
+                    if google_linked_email
+                    else "Email delivery runs through the n8n workflow after "
                     "your confirmation."
                     if has_webhook
-                    else "Connect n8n to enable proposal email delivery."
+                    else "Connect Google above, or n8n, to enable "
+                    "proposal email delivery."
                 ),
-                "configured": has_webhook,
+                "configured": bool(google_linked_email) or has_webhook,
+                **({"supports_test": True} if google_linked_email else {}),
                 **(
                     {"last_error": self._n8n.error}
                     if n8n_status is IntegrationStatus.CONNECTION_ERROR
@@ -388,20 +399,29 @@ class IntegrationsService:
             },
             "google_calendar": {
                 "status": (
-                    cal_status.value if cal_configured else delegated(False).value
+                    IntegrationStatus.CONNECTED.value
+                    if google_linked_email
+                    else cal_status.value
+                    if cal_configured
+                    else delegated(False).value
                 ),
                 "last_checked_at": (
                     self._calendar.checked_at if cal_configured else None
                 ),
                 "config_summary": (
-                    self._calendar_summary(settings)
+                    f"Connected via your Google account "
+                    f"({google_linked_email}). Bookings land in your Calendar."
+                    if google_linked_email
+                    else self._calendar_summary(settings)
                     if cal_configured
                     else "Calendar events are created through the n8n "
                     "workflow after your confirmation."
                     if has_webhook
-                    else "Connect Google Calendar or n8n to create calendar events."
+                    else "Connect Google above, or n8n, to create calendar events."
                 ),
-                "configured": cal_configured or has_webhook,
+                "configured": bool(google_linked_email)
+                or cal_configured
+                or has_webhook,
                 **(
                     {"latency_ms": self._calendar.latency_ms}
                     if self._calendar.latency_ms is not None

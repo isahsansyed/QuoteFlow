@@ -370,3 +370,43 @@ def test_email_change_delivered_from_admin_gmail(
     )
     assert "new@example.com" in decoded
     assert "/verify-email?token=" in decoded
+
+
+def test_connected_google_drives_legacy_status_test_and_send(
+    client: TestClient,
+) -> None:
+    """Regression: connected Google must light legacy cards/gates."""
+    headers = _auth(client, "owner@example.com")
+    _connect(client, headers)
+    _, quote_id = _workspace_with_quote(client, headers)
+
+    status = client.get("/api/integrations/status", headers=headers)
+    assert status.status_code == 200, status.text
+    items = {i["id"]: i for i in status.json()["integrations"]}
+    for key in ("gmail", "google_calendar"):
+        assert items[key]["status"] == "Connected", items[key]
+        assert items[key]["configured"] is True
+        assert items[key]["supports_test"] is True
+        assert "your Google account" in items[key]["config_summary"]
+    # Others stay honest.
+    assert items["google_sheets"]["status"] == "Not configured"
+    assert items["n8n_mcp_client"]["status"] == "Not configured"
+
+    for key in ("gmail", "google_calendar"):
+        probe = client.post(f"/api/integrations/test/{key}", headers=headers)
+        assert probe.status_code == 200, probe.text
+        assert probe.json()["status"] == "Connected"
+
+    # UI payload without the legacy n8n flag still sends via Gmail.
+    sent = client.post(
+        f"/api/quotes/{quote_id}/send",
+        headers=headers,
+        json={
+            "confirmation_token": "confirmation-disabled",
+            "recipient_email": "client@example.com",
+            "subject": "Your proposal",
+            "dispatch_to_n8n": False,
+        },
+    )
+    assert sent.status_code == 200, sent.text
+    assert sent.json()["execution_mode"] == "google_live"

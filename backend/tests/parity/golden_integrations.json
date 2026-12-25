@@ -748,7 +748,7 @@
             "description": "Proposal email delivery after your confirmation.",
             "status": "Not configured",
             "last_checked_at": null,
-            "config_summary": "Connect n8n to enable proposal email delivery.",
+            "config_summary": "Connect Google above, or n8n, to enable proposal email delivery.",
             "supports_test": false,
             "configured": false
           },
@@ -758,7 +758,7 @@
             "description": "Kickoff call availability and event scheduling.",
             "status": "Not configured",
             "last_checked_at": null,
-            "config_summary": "Connect Google Calendar or n8n to create calendar events.",
+            "config_summary": "Connect Google above, or n8n, to create calendar events.",
             "supports_test": true,
             "configured": false
           },
@@ -921,7 +921,7 @@
             "description": "Proposal email delivery after your confirmation.",
             "status": "Not configured",
             "last_checked_at": null,
-            "config_summary": "Connect n8n to enable proposal email delivery.",
+            "config_summary": "Connect Google above, or n8n, to enable proposal email delivery.",
             "supports_test": false,
             "configured": false
           },
@@ -931,7 +931,7 @@
             "description": "Kickoff call availability and event scheduling.",
             "status": "Not configured",
             "last_checked_at": null,
-            "config_summary": "Connect Google Calendar or n8n to create calendar events.",
+            "config_summary": "Connect Google above, or n8n, to create calendar events.",
             "supports_test": true,
             "configured": false
           },
@@ -1116,7 +1116,7 @@
             "description": "Proposal email delivery after your confirmation.",
             "status": "Not configured",
             "last_checked_at": null,
-            "config_summary": "Connect n8n to enable proposal email delivery.",
+            "config_summary": "Connect Google above, or n8n, to enable proposal email delivery.",
             "supports_test": false,
             "configured": false
           },
@@ -1126,7 +1126,7 @@
             "description": "Kickoff call availability and event scheduling.",
             "status": "Not configured",
             "last_checked_at": null,
-            "config_summary": "Connect Google Calendar or n8n to create calendar events.",
+            "config_summary": "Connect Google above, or n8n, to create calendar events.",
             "supports_test": true,
             "configured": false
           },

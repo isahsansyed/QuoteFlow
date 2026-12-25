@@ -316,17 +316,23 @@ class QuoteService:
         sync = sheets_sync_body(sheets_configured)
         if client_error and sync["ok"]:
             sync = {"ok": False, "synced": False, "error": client_error}
+        live = data_mode is DataMode.LIVE
         if inp.dispatch_to_n8n:
             # n8n dispatch is a separate component; report honestly
             # in Node's failure shape instead of claiming a dispatch.
             base_notice = (
-                "Saved locally — n8n did NOT confirm Google Sheets "
+                "Saved to your workspace — n8n did NOT confirm Google Sheets update."
+                if live
+                else "Saved locally — n8n did NOT confirm Google Sheets "
                 f"update. {N8N_UNAVAILABLE_NOTE}"
             )
             n8n_verification: str | None = N8N_UNAVAILABLE_NOTE
         else:
             base_notice = (
-                "Saved locally with server-verified deterministic "
+                "Saved to your workspace with server-verified "
+                "deterministic calculation."
+                if live
+                else "Saved locally with server-verified deterministic "
                 "calculation (n8n dispatch disabled)."
             )
             n8n_verification = None

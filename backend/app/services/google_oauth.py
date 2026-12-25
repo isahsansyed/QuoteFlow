@@ -412,6 +412,24 @@ class GoogleOAuthService:
                 )
             return self._access_token(session, row), row.linked_email
 
+    def probe(self, owner_id: str) -> str:
+        """Lightweight live check; returns linked email on success."""
+        access_token, linked_email = self._owner_token(owner_id)
+        try:
+            with self._client() as client:
+                response = client.get(
+                    GOOGLE_USERINFO_URL,
+                    headers={"Authorization": f"Bearer {access_token}"},
+                )
+        except httpx.HTTPError as err:
+            raise IntegrationError(
+                f"Google could not be reached: {err}",
+                code=ErrorCode.INTEGRATION_ERROR,
+            ) from err
+        if response.status_code != 200:
+            raise IntegrationError(RECONNECT_MESSAGE, code=ErrorCode.INTEGRATION_ERROR)
+        return linked_email
+
     # -- Gmail / Calendar --------------------------------------------
 
     def send_gmail(
